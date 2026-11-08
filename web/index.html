@@ -150,8 +150,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="row"><button class="btn din" data-g="M83\nG1 E50 F300\nG1 E30 F150\nM82">ŁADUJ</button><button class="btn g din" data-g="M83\nG1 E10 F300\nG1 E-80 F1500\nM82">WYŁADUJ</button></div>
       </div>
       <div class="card"><span class="lab din">WYTŁACZANIE</span>
-        <div class="row" id="elen"><button class="btn g din" data-l="5">5</button><button class="btn g din on" data-l="10">10</button><button class="btn g din" data-l="25">25</button><button class="btn g din" data-l="50">50 mm</button></div>
-        <div class="row"><button class="btn g din" data-ext="-1">COFNIJ</button><button class="btn g din" data-ext="1">WYTŁOCZ</button></div>
+        <span class="sub">Przepływ objętościowy w mm³/s. Wartości powyżej możliwości zamontowanej dyszy są zablokowane.</span>
+        <div class="row" id="elen"><button class="btn g din" data-l="5">5</button><button class="btn g din on" data-l="10">10</button><button class="btn g din" data-l="15">15</button><button class="btn g din" data-l="25">25</button><button class="btn g din" data-l="35">35</button><button class="btn g din" data-l="45">45</button><button class="btn g din" data-l="60">60</button></div>
+        <div class="row" id="etime"><button class="btn g din" data-l="5">5 s</button><button class="btn g din on" data-l="10">10 s</button><button class="btn g din" data-l="20">20 s</button></div>
+        <span class="sub" id="ecalc">&nbsp;</span>
+        <div class="row"><button class="btn g din" data-ext="-1">COFNIJ 5 mm</button><button class="btn din" data-ext="1">WYTŁOCZ</button></div>
       </div>
     </div>
     <div class="col">
@@ -293,13 +296,22 @@ async function tick(){
 // ruch, filament
 const gc=g=>post("/printer/gcode/script?script="+encodeURIComponent(g)).catch(e=>toast(e.message));
 function pick(box){document.querySelectorAll(box+" button").forEach(b=>b.onclick=()=>document.querySelectorAll(box+" button").forEach(x=>x.classList.toggle("on",x===b)))}
-pick("#steps");pick("#elen");pick("#nd");pick("#nt");
+pick("#steps");pick("#elen");pick("#etime");pick("#nd");pick("#nt");
+// przepływ: mm³/s → mm filamentu (Ø1.75) i posuw; limit wg dyszy
+const FIL_A=Math.PI*0.875*0.875, NOZ_MAX={"0.25":8,"0.4":25,"0.6":45,"0.8":60};
+function flowLimit(){return NOZ_MAX[String(nozzle||"0.4").split(" ")[0]]||25}
+function updFlow(){const lim=flowLimit();document.querySelectorAll("#elen button").forEach(b=>{const off=+b.dataset.l>lim;b.disabled=off;b.style.opacity=off?.35:1;if(off&&b.classList.contains("on")){b.classList.remove("on");document.querySelector('#elen button[data-l="10"]').classList.add("on")}});
+  const q=+(sel("#elen")?.l||10),t=+(sel("#etime")?.l||10),mm=q*t/FIL_A;$("ecalc").textContent=`${q} mm³/s × ${t} s = ${q*t} mm³ · ${mm.toFixed(0)} mm filamentu · limit dyszy Ø${String(nozzle||"0.4").split(" ")[0]}: ${lim} mm³/s`}
+document.querySelectorAll("#elen button,#etime button").forEach(b=>b.addEventListener("click",()=>setTimeout(updFlow)));setInterval(updFlow,2000);
 const sel=box=>document.querySelector(box+" .on")?.dataset;
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=b.dataset.g.replace(/\\n/g,"\n");toast("Wysyłam: "+b.textContent.trim());gc(g)});
 document.querySelectorAll("#jog button").forEach(b=>b.onclick=()=>{const st=+sel("#steps").s,ax=b.dataset.a,f=ax==="Z"?600:6000;
   gc(`G91\nG1 ${ax}${st*b.dataset.d} F${f}\nG90`)});
 document.querySelectorAll("[data-belt]").forEach(b=>b.onclick=()=>{const st=+sel("#steps").s*b.dataset.belt;gc(`MANUAL_STEPPER STEPPER=belt_drives SET_POSITION=0 MOVE=${st} SPEED=50`)});
-document.querySelectorAll("[data-ext]").forEach(b=>b.onclick=()=>{const l=+sel("#elen").l*b.dataset.ext;gc(`M83\nG1 E${l} F${l>0?300:1500}\nM82`)});
+document.querySelectorAll("[data-ext]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.ext<0){gc("M83\nG1 E-5 F1800\nM82");return}
+  const q=+sel("#elen").l,t=+sel("#etime").l,len=q*t/FIL_A,f=q/FIL_A*60;
+  toast(`Wytłaczam ${q*t} mm³ (${len.toFixed(0)} mm) z przepływem ${q} mm³/s`);gc(`M83\nG1 E${len.toFixed(2)} F${f.toFixed(0)}\nM82`)});
 $("nsave").onclick=()=>{const d=sel("#nd")?.v,t=sel("#nt")?.v;if(!d||!t){toast("Wybierz średnicę i materiał");return}
   gc(`REVO_SET_NOZZLE DIAMETER=${d} TYPE=${t}`).then(()=>{nozzle=`${d} ${t}`;toast(`Zapisano dyszę Ø${d} (${t})`)})};
 // E-STOP: przytrzymanie 1 s
