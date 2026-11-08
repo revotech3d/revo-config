@@ -76,7 +76,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <header>
     <div class="l"><img src="logo.png" alt="Revo3D"><span id="mid" class="din" style="letter-spacing:.14em;color:#C9CDD2"></span>
       <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span></div>
-    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
+    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
   </header>
 
   <section id="t-pulpit" class="grid">
@@ -164,6 +164,21 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </div>
   </section>
 
+  <section id="t-mapa" class="grid hide">
+    <div class="col"><div class="card"><span class="lab din" id="meshlab">MAPA WYSOKOŚCI</span>
+      <canvas id="mesh" style="width:100%;aspect-ratio:1.2;background:#0A0B0D;border-radius:12px"></canvas>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)"><span id="mmin">–</span><span style="flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#5BA8FF,#3ED663,#F0A04B,#FF4D52)"></span><span id="mmax">–</span></div>
+    </div></div>
+    <div class="col"><div class="card"><span class="lab din">WYNIK</span>
+      <div class="kv"><div><span class="lab din">ROZRZUT</span><b id="mrange" class="din">–</b></div><div><span class="lab din">MIN</span><b id="mlo" class="din">–</b></div><div><span class="lab din">MAX</span><b id="mhi" class="din">–</b></div></div>
+      <span class="sub" id="mhint"></span></div>
+      <div class="card"><span class="lab din">PROFILE</span><div class="row" id="mprof"></div>
+        <div class="row"><button class="btn din" id="mcal">NOWY POMIAR</button><button class="btn g din" data-g="BED_MESH_CLEAR">WYCZYŚĆ AKTYWNĄ</button></div>
+        <span class="sub">Nowy pomiar bazuje osie i mierzy cały stół sondą. Zapisz wynik jako profil <i>default</i>, żeby był używany po restarcie.</span>
+        <div class="row"><button class="btn g din" data-g="BED_MESH_PROFILE SAVE=default\nSAVE_CONFIG">ZAPISZ JAKO DEFAULT (restart Klippera)</button></div>
+      </div></div>
+  </section>
+
   <section id="t-biblioteka" class="col hide"><div id="lib"></div></section>
 
   <section id="t-konsola" class="col hide">
@@ -181,6 +196,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
       <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
       <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
+    <details class="card" id="adv"><summary class="lab din" style="cursor:pointer">ZAAWANSOWANE · RESTARTY MODUŁÓW</summary>
+      <span class="sub" style="margin-top:10px">Używaj, gdy coś przestało odpowiadać. Restart przerywa trwający druk tylko przy Klipperze i całym systemie.</span>
+      <div class="row" style="margin-top:8px"><button class="btn g din" data-svc="KlipperScreen">EKRAN (KLIPPERSCREEN)</button><button class="btn g din" data-svc="crowsnest">KAMERA</button><button class="btn g din" data-svc="revo-agent">AGENT REVO</button></div>
+      <div class="row"><button class="btn g din" data-svc="moonraker">MOONRAKER</button><button class="btn r din" data-kl="RESTART">KLIPPER</button><button class="btn r din" data-kl="FIRMWARE_RESTART">FIRMWARE</button></div>
+      <div class="row"><button class="btn r din" id="reboot">RESTART CAŁEGO SYSTEMU</button></div>
+    </details>
     <button id="admin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z"/></svg>Panel administratora</button>
   </section>
 </main>
@@ -209,7 +230,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";cle
 function ask(title,body,fn){$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function tab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
-  ["pulpit","pliki","ruch","filament","konsola","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
+  ["pulpit","pliki","ruch","filament","mapa","konsola","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="mapa")loadMesh();if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $("b-files").onclick=()=>tab("pliki");
 
@@ -285,6 +306,36 @@ $("nsave").onclick=()=>{const d=sel("#nd")?.v,t=sel("#nt")?.v;if(!d||!t){toast("
 (()=>{const b=$("estop"),f=$("estopfill");let t0=0,raf=0;const stop=()=>{cancelAnimationFrame(raf);f.style.width="0"};
   const run=()=>{const p=Math.min(1,(performance.now()-t0)/1000);f.style.width=p*100+"%";if(p>=1){stop();post("/printer/emergency_stop").then(()=>toast("ZATRZYMANIE AWARYJNE"));return}raf=requestAnimationFrame(run)};
   b.onpointerdown=e=>{e.preventDefault();t0=performance.now();run()};["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop))})();
+// restarty
+document.querySelectorAll("[data-svc]").forEach(b=>b.onclick=()=>ask("RESTART: "+b.textContent.trim()+"?","Moduł uruchomi się ponownie w kilka sekund.",
+  ()=>post("/machine/services/restart?service="+encodeURIComponent(b.dataset.svc)).then(()=>toast("Restartuję "+b.textContent.trim())).catch(e=>toast(e.message))));
+document.querySelectorAll("[data-kl]").forEach(b=>b.onclick=()=>ask(b.dataset.kl==="RESTART"?"RESTART KLIPPERA?":"RESTART FIRMWARE?","Trwający druk zostanie przerwany.",
+  ()=>post(b.dataset.kl==="RESTART"?"/printer/restart":"/printer/firmware_restart").then(()=>toast("Restart…")).catch(e=>toast(e.message))));
+$("reboot").onclick=()=>ask("RESTART SYSTEMU?","Maszyna uruchomi się ponownie (ok. 1 min). Trwający druk zostanie przerwany.",()=>post("/machine/reboot").then(()=>toast("Restart systemu…")).catch(e=>toast(e.message)));
+// mapa stołu
+let meshProf=null;
+async function loadMesh(){
+  try{const b=(await j("/printer/objects/query?bed_mesh")).result.status.bed_mesh;const profs=Object.keys(b.profiles||{});
+    let name=b.profile_name,pts=b.probed_matrix,mn=b.mesh_min,mx=b.mesh_max;
+    if(!(pts&&pts.length&&pts[0].length)&&profs.length){name=meshProf||profs[0];const pr=b.profiles[name];pts=pr.points;mn=[pr.mesh_params.min_x,pr.mesh_params.min_y];mx=[pr.mesh_params.max_x,pr.mesh_params.max_y]}
+    else if(meshProf&&b.profiles[meshProf]){name=meshProf;const pr=b.profiles[meshProf];pts=pr.points;mn=[pr.mesh_params.min_x,pr.mesh_params.min_y];mx=[pr.mesh_params.max_x,pr.mesh_params.max_y]}
+    $("mprof").innerHTML=profs.map(p=>`<button class="btn g din${p===name?" on":""}" data-pf="${esc(p)}">${esc(p)}</button><button class="btn din" data-ld="${esc(p)}" title="Wczytaj do użycia">WCZYTAJ</button>`).join("")||'<span class="sub">Brak zapisanych profili.</span>';
+    $("mprof").querySelectorAll("[data-pf]").forEach(x=>x.onclick=()=>{meshProf=x.dataset.pf;loadMesh()});
+    $("mprof").querySelectorAll("[data-ld]").forEach(x=>x.onclick=()=>gc("BED_MESH_PROFILE LOAD="+x.dataset.ld).then(()=>{toast("Wczytano "+x.dataset.ld);setTimeout(loadMesh,800)}));
+    drawMesh(pts||[],name,b.profile_name===name,mn,mx);
+  }catch(e){$("mhint").textContent="Nie udało się wczytać mapy."}}
+function drawMesh(pts,name,active,mn,mx){
+  const c=$("mesh"),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,r.width,r.height);
+  $("meshlab").textContent="MAPA WYSOKOŚCI"+(name?" · "+name.toUpperCase()+(active?" (aktywna)":" (zapisana)"):"");
+  if(!pts.length||!pts[0].length){x.fillStyle="#6E747C";x.font="14px Inter,sans-serif";x.textAlign="center";x.fillText("Brak mapy – wykonaj nowy pomiar.",r.width/2,r.height/2);["mrange","mlo","mhi","mmin","mmax"].forEach(i=>$(i).textContent="–");return}
+  const flat=pts.flat(),lo=Math.min(...flat),hi=Math.max(...flat),rg=hi-lo||1e-6,rows=pts.length,cols=pts[0].length,pad=8,w=(r.width-2*pad)/cols,h=(r.height-2*pad)/rows;
+  const stops=[[91,168,255],[62,214,99],[240,160,75],[255,77,82]];const col=v=>{const t=(v-lo)/rg*3,i=Math.min(2,Math.floor(t)),f=t-i,a=stops[i],b=stops[i+1];return`rgb(${a.map((q,k)=>Math.round(q+(b[k]-q)*f)).join(",")})`};
+  for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){const v=pts[yy][xx],X=pad+xx*w,Y=pad+(rows-1-yy)*h;x.fillStyle=col(v);x.fillRect(X+1,Y+1,w-2,h-2);
+    if(w>34&&h>20){x.fillStyle="rgba(0,0,0,.75)";x.font="11px Inter,sans-serif";x.textAlign="center";x.fillText(v.toFixed(3),X+w/2,Y+h/2+4)}}
+  $("mrange").textContent=(hi-lo).toFixed(3)+" mm";$("mlo").textContent=lo.toFixed(3);$("mhi").textContent=hi.toFixed(3);$("mmin").textContent=lo.toFixed(3);$("mmax").textContent=hi.toFixed(3);
+  $("mhint").textContent=(hi-lo)<0.15?"Stół płaski – w normie.":(hi-lo)<0.3?"Akceptowalnie, siatka skompensuje.":"Duży rozrzut – sprawdź mocowanie taśmy/stołu albo zadzwoń do serwisu.";
+}
+$("mcal").onclick=()=>ask("NOWY POMIAR STOŁU?","Maszyna zbazuje osie i zmierzy stół. Trwa kilka minut.",()=>{toast("Pomiar w toku…");gc("G28\nBED_MESH_CALIBRATE").then(()=>{meshProf=null;loadMesh()})});
 // biblioteka
 function md(t){const L=t.split("\n"),o=[];let tb=null,ul=false;const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
   const flush=()=>{if(tb){o.push("<table>"+tb.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join("")+"</tr>").join("")+"</table>");tb=null}if(ul){o.push("</ul>");ul=false}};
