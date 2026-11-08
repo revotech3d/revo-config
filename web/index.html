@@ -281,8 +281,8 @@ async function tick(){
     const heating=ps==="printing"&&[s.extruder,s.heater_bed].some(h=>h&&h.target>0&&h.temperature<h.target-5);
     state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):"gotowa";
     const t=v=>v==null?"–":Math.round(v)+"°";
-    $("te").textContent=t(s.extruder?.temperature);$("tet").textContent=s.extruder?.target?"cel "+Math.round(s.extruder.target)+"°":" ";
-    $("tb").textContent=t(s.heater_bed?.temperature);$("tbt").textContent=s.heater_bed?.target?"cel "+Math.round(s.heater_bed.target)+"°":" ";
+    $("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
+    $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
     $("tc").textContent=t(s[cfg.chamber]?.temperature);$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="ŚWIATŁO: "+(lightOn?"WŁ.":"WYŁ.")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";
