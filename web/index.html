@@ -15,13 +15,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bar{position:fixed;left:0;top:0;bottom:0;width:14px;background:#0C0D0F;border-right:1px solid var(--line2);padding:10px 0 10px 3px;display:flex;flex-direction:column-reverse;gap:3px;z-index:5}
 #bar i{flex:1;min-height:5px;width:6px;border-radius:1px;background:var(--line)}#bar i:nth-child(10n){width:8px}
 .blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:.25}}
-main{margin-left:max(14px,calc((100vw - 1180px)/2));max-width:1180px;padding:16px 22px 28px;display:flex;flex-direction:column;gap:16px}
+main{margin-left:14px;min-height:100vh;padding:16px 24px 28px;display:flex;flex-direction:column;gap:16px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
 header .l{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header img{height:28px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#16181B;border:1px solid #2C3036;font-size:13px;letter-spacing:.14em}.pill b{width:8px;height:8px;border-radius:50%;background:currentColor}
 nav.tabs{display:flex;gap:6px;flex-wrap:wrap}nav.tabs button{background:none;border:1px solid transparent;border-radius:10px;padding:8px 14px;color:#C9CDD2;font-size:14px}
 nav.tabs button.on{background:#1F1A14;border-color:#3A2E20;color:var(--text);font-weight:600}
-.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(min-width:1600px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}main{padding:20px 32px 32px}}
+.files{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -29,7 +31,7 @@ nav.tabs button.on{background:#1F1A14;border-color:#3A2E20;color:var(--text);fon
 .sub{font-size:13px;color:var(--muted)}
 .btn{height:44px;border-radius:12px;border:none;background:var(--accent);color:#131518;font-size:14px;letter-spacing:.12em;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;text-decoration:none}
 .btn.g{background:transparent;border:1px solid #2C3036;color:var(--text)}.btn.r{background:transparent;border:1px solid #5A2427;color:var(--err)}
-.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:62vh;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
 .cam img{width:100%;height:100%;object-fit:contain;display:block}
 .job{display:flex;gap:16px;align-items:center}.job img{width:96px;height:96px;border-radius:12px;background:var(--panel2);object-fit:contain;flex:none}
 .prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--text);transition:width .5s}
@@ -40,7 +42,7 @@ nav.tabs button.on{background:#1F1A14;border-color:#3A2E20;color:var(--text);fon
 .temps b{font-size:28px;display:block}
 .tin{width:100%;margin-top:6px;height:34px;border-radius:8px;border:1px solid #2C3036;background:#0A0B0D;color:var(--text);padding:0 10px;font:inherit;font-size:14px}
 .tin:focus{outline:none;border-color:var(--accent)}
-#log{height:52vh;min-height:260px;overflow:auto;background:#0A0B0D;border:1px solid var(--line2);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+#log{height:calc(100vh - 220px);min-height:260px;overflow:auto;background:#0A0B0D;border:1px solid var(--line2);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
 #log .c{color:var(--accent)}#log .e{color:var(--err)}
 .cmd{display:flex;gap:8px}.cmd input{flex:1;height:44px;border-radius:12px;border:1px solid #2C3036;background:#0A0B0D;color:var(--text);padding:0 14px;font:14px ui-monospace,Menlo,Consolas,monospace}.temps span.t{font-size:12px;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1 1 0;min-width:90px}
