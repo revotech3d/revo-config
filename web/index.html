@@ -176,6 +176,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <span style="font-size:14px;color:#C9CDD2">biuro@revo3d.pl · pon–pt 9:00–17:00</span>
       <div class="row"><a class="btn din" id="contact" href="#">POPROŚ O KONTAKT</a></div>
     </div>
+    <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
+      <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
+      <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
     <button id="admin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z"/></svg>Panel administratora</button>
   </section>
 </main>
@@ -255,7 +258,7 @@ async function tick(){
     $("b-cancel").classList.toggle("hide",!active);$("b-files").classList.toggle("hide",active);
     if(f!==curFile){curFile=f;const u=await thumbFor(f);$("jobimg").src=u||"logo.png"}
   }catch(e){}
-  try{agent=await j("/revo/status");if(agent.service&&state==="gotowa")state="serwis";
+  try{agent=await j("/revo/status");if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
     $("mid").textContent=agent.machine_id||"";$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");
     const m=agent.komunikaty||[];$("msgs").innerHTML=m.length?m.slice(0,6).map(k=>{const d=new Date(k.at);
       const ds=isNaN(d)?"":d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
@@ -335,6 +338,7 @@ async function upload(file){if(!file)return;const fd=new FormData();fd.append("f
 $("up").onchange=e=>upload(e.target.files[0]);
 const dr=$("drop");dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");
 dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");upload(e.dataTransfer.files[0])};
+$("svcend").onclick=()=>j("/revo/serwis/koniec",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www"})}).then(()=>{toast("Tryb serwisowy zakończony");tick()}).catch(e=>toast(e.message));
 $("admin").onclick=()=>$("dlg").showModal();
 $("yes").onclick=async()=>{try{await fetch("/revo/logowanie",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www",user:navigator.userAgent.slice(0,60)})})}catch(e){}
   location.href=location.protocol+"//"+location.hostname+":8088/"};
