@@ -19,7 +19,7 @@ main{margin-left:max(14px,calc((100vw - 1180px)/2));max-width:1180px;padding:16p
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
 header .l{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header img{height:28px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#16181B;border:1px solid #2C3036;font-size:13px;letter-spacing:.14em}.pill b{width:8px;height:8px;border-radius:50%;background:currentColor}
-nav.tabs{display:flex;gap:6px}nav.tabs button{background:none;border:1px solid transparent;border-radius:10px;padding:8px 14px;color:#C9CDD2;font-size:14px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}nav.tabs button{background:none;border:1px solid transparent;border-radius:10px;padding:8px 14px;color:#C9CDD2;font-size:14px}
 nav.tabs button.on{background:#1F1A14;border-color:#3A2E20;color:var(--text);font-weight:600}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
@@ -62,6 +62,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #toast{position:fixed;right:18px;bottom:18px;background:#1F1A14;border:1px solid #3A2E20;border-radius:12px;padding:12px 16px;font-size:14px;display:none;z-index:9}
 .empty{padding:10px 0;color:var(--muted);font-size:14px}
 .hide{display:none!important}
+.row .btn.on{background:#1F1A14;border-color:var(--accent);color:var(--accent)}
+.doc{line-height:1.6;font-size:15px}.doc h1,.doc h2,.doc h3{font-family:"Barlow Semi Condensed",sans-serif;letter-spacing:.06em;margin:18px 0 8px}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}.doc td,.doc th{border:1px solid var(--line);padding:6px 8px;text-align:left}.doc th{color:var(--muted)}
+.doc code{background:#0A0B0D;padding:1px 5px;border-radius:5px}
 </style>
 </head>
 <body>
@@ -70,7 +74,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <header>
     <div class="l"><img src="logo.png" alt="Revo3D"><span id="mid" class="din" style="letter-spacing:.14em;color:#C9CDD2"></span>
       <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span></div>
-    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="konsola">Konsola</button><button data-t="info">Serwis</button></nav>
+    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
   </header>
 
   <section id="t-pulpit" class="grid">
@@ -105,6 +109,60 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div id="drop">Przeciągnij tutaj plik G-code albo <label style="color:var(--accent);cursor:pointer;text-decoration:underline">wybierz z dysku<input type="file" id="up" accept=".gcode,.g,.gco" hidden></label></div>
     <div class="files" id="files"></div>
   </section>
+
+  <section id="t-ruch" class="grid hide">
+    <div class="col">
+      <div class="card"><span class="lab din">POZYCJA</span>
+        <div class="kv"><div><span class="lab din">X</span><b id="px" class="din">–</b></div><div><span class="lab din">Y</span><b id="py" class="din">–</b></div><div><span class="lab din">Z</span><b id="pz" class="din">–</b></div></div>
+        <span class="sub" id="homed">Osie nie są zbazowane.</span>
+        <div class="row"><button class="btn din" data-g="G28">BAZUJ WSZYSTKO</button><button class="btn g din" data-g="G28 X">X</button><button class="btn g din" data-g="G28 Y">Y</button><button class="btn g din" data-g="G28 Z">Z</button></div>
+        <div class="row"><button class="btn g din" data-g="CQGL">POZIOMOWANIE BRAMY (QGL)</button><button class="btn g din" data-g="M84">WYŁĄCZ SILNIKI</button></div>
+      </div>
+      <div class="card"><span class="lab din">KROK</span>
+        <div class="row" id="steps"><button class="btn g din" data-s="0.1">0.1</button><button class="btn g din" data-s="1">1</button><button class="btn g din on" data-s="10">10</button><button class="btn g din" data-s="50">50</button><button class="btn g din" data-s="100">100 mm</button></div>
+        <div id="jog" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <button class="btn g din" data-a="X" data-d="-1">X −</button><button class="btn g din" data-a="Y" data-d="1">Y +</button><button class="btn g din" data-a="X" data-d="1">X +</button>
+          <button class="btn g din" data-a="Z" data-d="1">Z +</button><button class="btn g din" data-a="Y" data-d="-1">Y −</button><button class="btn g din" data-a="Z" data-d="-1">Z −</button>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><span class="lab din">TAŚMA</span>
+        <span class="sub">Przesuw taśmy o wybrany krok (dodatni = do przodu).</span>
+        <div class="row"><button class="btn g din" data-belt="-1">◂ COFNIJ</button><button class="btn g din" data-belt="1">NAPRZÓD ▸</button></div>
+        <div class="row"><button class="btn g din" data-g="CLEAR_BELT">ZRZUĆ WYDRUK (100 mm)</button><button class="btn g din" data-g="CLEAR_BELT_200">200 mm</button></div>
+      </div>
+      <div class="card"><span class="lab din" style="color:var(--err)">ZATRZYMANIE AWARYJNE</span>
+        <span class="sub">Przytrzymaj przycisk przez 1 sekundę. Maszyna natychmiast zatrzyma silniki i grzanie.</span>
+        <button class="btn din" id="estop" style="background:var(--err);color:#fff;height:64px;position:relative;overflow:hidden"><span id="estopfill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.35)"></span><span style="position:relative">E-STOP · PRZYTRZYMAJ</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-filament" class="grid hide">
+    <div class="col">
+      <div class="card"><span class="lab din">FILAMENT</span>
+        <span class="sub" id="fhint">Dysza musi być nagrzana (min. 180°C). Wybierz preset na Pulpicie albo wpisz temperaturę.</span>
+        <div class="temps" style="grid-template-columns:1fr 1fr"><div><span class="t">DYSZA</span><b id="fe" class="din">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="cel °C"></div>
+          <div><span class="t">ZAMONTOWANA</span><b id="fn" class="din">–</b><span class="t" id="fnt">&nbsp;</span></div></div>
+        <div class="row"><button class="btn din" data-g="M83\nG1 E50 F300\nG1 E30 F150\nM82">ŁADUJ</button><button class="btn g din" data-g="M83\nG1 E10 F300\nG1 E-80 F1500\nM82">WYŁADUJ</button></div>
+      </div>
+      <div class="card"><span class="lab din">WYTŁACZANIE</span>
+        <div class="row" id="elen"><button class="btn g din" data-l="5">5</button><button class="btn g din on" data-l="10">10</button><button class="btn g din" data-l="25">25</button><button class="btn g din" data-l="50">50 mm</button></div>
+        <div class="row"><button class="btn g din" data-ext="-1">COFNIJ</button><button class="btn g din" data-ext="1">WYTŁOCZ</button></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><span class="lab din">ZAMONTOWANA DYSZA</span>
+        <span class="sub">Maszyna porówna ją z dyszą zapisaną w pliku przy każdym starcie druku.</span>
+        <div class="row" id="nd"><button class="btn g din" data-v="0.25">Ø0.25</button><button class="btn g din" data-v="0.4">Ø0.4</button><button class="btn g din" data-v="0.6">Ø0.6</button><button class="btn g din" data-v="0.8">Ø0.8</button></div>
+        <div class="row" id="nt"><button class="btn g din" data-v="mosiadz">MOSIĄDZ</button><button class="btn g din" data-v="stal">STAL HART.</button><button class="btn g din" data-v="wolfram">WOLFRAM</button></div>
+        <div class="row"><button class="btn din" id="nsave">ZAPISZ DYSZĘ</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-biblioteka" class="col hide"><div id="lib"></div></section>
 
   <section id="t-konsola" class="col hide">
     <div id="log"></div>
@@ -146,7 +204,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";cle
 function ask(title,body,fn){$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function tab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
-  ["pulpit","pliki","konsola","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
+  ["pulpit","pliki","ruch","filament","konsola","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $("b-files").onclick=()=>tab("pliki");
 
@@ -173,7 +231,11 @@ async function tick(){
   let state="offline",progress=0;
   try{
     const ch=encodeURIComponent(cfg.chamber),lp=cfg.light_pin?"&"+encodeURIComponent("output_pin "+cfg.light_pin):"";
-    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&${ch}${lp}`)).result.status;
+    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&${ch}${lp}`)).result.status;
+    const pos=s.toolhead?.position||[],hm=s.toolhead?.homed_axes||"";["px","py","pz"].forEach((id,i)=>$(id).textContent=pos[i]!=null?pos[i].toFixed(2):"–");
+    $("homed").textContent=hm?"Zbazowane osie: "+hm.toUpperCase().split("").join(", "):"Osie nie są zbazowane – najpierw BAZUJ.";
+    $("fe").textContent=s.extruder?.temperature!=null?Math.round(s.extruder.temperature)+"°":"–";
+    $("fn").textContent=nozzle?"Ø"+String(nozzle).split(" ")[0]:"–";$("fnt").textContent=nozzle?String(nozzle).split(" ")[1]||"":"";
     const ps=s.print_stats.state;progress=s.virtual_sdcard.progress||0;
     const heating=ps==="printing"&&[s.extruder,s.heater_bed].some(h=>h&&h.target>0&&h.temperature<h.target-5);
     state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):"gotowa";
@@ -202,8 +264,39 @@ async function tick(){
   }catch(e){}
   paint(state,progress);
 }
+// ruch, filament
+const gc=g=>post("/printer/gcode/script?script="+encodeURIComponent(g)).catch(e=>toast(e.message));
+function pick(box){document.querySelectorAll(box+" button").forEach(b=>b.onclick=()=>document.querySelectorAll(box+" button").forEach(x=>x.classList.toggle("on",x===b)))}
+pick("#steps");pick("#elen");pick("#nd");pick("#nt");
+const sel=box=>document.querySelector(box+" .on")?.dataset;
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=b.dataset.g.replace(/\\n/g,"\n");toast("Wysyłam: "+b.textContent.trim());gc(g)});
+document.querySelectorAll("#jog button").forEach(b=>b.onclick=()=>{const st=+sel("#steps").s,ax=b.dataset.a,f=ax==="Z"?600:6000;
+  gc(`G91\nG1 ${ax}${st*b.dataset.d} F${f}\nG90`)});
+document.querySelectorAll("[data-belt]").forEach(b=>b.onclick=()=>{const st=+sel("#steps").s*b.dataset.belt;gc(`MANUAL_STEPPER STEPPER=belt_drives SET_POSITION=0 MOVE=${st} SPEED=50`)});
+document.querySelectorAll("[data-ext]").forEach(b=>b.onclick=()=>{const l=+sel("#elen").l*b.dataset.ext;gc(`M83\nG1 E${l} F${l>0?300:1500}\nM82`)});
+$("nsave").onclick=()=>{const d=sel("#nd")?.v,t=sel("#nt")?.v;if(!d||!t){toast("Wybierz średnicę i materiał");return}
+  gc(`REVO_SET_NOZZLE DIAMETER=${d} TYPE=${t}`).then(()=>{nozzle=`${d} ${t}`;toast(`Zapisano dyszę Ø${d} (${t})`)})};
+// E-STOP: przytrzymanie 1 s
+(()=>{const b=$("estop"),f=$("estopfill");let t0=0,raf=0;const stop=()=>{cancelAnimationFrame(raf);f.style.width="0"};
+  const run=()=>{const p=Math.min(1,(performance.now()-t0)/1000);f.style.width=p*100+"%";if(p>=1){stop();post("/printer/emergency_stop").then(()=>toast("ZATRZYMANIE AWARYJNE"));return}raf=requestAnimationFrame(run)};
+  b.onpointerdown=e=>{e.preventDefault();t0=performance.now();run()};["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop))})();
+// biblioteka
+function md(t){const L=t.split("\n"),o=[];let tb=null,ul=false;const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
+  const flush=()=>{if(tb){o.push("<table>"+tb.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join("")+"</tr>").join("")+"</table>");tb=null}if(ul){o.push("</ul>");ul=false}};
+  for(const r of L){const s=r.trim();if(s.startsWith("|")){if(/^\|[\s:|-]+\|$/.test(s))continue;(tb=tb||[]).push(s.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));continue}
+    if(/^[-*] /.test(s)){if(tb)flush();if(!ul){o.push("<ul>");ul=true}o.push("<li>"+inl(s.slice(2))+"</li>");continue}flush();
+    const h=s.match(/^(#{1,3}) (.*)/);if(h)o.push(`<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`);else if(s)o.push("<p>"+inl(s)+"</p>")}
+  flush();return o.join("")}
+async function loadLib(item){const box=$("lib");
+  try{if(item){const t=await (await fetch("biblioteka/"+item.plik)).text();
+      box.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn g din" id="libback" style="flex:none">‹ BIBLIOTEKA</button></div><div class="card doc">${md(t)}</div>`;$("libback").onclick=()=>loadLib();return}
+    const lib=await j("biblioteka/biblioteka.json");
+    box.innerHTML=lib.kategorie.map(k=>{const it=lib.pozycje.filter(p=>p.kategoria===k.id);if(!it.length)return"";
+      return `<div class="lab din" style="margin:14px 0 8px">${esc(k.nazwa.toUpperCase())}</div><div class="files">`+it.map(p=>`<button class="card" style="text-align:left" data-f="${esc(p.plik)}"><b>${esc(p.tytul)}</b><span class="sub">${esc(p.opis||"")}</span></button>`).join("")+"</div>"}).join("");
+    box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>loadLib(lib.pozycje.find(p=>p.plik===b.dataset.f)));
+  }catch(e){box.innerHTML='<div class="empty">Biblioteka niedostępna.</div>'}}
 // cele temperatur: wpis + Enter
-function setTin(h,v){const e=document.querySelector(`.tin[data-h="${h}"]`);if(e&&document.activeElement!==e)e.value=v?Math.round(v):""}
+function setTin(h,v){document.querySelectorAll(`.tin[data-h="${h}"]`).forEach(e=>{if(document.activeElement!==e)e.value=v?Math.round(v):""})}
 document.querySelectorAll(".tin").forEach(e=>e.onkeydown=ev=>{if(ev.key!=="Enter")return;const v=parseInt(e.value||"0",10);
   if(isNaN(v)||v<0||v>(e.dataset.h==="extruder"?320:130)){toast("Poza zakresem");return}
   post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=${e.dataset.h} TARGET=${v}`)).then(()=>{toast(v?`Cel ${v}°`:"Grzanie wyłączone");e.blur()}).catch(x=>toast(x.message))});
