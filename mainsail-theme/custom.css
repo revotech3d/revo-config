@@ -1,6 +1,6 @@
 /* Revo OS – motyw Mainsail (Revotech). Plik: ~/printer_data/config/.theme/custom.css */
 :root { --revo-bg: #050607; --revo-panel: #131518; --revo-line: #23262B; --revo-text: #F2F3F5;
-        --revo-muted: #9AA0A8; --revo-accent: #F0A04B; --revo-ok: #3ED663; --revo-err: #FF4D52; }
+        --revo-muted: #9AA0A8; --revo-accent: #D9DCE0; --revo-ok: #3ED663; --revo-err: #FF4D52; }
 
 .v-application, .theme--dark.v-application { background: var(--revo-bg) !important; }
 .theme--dark.v-app-bar.v-toolbar.v-sheet { background-color: var(--revo-bg) !important; border-bottom: 1px solid var(--revo-line); }
@@ -20,4 +20,4 @@
 .v-dialog .v-card__text form::after, .login-dialog .v-card__text::after {
   content: "Logowanie do panelu administratora jest zgłaszane do producenta. Dostęp bez autoryzacji producenta skutkuje utratą gwarancji oraz dostępu do obsługi serwisowej, zgodnie z warunkami gwarancji.";
   display: block; margin-top: 14px; padding: 10px 12px; border-left: 3px solid var(--revo-accent);
-  background: rgba(240,160,75,0.08); color: var(--revo-text); font-size: 13px; line-height: 1.45; }
+  background: rgba(217,220,224,0.06); color: var(--revo-text); font-size: 13px; line-height: 1.45; }
