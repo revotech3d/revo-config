@@ -1,0 +1,7 @@
+; G-code startowy dla profili Orca Slicer maszyn Revo (Printer settings → Machine G-code → Machine start G-code)
+; 1) Kontrola dyszy MUSI być przed PRINT_START: przy niezgodności druk staje i maszyna pyta klienta.
+REVO_CHECK_NOZZLE NOZZLE=[nozzle_diameter]
+PRINT_START BED=[bed_temperature_initial_layer_single] EXTRUDER=[nozzle_temperature_initial_layer] CHAMBER=[chamber_temperature] MATERIAL=[filament_type]
+
+; 2) W Printer settings → Basic information → G-code thumbnails ustaw: 300x300/PNG
+;    (miniatura na ekranie druku i w Mainsailu).
