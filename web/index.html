@@ -311,7 +311,7 @@ document.querySelectorAll("[data-belt]").forEach(b=>b.onclick=()=>{const st=+sel
 document.querySelectorAll("[data-ext]").forEach(b=>b.onclick=()=>{
   if(b.dataset.ext<0){gc("M83\nG1 E-5 F1800\nM82");return}
   const q=+sel("#elen").l,t=+sel("#etime").l,len=q*t/FIL_A,f=q/FIL_A*60;
-  toast(`Wytłaczam ${q*t} mm³ (${len.toFixed(0)} mm) z przepływem ${q} mm³/s`);gc(`M83\nG1 E${len.toFixed(2)} F${f.toFixed(0)}\nM82`)});
+  toast(`Wytłaczam ${q*t} mm³ (${len.toFixed(0)} mm) z przepływem ${q} mm³/s`);const n=Math.ceil(len/45),part=(len/n).toFixed(2);gc("M83\n"+Array(n).fill(`G1 E${part} F${f.toFixed(0)}`).join("\n")+"\nM82")});
 $("nsave").onclick=()=>{const d=sel("#nd")?.v,t=sel("#nt")?.v;if(!d||!t){toast("Wybierz średnicę i materiał");return}
   gc(`REVO_SET_NOZZLE DIAMETER=${d} TYPE=${t}`).then(()=>{nozzle=`${d} ${t}`;toast(`Zapisano dyszę Ø${d} (${t})`)})};
 // E-STOP: przytrzymanie 1 s
