@@ -37,7 +37,12 @@ nav.tabs button.on{background:#1F1A14;border-color:#3A2E20;color:var(--text);fon
 .kv div{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}.kv b{display:block;font-size:22px}
 .temps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .temps div{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:12px}
-.temps b{font-size:28px;display:block}.temps span.t{font-size:12px;color:var(--muted)}
+.temps b{font-size:28px;display:block}
+.tin{width:100%;margin-top:6px;height:34px;border-radius:8px;border:1px solid #2C3036;background:#0A0B0D;color:var(--text);padding:0 10px;font:inherit;font-size:14px}
+.tin:focus{outline:none;border-color:var(--accent)}
+#log{height:52vh;min-height:260px;overflow:auto;background:#0A0B0D;border:1px solid var(--line2);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+#log .c{color:var(--accent)}#log .e{color:var(--err)}
+.cmd{display:flex;gap:8px}.cmd input{flex:1;height:44px;border-radius:12px;border:1px solid #2C3036;background:#0A0B0D;color:var(--text);padding:0 14px;font:14px ui-monospace,Menlo,Consolas,monospace}.temps span.t{font-size:12px;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1 1 0;min-width:90px}
 .msg{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line2)}
 .msg .d{flex:none;width:9px;height:9px;border-radius:50%}.msg .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.msg .t b{font-size:14px}.msg .t span{font-size:13px;color:var(--muted)}
@@ -65,7 +70,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <header>
     <div class="l"><img src="logo.png" alt="Revo3D"><span id="mid" class="din" style="letter-spacing:.14em;color:#C9CDD2"></span>
       <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span></div>
-    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="info">Serwis</button></nav>
+    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="konsola">Konsola</button><button data-t="info">Serwis</button></nav>
   </header>
 
   <section id="t-pulpit" class="grid">
@@ -84,8 +89,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="col">
       <div class="card">
         <span class="lab din">TEMPERATURY</span>
-        <div class="temps"><div><span class="t">DYSZA <span id="noz"></span></span><b id="te" class="din">–</b><span class="t" id="tet">&nbsp;</span></div>
-          <div><span class="t">TAŚMA</span><b id="tb" class="din">–</b><span class="t" id="tbt">&nbsp;</span></div>
+        <div class="temps"><div><span class="t">DYSZA <span id="noz"></span></span><b id="te" class="din">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="cel °C"></div>
+          <div><span class="t">TAŚMA</span><b id="tb" class="din">–</b><input class="tin" data-h="heater_bed" inputmode="numeric" placeholder="cel °C"></div>
           <div><span class="t">KOMORA</span><b id="tc" class="din">–</b><span class="t">&nbsp;</span></div></div>
         <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">CHŁODŹ</button></div>
         <div class="row"><button class="btn g din" id="b-light">ŚWIATŁO</button></div>
@@ -99,6 +104,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <section id="t-pliki" class="col hide">
     <div id="drop">Przeciągnij tutaj plik G-code albo <label style="color:var(--accent);cursor:pointer;text-decoration:underline">wybierz z dysku<input type="file" id="up" accept=".gcode,.g,.gco" hidden></label></div>
     <div class="files" id="files"></div>
+  </section>
+
+  <section id="t-konsola" class="col hide">
+    <div id="log"></div>
+    <form class="cmd" id="cmdf"><input id="cmd" placeholder="Wpisz polecenie G-code, np. G28 albo M115" autocomplete="off"><button class="btn din">WYŚLIJ</button></form>
   </section>
 
   <section id="t-info" class="col hide">
@@ -136,7 +146,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";cle
 function ask(title,body,fn){$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function tab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
-  ["pulpit","pliki","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="pliki")loadFiles()}
+  ["pulpit","pliki","konsola","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $("b-files").onclick=()=>tab("pliki");
 
@@ -192,6 +202,21 @@ async function tick(){
   }catch(e){}
   paint(state,progress);
 }
+// cele temperatur: wpis + Enter
+function setTin(h,v){const e=document.querySelector(`.tin[data-h="${h}"]`);if(e&&document.activeElement!==e)e.value=v?Math.round(v):""}
+document.querySelectorAll(".tin").forEach(e=>e.onkeydown=ev=>{if(ev.key!=="Enter")return;const v=parseInt(e.value||"0",10);
+  if(isNaN(v)||v<0||v>(e.dataset.h==="extruder"?320:130)){toast("Poza zakresem");return}
+  post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=${e.dataset.h} TARGET=${v}`)).then(()=>{toast(v?`Cel ${v}°`:"Grzanie wyłączone");e.blur()}).catch(x=>toast(x.message))});
+// konsola
+let lastLog=0,hist=[],hi=0;
+async function loadLog(all){try{const g=(await j("/server/gcode_store?count=200")).result.gcode_store;const L=$("log");
+  const nw=g.filter(x=>x.time>lastLog);if(!nw.length)return;lastLog=nw[nw.length-1].time;const atEnd=L.scrollTop+L.clientHeight>=L.scrollHeight-20;
+  L.insertAdjacentHTML("beforeend",nw.map(x=>{const tm=new Date(x.time*1000).toLocaleTimeString("pl-PL");const cls=x.type==="command"?"c":/^!!|error/i.test(x.message)?"e":"";
+    return `<div class="${cls}">${tm}  ${esc(x.message)}</div>`}).join(""));if(atEnd||all)L.scrollTop=L.scrollHeight}catch(e){}}
+$("cmdf").onsubmit=ev=>{ev.preventDefault();const c=$("cmd").value.trim();if(!c)return;hist.push(c);hi=hist.length;$("cmd").value="";
+  post("/printer/gcode/script?script="+encodeURIComponent(c)).catch(e=>toast(e.message)).finally(()=>setTimeout(loadLog,300))};
+$("cmd").onkeydown=ev=>{if(ev.key==="ArrowUp"&&hi>0){$("cmd").value=hist[--hi]}else if(ev.key==="ArrowDown"&&hi<hist.length){$("cmd").value=hist[++hi]||""}};
+setInterval(()=>{if(!$("t-konsola").classList.contains("hide"))loadLog()},1500);
 $("b-pause").onclick=()=>post("/printer/print/pause").then(()=>toast("Wstrzymuję druk…")).catch(e=>toast(e.message));
 $("b-resume").onclick=()=>post("/printer/print/resume").then(()=>toast("Wznawiam druk…")).catch(e=>toast(e.message));
 $("b-cancel").onclick=()=>ask("ANULOWAĆ DRUK?","Druk zostanie przerwany i nie da się go wznowić.",()=>post("/printer/print/cancel").then(()=>toast("Anuluję druk…")).catch(e=>toast(e.message)));
