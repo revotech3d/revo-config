@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revo3D</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#050607;--panel:#131518;--line:#23262B;--line2:#1E2125;--text:#F2F3F5;--muted:#9AA0A8;--dim:#6E747C;
+--accent:#F0A04B;--ok:#3ED663;--err:#FF4D52;--svc:#5BA8FF;--white:#E6E8EB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.din{font-family:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;font-weight:600}
+#bar{position:fixed;left:0;top:0;bottom:0;width:14px;background:#0C0D0F;border-right:1px solid var(--line2);
+ padding:10px 0 10px 3px;display:flex;flex-direction:column-reverse;gap:3px}
+#bar i{flex:1;min-height:5px;width:6px;border-radius:1px;background:var(--line)}
+#bar i:nth-child(10n){width:8px}
+.blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:.25}}
+main{margin-left:14px;max-width:1080px;padding:18px 24px 28px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line2)}
+header .l{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header img{height:30px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#16181B;border:1px solid #2C3036;font-size:13px;letter-spacing:.14em}
+.pill b{width:8px;height:8px;border-radius:50%;background:currentColor}
+#clock{font-size:18px;color:#C9CDD2}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.card{flex:1 1 300px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.lab{font-size:13px;letter-spacing:.16em;color:var(--muted)}
+.big{font-size:72px;line-height:.95}.big small{font-size:28px;color:var(--muted)}
+.sub{font-size:13px;color:var(--muted)}
+.btn{margin-top:6px;height:46px;border-radius:12px;border:none;background:var(--accent);color:#131518;font-size:14px;letter-spacing:.14em;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.msg{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line2)}
+.msg .d{flex:none;width:10px;height:10px;border-radius:50%}
+.msg .t{flex:1;display:flex;flex-direction:column;gap:2px}.msg .t b{font-size:14px}.msg .t span{font-size:13px;color:var(--muted)}
+.msg time{font-size:14px;color:var(--muted);white-space:nowrap}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--text)}
+#admin{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:10px 0;font-size:13px;color:var(--dim);text-decoration:none;background:none;border:none;cursor:pointer}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;max-width:440px;padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.warn{border-left:3px solid var(--accent);background:rgba(240,160,75,.08);padding:12px 14px;font-size:14px;line-height:1.5}
+.acts{display:flex;gap:10px;margin-top:16px}.acts button{flex:1}
+.ghost{background:transparent;border:1px solid #2C3036;color:var(--text)}
+#empty{padding:12px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line2)}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+<main>
+  <header>
+    <div class="l"><img src="logo.png" alt="Revo3D"><span id="mid" class="din" style="letter-spacing:.14em;color:#C9CDD2"></span>
+      <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span></div>
+    <span id="clock" class="din"></span>
+  </header>
+
+  <section class="card" id="job" hidden>
+    <span class="lab din">DRUKUJE</span>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <span id="jobname" style="font-size:18px;font-weight:600"></span><span id="jobpct" class="din" style="font-size:40px"></span></div>
+    <div class="prog"><i id="jobbar" style="width:0"></i></div>
+  </section>
+
+  <div class="row">
+    <section class="card" aria-label="Godziny pracy">
+      <span class="lab din">GODZINY PRACY</span>
+      <span class="big din"><span id="hours">–</span><small> h</small></span>
+      <span class="sub">od uruchomienia Revo OS</span>
+    </section>
+    <section class="card" aria-label="Kontakt z serwisem">
+      <span class="lab din">SERWIS REVOTECH</span>
+      <span class="din" style="font-size:24px;letter-spacing:.04em">+48 512 960 411</span>
+      <span style="font-size:14px;color:#C9CDD2">biuro@revo3d.pl · pon–pt 9:00–17:00</span>
+      <a class="btn din" id="contact" href="#">POPROŚ O KONTAKT</a>
+    </section>
+  </div>
+
+  <section class="card" aria-label="Komunikaty" style="flex:none">
+    <span class="lab din" style="margin-bottom:8px">OSTATNIE KOMUNIKATY</span>
+    <div id="msgs"><div id="empty">Brak komunikatów.</div></div>
+  </section>
+
+  <button id="admin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z"/></svg>Panel administratora</button>
+</main>
+
+<dialog id="dlg">
+  <h3 class="din" style="margin:0 0 12px;letter-spacing:.12em">PANEL ADMINISTRATORA</h3>
+  <div class="warn">Logowanie do panelu administratora jest zgłaszane do producenta. Dostęp bez autoryzacji producenta skutkuje utratą gwarancji oraz dostępu do obsługi serwisowej, zgodnie z warunkami gwarancji.</div>
+  <div class="acts"><button class="btn ghost din" id="no">ANULUJ</button><button class="btn din" id="yes">PRZEJDŹ</button></div>
+</dialog>
+
+<script>
+const COLORS={gotowa:"#3ED663",drukowanie:"#F2F3F5",nagrzewanie:"#F0A04B",pauza:"#F0A04B",blad:"#FF4D52",serwis:"#5BA8FF",offline:"#6E747C"};
+const LABEL={gotowa:"GOTOWA",drukowanie:"DRUKUJE",nagrzewanie:"NAGRZEWA",pauza:"PAUZA",blad:"BŁĄD",serwis:"SERWIS",offline:"BRAK POŁĄCZENIA"};
+const KIND={blad:"#FF4D52",alarm:"#FF4D52",sukces:"#3ED663",komunikat:"#F0A04B",zalecenie:"#F0A04B",serwis:"#5BA8FF",info:"#E6E8EB"};
+const bar=document.getElementById("bar");for(let i=0;i<60;i++)bar.appendChild(document.createElement("i"));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let agent=null;
+
+function paint(state,progress){
+  const c=COLORS[state]||COLORS.offline, lit=["drukowanie","nagrzewanie","pauza"].includes(state)?Math.max(1,Math.round(progress*60)):60;
+  [...bar.children].forEach((e,i)=>{e.style.background=i<lit?c:"";e.style.boxShadow=i<lit?`0 0 6px ${c}55`:""});
+  bar.classList.toggle("blink",state==="blad"||state==="pauza");
+  const p=$("state");p.style.color=c;p.lastElementChild.textContent=LABEL[state]||state;
+}
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()}
+
+async function tick(){
+  $("clock").textContent=new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+  let state="offline",progress=0;
+  try{
+    const q=await j("/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed");
+    const s=q.result.status, ps=s.print_stats.state;
+    progress=s.virtual_sdcard.progress||0;
+    const heating=ps==="printing"&&[s.extruder,s.heater_bed].some(h=>h&&h.target>0&&h.temperature<h.target-5);
+    state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):"gotowa";
+    const show=["printing","paused"].includes(ps);$("job").hidden=!show;
+    if(show){$("jobname").textContent=(s.print_stats.filename||"").replace(/\.gcode$/,"");$("jobpct").textContent=Math.floor(progress*100)+"%";$("jobbar").style.width=(progress*100)+"%"}
+  }catch(e){}
+  try{
+    agent=await j("/revo/status");
+    if(agent.service&&state==="gotowa")state="serwis";
+    $("mid").textContent=agent.machine_id||"";
+    $("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");
+    const m=agent.komunikaty||[];
+    $("msgs").innerHTML=m.length?m.slice(0,8).map(k=>{
+      const d=new Date(k.at);const ds=isNaN(d)?"":d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+      return `<div class="msg"><span class="d" style="background:${KIND[k.kind]||KIND.info}"></span><span class="t"><b>${esc(k.title)}</b><span>${esc(k.text)}</span></span><time class="din">${ds}</time></div>`}).join("")
+      :'<div id="empty">Brak komunikatów.</div>';
+  }catch(e){}
+  paint(state,progress);
+}
+$("contact").href="mailto:biuro@revo3d.pl?subject="+encodeURIComponent("Prośba o kontakt – maszyna Revo");
+$("admin").onclick=()=>$("dlg").showModal();
+$("no").onclick=()=>$("dlg").close();
+$("yes").onclick=async()=>{
+  try{await fetch("/revo/logowanie",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www",user:navigator.userAgent.slice(0,60)})})}catch(e){}
+  location.href=location.protocol+"//"+location.hostname+":8088/";
+};
+tick();setInterval(tick,3000);
+setInterval(()=>{if(agent)$("contact").href="mailto:biuro@revo3d.pl?subject="+encodeURIComponent("Prośba o kontakt – "+agent.machine_id)},5000);
+</script>
+</body>
+</html>

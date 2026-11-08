@@ -1,0 +1,44 @@
+# Revo OS – Panel Revo dla klienta pod http://<maszyna>/ (port 80).
+# Mainsail (panel administratora) przeniesiony na port 8088. Instalacja: bash ~/revo-config/nginx/zainstaluj.sh
+server {
+    listen 80 default_server;
+    access_log /var/log/nginx/revo-access.log;
+    error_log /var/log/nginx/revo-error.log;
+    root /home/pi/revo-config/web;
+    index index.html;
+    server_name _;
+    client_max_body_size 0;
+    proxy_request_buffering off;
+
+    location / { try_files $uri $uri/ /index.html; add_header Cache-Control "no-store"; }
+
+    # API Moonrakera (Orca Slicer: zakładka Device, wysyłanie plików)
+    location /websocket {
+        proxy_pass http://apiserver/websocket;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 86400;
+    }
+    location ~ ^/(printer|api|access|machine|server)/ {
+        proxy_pass http://apiserver$request_uri;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Scheme $scheme;
+    }
+
+    # lokalne API agenta Revo (status, komunikaty, zgłoszenie logowania)
+    location /revo/ {
+        proxy_pass http://127.0.0.1:7130/;
+        proxy_set_header Host $host;
+        client_max_body_size 16k;
+    }
+
+    location /webcam/ { postpone_output 0; proxy_buffering off; proxy_ignore_headers X-Accel-Buffering; access_log off; proxy_pass http://mjpgstreamer1/; }
+}
