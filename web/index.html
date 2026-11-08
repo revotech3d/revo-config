@@ -249,7 +249,17 @@ async function loadCfg(){
   try{const s=(await j("/printer/objects/query?gcode_macro%20_REVO_CFG&save_variables")).result.status;
     Object.assign(cfg,s["gcode_macro _REVO_CFG"]||{});nozzle=(s.save_variables?.variables||{}).revo_nozzle||null}catch(e){}
   try{const w=(await j("/server/webcams/list")).result.webcams.find(x=>x.enabled);
-    if(w){const u=w.stream_url||w.snapshot_url;$("cam").innerHTML=`<img src="${esc(u)}" alt="Kamera" onerror="this.parentNode.textContent='Kamera niedostępna'">`}}catch(e){}
+    if(w)startCam(w)}catch(e){}
+}
+// kamera: strumień MJPEG; przy zerwaniu przełącza na zdjęcia co 1 s i co 15 s próbuje wrócić do strumienia
+let camTimer=null;
+function startCam(w){
+  const box=$("cam");box.innerHTML="";const img=new Image();img.alt="Kamera";box.appendChild(img);
+  const snap=()=>{if(!w.snapshot_url)return;const n=new Image();n.onload=()=>{img.src=n.src};n.src=w.snapshot_url+(w.snapshot_url.includes("?")?"&":"?")+"t="+Date.now()};
+  const stream=()=>{clearInterval(camTimer);camTimer=null;img.onerror=fallback;img.src=w.stream_url+(w.stream_url.includes("?")?"&":"?")+"t="+Date.now()};
+  const fallback=()=>{img.onerror=null;if(camTimer)return;snap();camTimer=setInterval(snap,1000);setTimeout(()=>{if(camTimer)stream()},15000)};
+  if(w.stream_url)stream();else fallback();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)stream()});
 }
 async function thumbFor(file){
   if(!file)return"";if(meta[file]!==undefined)return meta[file];meta[file]="";
