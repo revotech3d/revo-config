@@ -31,7 +31,7 @@ nav.tabs button.on{background:#1F1A14;border-color:#3A2E20;color:var(--text);fon
 .sub{font-size:13px;color:var(--muted)}
 .btn{height:44px;border-radius:12px;border:none;background:var(--accent);color:#131518;font-size:14px;letter-spacing:.12em;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;text-decoration:none}
 .btn.g{background:transparent;border:1px solid #2C3036;color:var(--text)}.btn.r{background:transparent;border:1px solid #5A2427;color:var(--err)}
-.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:62vh;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:calc(100vh - 170px);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
 .cam img{width:100%;height:100%;object-fit:contain;display:block}
 .job{display:flex;gap:16px;align-items:center}.job img{width:96px;height:96px;border-radius:12px;background:var(--panel2);object-fit:contain;flex:none}
 .prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--text);transition:width .5s}
@@ -82,6 +82,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <section id="t-pulpit" class="grid">
     <div class="col">
       <div class="card"><span class="lab din">KAMERA</span><div class="cam" id="cam">Brak kamery</div></div>
+    </div>
+    <div class="col">
       <div class="card">
         <span class="lab din" id="joblab">DRUK</span>
         <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
@@ -91,8 +93,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="row"><button class="btn g din hide" id="b-pause">PAUZA</button><button class="btn din hide" id="b-resume">WZNÓW</button><button class="btn r din hide" id="b-cancel">ANULUJ</button>
           <button class="btn din" id="b-files">WYBIERZ PLIK DO DRUKU</button></div>
       </div>
-    </div>
-    <div class="col">
       <div class="card">
         <span class="lab din">TEMPERATURY</span>
         <div class="temps"><div><span class="t">DYSZA <span id="noz"></span></span><b id="te" class="din">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="cel °C"></div>
