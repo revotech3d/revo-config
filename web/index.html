@@ -40,7 +40,8 @@ nav.tabs button.on{background:#1C1F23;border-color:#3A3F46;color:var(--text);fon
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kv div{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}.kv b{display:block;font-size:22px}
 .temps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.temps div{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:12px}
+.temps div{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:12px;text-align:center}
+.kv div{text-align:center}
 .temps b{font-size:28px;display:block}
 .tin{width:100%;margin-top:6px;height:34px;border-radius:8px;border:1px solid #2C3036;background:#0A0B0D;color:var(--text);padding:0 10px;font:inherit;font-size:14px}
 .tin:focus{outline:none;border-color:var(--accent)}
@@ -89,19 +90,19 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <div class="card">
         <span class="lab din" id="joblab">DRUK</span>
         <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span id="jobname" style="font-size:17px;font-weight:600;word-break:break-all">Nic nie drukuje</span><span id="jobpct" class="din" style="font-size:36px"></span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span id="jobname" style="font-size:17px;font-weight:600;word-break:break-all">Brak aktywnego zadania</span><span id="jobpct" class="din" style="font-size:36px"></span></div>
           <div class="prog"><i id="jobbar" style="width:0"></i></div></div></div>
         <div class="kv"><div><span class="lab din">POZOSTAŁO</span><b id="left" class="din">–</b></div><div><span class="lab din">UPŁYNĘŁO</span><b id="dur" class="din">–</b></div><div><span class="lab din">WARSTWA</span><b id="layer" class="din">–</b></div></div>
         <div class="row"><button class="btn g din hide" id="b-pause">PAUZA</button><button class="btn din hide" id="b-resume">WZNÓW</button><button class="btn r din hide" id="b-cancel">ANULUJ</button>
-          <button class="btn din" id="b-files">WYBIERZ PLIK DO DRUKU</button></div>
+          <button class="btn din" id="b-files">ROZPOCZNIJ DRUK</button></div>
       </div>
       <div class="card">
         <span class="lab din">TEMPERATURY</span>
         <div class="temps"><div><span class="t">DYSZA <span id="noz"></span></span><b id="te" class="din">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="cel °C"></div>
-          <div><span class="t">TAŚMA</span><b id="tb" class="din">–</b><input class="tin" data-h="heater_bed" inputmode="numeric" placeholder="cel °C"></div>
+          <div><span class="t">PAS</span><b id="tb" class="din">–</b><input class="tin" data-h="heater_bed" inputmode="numeric" placeholder="cel °C"></div>
           <div><span class="t">KOMORA</span><b id="tc" class="din">–</b><span class="t">&nbsp;</span></div></div>
-        <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">CHŁODŹ</button></div>
-        <div class="row"><button class="btn g din" id="b-light">ŚWIATŁO</button></div>
+        <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">WYŁĄCZ GRZANIE</button></div>
+        <div class="row"><button class="btn g din" id="b-light">OŚWIETLENIE</button></div>
       </div>
       <div class="card"><span class="lab din">GODZINY PRACY</span>
         <span class="din" style="font-size:56px;line-height:1"><span id="hours">–</span><span style="font-size:24px;color:var(--muted)"> h</span></span></div>
@@ -120,7 +121,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="kv"><div><span class="lab din">X</span><b id="px" class="din">–</b></div><div><span class="lab din">Y</span><b id="py" class="din">–</b></div><div><span class="lab din">Z</span><b id="pz" class="din">–</b></div></div>
         <span class="sub" id="homed">Osie nie są zbazowane.</span>
         <div class="row"><button class="btn din" data-g="G28">BAZUJ WSZYSTKO</button><button class="btn g din" data-g="G28 X">X</button><button class="btn g din" data-g="G28 Y">Y</button><button class="btn g din" data-g="G28 Z">Z</button></div>
-        <div class="row"><button class="btn g din" data-g="CQGL">POZIOMOWANIE BRAMY (QGL)</button><button class="btn g din" data-g="M84">WYŁĄCZ SILNIKI</button></div>
+        <div class="row"><button class="btn g din" data-g="CQGL">POZIOMOWANIE BRAMY</button><button class="btn g din" data-g="M84">ZWOLNIJ SILNIKI</button></div>
       </div>
       <div class="card"><span class="lab din">KROK</span>
         <div class="row" id="steps"><button class="btn g din" data-s="0.1">0.1</button><button class="btn g din" data-s="1">1</button><button class="btn g din on" data-s="10">10</button><button class="btn g din" data-s="50">50</button><button class="btn g din" data-s="100">100 mm</button></div>
@@ -131,10 +132,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       </div>
     </div>
     <div class="col">
-      <div class="card"><span class="lab din">TAŚMA</span>
-        <span class="sub">Przesuw taśmy o wybrany krok (dodatni = do przodu).</span>
+      <div class="card"><span class="lab din">PAS</span>
+        <span class="sub">Przesuw pasa o wybrany krok (dodatni = do przodu).</span>
         <div class="row"><button class="btn g din" data-belt="-1">◂ COFNIJ</button><button class="btn g din" data-belt="1">NAPRZÓD ▸</button></div>
-        <div class="row"><button class="btn g din" data-g="CLEAR_BELT">ZRZUĆ WYDRUK (100 mm)</button><button class="btn g din" data-g="CLEAR_BELT_200">200 mm</button></div>
+        <div class="row"><button class="btn g din" data-g="CLEAR_BELT">WYSUŃ WYDRUK (100 mm)</button><button class="btn g din" data-g="CLEAR_BELT_200">200 mm</button></div>
       </div>
       <div class="card"><span class="lab din" style="color:var(--err)">ZATRZYMANIE AWARYJNE</span>
         <span class="sub">Przytrzymaj przycisk przez 1 sekundę. Maszyna natychmiast zatrzyma silniki i grzanie.</span>
@@ -149,7 +150,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <span class="sub" id="fhint">Dysza musi być nagrzana (min. 180°C). Wybierz preset na Pulpicie albo wpisz temperaturę.</span>
         <div class="temps" style="grid-template-columns:1fr 1fr"><div><span class="t">DYSZA</span><b id="fe" class="din">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="cel °C"></div>
           <div><span class="t">ZAMONTOWANA</span><b id="fn" class="din">–</b><span class="t" id="fnt">&nbsp;</span></div></div>
-        <div class="row"><button class="btn din" data-g="LOAD_FILAMENT">ŁADUJ</button><button class="btn g din" data-g="UNLOAD_FILAMENT">WYŁADUJ</button></div>
+        <div class="row"><button class="btn din" data-g="LOAD_FILAMENT">ZAŁADUJ FILAMENT</button><button class="btn g din" data-g="UNLOAD_FILAMENT">WYŁADUJ FILAMENT</button></div>
       </div>
       <div class="card"><span class="lab din">WYTŁACZANIE</span>
         <span class="sub">Przepływ objętościowy w mm³/s. Wartości powyżej możliwości zamontowanej dyszy są zablokowane.</span>
@@ -284,10 +285,10 @@ async function tick(){
     $("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
     $("tc").textContent=t(s[cfg.chamber]?.temperature);$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
-    if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="ŚWIATŁO: "+(lightOn?"WŁ.":"WYŁ.")}else $("b-light").classList.add("hide");
+    if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";
     $("joblab").textContent=ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
-    $("jobname").textContent=f?f.replace(/\.gcode$/,""):"Nic nie drukuje";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
+    $("jobname").textContent=f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
     const est=meta[f+"#m"]?.estimated_time;$("left").textContent=active?(progress>0.02&&dur?fmt(dur/progress-dur):est?fmt(est-dur):"–"):"–";
@@ -394,7 +395,7 @@ $("b-pause").onclick=()=>post("/printer/print/pause").then(()=>toast("Wstrzymuj�
 $("b-resume").onclick=()=>post("/printer/print/resume").then(()=>toast("Wznawiam druk…")).catch(e=>toast(e.message));
 $("b-cancel").onclick=()=>ask("ANULOWAĆ DRUK?","Druk zostanie przerwany i nie da się go wznowić.",()=>post("/printer/print/cancel").then(()=>toast("Anuluję druk…")).catch(e=>toast(e.message)));
 document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{const g=`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${b.dataset.e}\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${b.dataset.b}`;
-  post("/printer/gcode/script?script="+encodeURIComponent(g)).then(()=>toast(+b.dataset.e?`Nagrzewam: dysza ${b.dataset.e}°, taśma ${b.dataset.b}°`:"Chłodzę")).catch(e=>toast(e.message))});
+  post("/printer/gcode/script?script="+encodeURIComponent(g)).then(()=>toast(+b.dataset.e?`Nagrzewanie: dysza ${b.dataset.e}°C, pas ${b.dataset.b}°C`:"Grzanie wyłączone")).catch(e=>toast(e.message))});
 $("b-light").onclick=()=>post("/printer/gcode/script?script="+encodeURIComponent(`SET_PIN PIN=${cfg.light_pin} VALUE=${lightOn?0:1}`)).catch(e=>toast(e.message));
 async function loadFiles(){
   const box=$("files");box.innerHTML='<div class="empty">Wczytuję…</div>';
