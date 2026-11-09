@@ -4,7 +4,7 @@
 #  Uruchom jako zwykły użytkownik maszyny (np. pi). Hasło sudo padnie 1–2 razy.
 #
 #    bash <(curl -s https://raw.githubusercontent.com/revotech3d/revo-config/main/zainstaluj-revo-os.sh) \
-#         --id STEADY-SATURN-1126 --token rv_... --pin 987654
+#         --id ID-MASZYNY --token rv_... --pin TWOJ-PIN
 #
 #  Opcje:  --id ID  --token TOKEN   (z panelu revo3d.pl → Maszyny → Nowa maszyna)
 #          --pin 123456             PIN trybu serwisowego (zapisywany tylko jako skrót SHA-256)
