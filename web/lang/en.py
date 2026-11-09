@@ -1,5 +1,17 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+# --- kreator i QR ---
+"Pierwsze uruchomienie": "First start", "WITAJ W REVO OS": "WELCOME TO REVO OS", "ZACZYNAMY": "LET'S START", "DALEJ": "NEXT", "WSTECZ": "BACK",
+"JĘZYK · LANGUAGE": "LANGUAGE", "Wybierz język ekranu i Panelu Revo. Choose the screen language.": "Choose the language of the screen and the Revo Panel.",
+"SIEĆ": "NETWORK", "USTAW WI‑FI": "SET UP WI‑FI", "ZGODY": "CONSENTS", "Alerty o błędach": "Error alerts", "Statystyki (dobrowolnie)": "Statistics (optional)",
+"ZAMONTOWANA DYSZA": "INSTALLED NOZZLE", "WYBIERZ DYSZĘ": "CHOOSE NOZZLE", "TEST MASZYNY": "MACHINE TEST", "PÓŹNIEJ": "LATER", "ROZPOCZNIJ TEST": "START TEST",
+"Kilka krótkich kroków przygotuje maszynę do pracy: język, sieć, zgody, zamontowana dysza i na końcu test maszyny. Zajmie to kilka minut, a test ok. 15–25 min.": "A few short steps get the machine ready: language, network, consents, installed nozzle and finally the machine test. It takes a few minutes, the test about 15–25 min.",
+"Maszyna może wysyłać do Revotech informacje, które pomagają szybciej reagować na usterki. Możesz to zmienić później w Menu.": "The machine can send Revotech information that helps us react to faults faster. You can change this later in the Menu.",
+"Gdy maszyna zgłosi błąd lub 3 nieudane wydruki z rzędu, serwis dostaje powiadomienie.": "When the machine reports an error or 3 failed prints in a row, service gets notified.",
+"Przebieg oraz liczba udanych i nieudanych wydruków tej maszyny – pomagają nam ulepszać maszyny.": "Running hours and the number of successful and failed prints – they help us improve the machines.",
+"Na koniec maszyna sprawdzi po kolei elektronikę, silniki, osie, grzanie, wentylatory i oświetlenie. Przy każdym kroku potwierdzasz, czy działa. Zdejmij wydruki ze stołu i załaduj filament. Test możesz też zrobić później: Menu → Więcej → Test maszyny.": "Finally the machine checks electronics, motors, axes, heating, fans and lights one by one. You confirm each step. Remove prints from the bed and load filament. You can also run the test later: Menu → More → Machine test.",
+"Panel na telefonie": "Panel on phone", "ZESKANUJ TELEFONEM": "SCAN WITH YOUR PHONE", "Maszyna nie jest w sieci. Podłącz kabel albo ustaw Wi‑Fi.": "The machine is offline. Plug in a cable or set up Wi‑Fi.",
+"Telefon musi być w tej samej sieci co maszyna. Otworzy się Panel Revo: podgląd druku, wysyłanie plików, historia i test maszyny.": "The phone must be on the same network as the machine. The Revo Panel opens: print preview, file upload, history and machine test.",
 # --- stany, ogólne ---
 "WSTRZYMAJ": "PAUSE", "GOTOWA": "READY", "DRUKUJE": "PRINTING", "PAUZA": "PAUSED", "NAGRZEWA": "HEATING", "BŁĄD": "ERROR", "SERWIS": "SERVICE",
 "BRAK POŁĄCZENIA": "OFFLINE", "ŁĄCZENIE…": "CONNECTING…", "ZATRZYMANO": "STOPPED", "System OK": "System OK", "Sprawdź komunikat": "Check message",
@@ -221,6 +233,8 @@ RE = [
  [r"^Wynik: (\d+)/(\d+) OK$", "Result: $1/$2 OK"], [r"^Problem: (.*)$", "Problem: $1"], [r"^Powód: (.*)$", "Reason: $1"],
  [r"^Dysza (\d+)° / (\d+)° · (\d+) s$", "Nozzle $1° / $2° · $3 s"], [r"^Pas (\d+)° / (\d+)° · (\d+) s$", "Belt $1° / $2° · $3 s"],
  [r"^Silnik (stepper_\w+|extruder)$", "Motor $1"], [r"^Krańcówka ([XYZ])$", "Endstop $1"], [r"^Bazowanie czujnikowe ([XYZ])$", "Sensorless homing $1"],
+ [r"^KROK (\d+) / (\d+)$", "STEP $1 / $2"], [r"^Teraz: (.+)\. Maszyna porówna dyszę z plikiem przy każdym starcie druku i zatrzyma druk, gdy plik był przygotowany pod inną dyszę\.$", "Now: $1. The machine compares the nozzle with the file at every print start and stops if the file was sliced for another nozzle."],
+ [r"^Maszyna jest w sieci: ([\d.]+)\. Zeskanuj kod telefonem, żeby otworzyć Panel Revo \((.+)\) Sieć jest potrzebna do aktualizacji i kontaktu z serwisem Revotech\.$", "Machine is online: $1. Scan the code with your phone to open the Revo Panel ($2). Network is needed for updates and Revotech service."],
  [r"^Ruch osi ([XYZ])$", "Axis $1 move"], [r"^Czy oś ([XYZ]) ruszyła o (\d+) mm we właściwą stronę\?$", "Did axis $1 move $2 mm in the right direction?"],
  [r"^Czy oś ([XYZ]) zatrzymała się czysto na końcu\?$", "Did axis $1 stop cleanly at the end?"], [r"^Trzymasz krańcówkę ([XYZ])\?$", "Are you holding endstop $1?"],
  [r"^Przytrzymaj palcem krańcówkę osi ([XYZ]) i naciśnij SPRAWDŹ\.$", "Hold the $1 endstop with your finger and press CHECK."],
