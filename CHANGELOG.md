@@ -17,13 +17,7 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Przycisk pauzy w panelu nazywa się „WSTRZYMAJ” (odróżnia akcję od stanu PAUZA).
 - Instalator ustawia wygaszacz ekranu na 5 min i dodaje `belt_eject_mm` do `revo-maszyna.cfg`.
 
-### Aktualizacja
-Po aktualizacji Moonraker uruchamia się ponownie (nowa sekcja `[job_queue]`).
-
-## Revo OS – makra i Panel Revo 1.2.1
-
-### Zmiany w teście maszyny
-- **Bazowanie czujnikowe (sensorless)**: osie X/Y bez fizycznych krańcówek są testowane dojazdem do końca zamiast wciskania krańcówki palcem. Test sam rozpoznaje `virtual_endstop` w konfiguracji.
+### Test maszyny
 - **Grzanie bez blokowania**: PRZERWIJ działa w trakcie grzania, podgląd temperatury na żywo („Dysza 120° / 200° · 45 s”), limit czasu wyłącza grzałkę i daje POWTÓRZ / ZAKOŃCZ TEST.
 - **Zapis testu po awarii**: gdy Klipper zatrzyma się w trakcie testu (np. błąd grzałki), po restarcie wynik zapisuje się jako przerwany i trafia do Revotech.
 
@@ -37,6 +31,14 @@ Po aktualizacji Moonraker uruchamia się ponownie (nowa sekcja `[job_queue]`).
 ### Narzędzia
 - `tools/porzadek_printer_cfg.py` – scala printer.cfg z plikami include w jeden uporządkowany plik.
 - `tools/porownaj_cfg.py` – sprawdza, czy dwie konfiguracje znaczą dla Klippera to samo.
+
+### Aktualizacja
+Po aktualizacji Moonraker uruchamia się ponownie (nowa sekcja `[job_queue]`).
+
+## Revo OS – makra i Panel Revo 1.2.1
+
+### Zmiany w teście maszyny
+- **Bazowanie czujnikowe (sensorless)**: osie X/Y bez fizycznych krańcówek są testowane dojazdem do końca zamiast wciskania krańcówki palcem. Test sam rozpoznaje `virtual_endstop` w konfiguracji.
 
 ## Revo OS – makra i Panel Revo 1.2.0
 
