@@ -93,6 +93,9 @@ tuning_goal: silent
 t = t.replace("# " + "=" * 70 + "\n#  Oś Z", awd + "# " + "=" * 70 + "\n#  Oś Z", 1)
 t = t.replace("#  Oś X i Y (CoreXY, bazowanie czujnikowe)", "#  Oś X i Y (CoreXY 4WD: X=S1, Y=S2, X1=S3, Y1=S4; bazowanie czujnikowe)")
 
+# duży stół 230 V grzeje się wolniej – łagodniejsza kontrola nagrzewania (inaczej „not heating at expected rate”)
+t = re.sub(r"(?ms)(^\[heater_bed\]\n.*?)(?=^\[|^# =|\Z)", lambda m: m.group(1).rstrip() + "\n\n[verify_heater heater_bed]\ncheck_gain_time: 180\nheating_gain: 1\nhysteresis: 8\n\n", t, count=1)
+
 # nagłówek i identyfikatory płyt (każda maszyna ma własne)
 t = re.sub(r"(?m)^#  Revo Belt – konfiguracja Klippera \(jeden plik\)$", f"#  Revo {X}×{Y}×{Z} (sztywny stół) – WZÓR konfiguracji Klippera", t)
 t = re.sub(r"(?m)^canbus_uuid: \w+$", "canbus_uuid: UZUPELNIJ   # ~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0", t)
