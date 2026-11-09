@@ -6,16 +6,18 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 M=/etc/nginx/sites-available/mainsail
 [ -f $M.przed-revo ] || sudo cp $M $M.przed-revo
 sudo sed -i -E 's/listen 80 default_server;/listen 8088;/' $M
-# zgłaszanie logowań (raz)
-if ! sudo grep -q "_revo_login" $M; then
-  sudo python3 - "$M" "$DIR/mainsail-login.conf" <<'PY'
-import sys
-m, snip = sys.argv[1], open(sys.argv[2]).read()
+# blok Revo (zgłaszanie logowań, wymuszone okno logowania) dołączany przez include – zmiany wymagają tylko reloadu
+sudo python3 - "$M" "$DIR/mainsail-login.conf" <<'PY'
+import re, sys
+m, snip_path = sys.argv[1], sys.argv[2]
 s = open(m).read()
-i = s.index("    location /websocket")
-open(m, "w").write(s[:i] + snip + "\n" + s[i:])
+s = re.sub(r"    location = /access/login \{.*?\n    location = /_revo_login \{.*?\n    \}\n\n?", "", s, flags=re.S)
+inc = f"    include {snip_path};\n"
+if inc not in s:
+    i = s.index("    location /websocket")
+    s = s[:i] + inc + "\n" + s[i:]
+open(m, "w").write(s)
 PY
-fi
 sudo cp "$DIR/revo-panel" /etc/nginx/sites-available/revo-panel
 sudo ln -sfn /etc/nginx/sites-available/revo-panel /etc/nginx/sites-enabled/revo-panel
 if sudo nginx -t; then sudo systemctl reload nginx; echo "== Gotowe: Panel Revo :80, Mainsail :8088 (logowanie zgłaszane)"
