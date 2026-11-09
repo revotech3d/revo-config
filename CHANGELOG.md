@@ -4,7 +4,7 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 
 ## Jak wydajemy (linie maszyn)
 - Rozwój na `main`. Wydanie = scalenie `main` do gałęzi linii (`belt` albo `stol`) i tag na tej gałęzi.
-- Tytuł wydania: `vX.Y.Z_belt` / `vX.Y.Z_stol`. Tag (dla Moonrakera): Belt `vX.Y.Z`, Stół `vX.Y.Z.1` (Moonraker nie przyjmuje dopisków w tagu).
+- Tytuł wydania: Belt `vX.Y.Z_belt`, maszyny standardowe (sztywny stół) `vX.Y.Z` bez dopisku. Tag (dla Moonrakera): Belt `vX.Y.Z`, standard `vX.Y.Z.1` (Moonraker nie przyjmuje dopisków w tagu). Gałąź standardu nazywa się `stol`.
 - Maszyna pobiera wyłącznie ze swojej gałęzi (`revo-aktualizacje.conf`), więc linie się nie mieszają.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 
@@ -21,7 +21,7 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 
 ### Dla tej maszyny nic się nie zmienia w działaniu – Belt ma te same funkcje co w 1.3.0.
 
-## Revo OS – makra i Panel Revo 1.4.0 · linia STÓŁ (600×600 / 1200×600, Z400 / Z600)
+## Revo OS – makra i Panel Revo 1.4.0 · standard (600×600 / 1200×600, Z400 / Z600)
 
 Pierwsze wydanie dla maszyn ze sztywnym stołem. Zawiera wszystko z Revo OS 1.3.0 (Belt) poza funkcjami pasa.
 
