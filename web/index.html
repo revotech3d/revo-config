@@ -479,7 +479,7 @@ async function loadTools(){const box=$("tools");
   try{const cat=await (await fetch("komendy.json",{cache:"no-cache"})).json();
     let avail=null;try{avail=new Set(Object.keys((await j("/printer/gcode/help")).result).map(x=>x.toUpperCase()))}catch(e){}
     const secs=Object.keys((await j("/printer/objects/query?configfile=config")).result.status.configfile.config);
-    const src={steppers:secs.filter(x=>/^stepper_\w+$/.test(x)).concat(secs.includes("extruder")?["extruder"]:[]),tmc:secs.filter(x=>/^tmc\d+ /.test(x)).map(x=>x.split(" ")[1])};
+    const src={steppers:secs.filter(x=>/^stepper_\w+$/.test(x)).concat(secs.includes("extruder")?["extruder"]:[]),tmc:secs.filter(x=>/^tmc\d+ \S+$/.test(x)).map(x=>x.split(" ")[1])};
     const ok=g=>!avail||g.split("\n").every(l=>{const w=l.trim().split(" ")[0].toUpperCase();return !w||/^[GM]\d+$/.test(w)||avail.has(w)});
     const html=[];window._tools=[];
     for(const k of cat.kategorie){const cs=k.komendy.filter(c=>ok(c.g)&&Object.values(c.p||{}).every(v=>typeof v!=="string"||src[v]?.length));if(!cs.length)continue;
