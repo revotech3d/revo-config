@@ -2,6 +2,38 @@
 
 Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 
+## Jak wydajemy (linie maszyn)
+- Rozwój na `main`. Wydanie = scalenie `main` do gałęzi linii (`belt` albo `stol`) i tag na tej gałęzi.
+- Tytuł wydania: `vX.Y.Z_belt` / `vX.Y.Z_stol`. Tag (dla Moonrakera): Belt `vX.Y.Z`, Stół `vX.Y.Z.1` (Moonraker nie przyjmuje dopisków w tagu).
+- Maszyna pobiera wyłącznie ze swojej gałęzi (`revo-aktualizacje.conf`), więc linie się nie mieszają.
+- Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
+
+## Revo OS – makra i Panel Revo 1.4.0 · linia BELT
+
+### Nowe
+- **Osobne linie maszyn**: Belt i sztywny stół dostają aktualizacje z własnych gałęzi (`belt`, `stol`). Wydanie dla stołu nigdy nie trafi na Belta i odwrotnie.
+- Typ maszyny w `revo-maszyna.cfg`: `variable_machine_type: "belt"`; limit czasu grzania stołu/pasa w teście: `variable_bed_heat_limit` (s).
+- Kanał aktualizacji tej maszyny w `revo-aktualizacje.conf` (tworzy instalator, opcja `--typ belt|stol`).
+
+### Zmiany
+- Test maszyny: teksty kroków dopasowane do typu maszyny (pas / stół).
+- Instalator działa z kopii skryptu i sam przełącza repozytoria na gałąź linii maszyn.
+
+### Dla tej maszyny nic się nie zmienia w działaniu – Belt ma te same funkcje co w 1.3.0.
+
+## Revo OS – makra i Panel Revo 1.4.0 · linia STÓŁ (600×600 / 1200×600, Z400 / Z600)
+
+Pierwsze wydanie dla maszyn ze sztywnym stołem. Zawiera wszystko z Revo OS 1.3.0 (Belt) poza funkcjami pasa.
+
+### W tej linii
+- Test maszyny bez kroków pasa; grzanie **stołu** z limitem `variable_bed_heat_limit` (np. 1500 s dla 1200×600), obrazki kroków ze sztywnym stołem.
+- Panel Revo: kafelek **STÓŁ**, bez sterowania pasem, bez serii wydruków (wydruk zdejmuje się ręcznie).
+- Typ maszyny w `revo-maszyna.cfg`: `variable_machine_type: "stol"`.
+- Aktualizacje wyłącznie z gałęzi `stol` (`revo-aktualizacje.conf`).
+
+### Wspólne z linią Belt
+Test maszyny z obrazkami i potwierdzaniem, Panel Revo (historia, kalibracje, powiadomienia, PL/EN), panel administratora z hasłem, prywatne repozytoria z kluczami tylko do odczytu.
+
 ## Revo OS – makra i Panel Revo 1.3.0
 
 ### Nowe
