@@ -124,6 +124,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <section id="t-historia" class="col hide">
     <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="lab din">HISTORIA WYDRUKÓW</span><span class="sub" id="histsum"></span></div>
       <div class="files" id="histlist"><div class="empty">Wczytuję…</div></div></div>
+    <div class="card hide" id="tlcard"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="lab din">FILMY Z DRUKU (TIMELAPSE)</span>
+      <label class="sub" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="tlon"> nagrywaj kolejne wydruki</label></div>
+      <span class="sub">Kamera robi zdjęcie przy każdej warstwie, a po zakończeniu druku maszyna sama skleja je w film.</span>
+      <div class="files" id="tllist"></div></div>
   </section>
 
   <section id="t-ruch" class="grid hide">
@@ -463,7 +467,15 @@ async function startJob(file,n){
     else{await post("/printer/print/start?filename="+encodeURIComponent(file));toast("Start druku")}
     tab("pulpit")}catch(e){toast(e.message)}}
 // historia wydruków
-async function loadHist(){const box=$("histlist");
+async function loadTL(){let st;try{st=(await j("/machine/timelapse/settings")).result}catch(e){$("tlcard").classList.add("hide");return}
+  $("tlcard").classList.remove("hide");$("tlon").checked=!!st.enabled;
+  $("tlon").onchange=async e=>{try{await post("/machine/timelapse/settings?enabled="+(e.target.checked?"true":"false"));toast(e.target.checked?"Timelapse włączony":"Timelapse wyłączony")}catch(x){toast(x.message)}};
+  let fl=[];try{fl=(await j("/server/files/list?root=timelapse")).result.filter(f=>/\.(mp4|webm|mkv)$/i.test(f.path)).sort((a,b)=>b.modified-a.modified)}catch(e){}
+  $("tllist").innerHTML=fl.length?fl.slice(0,30).map(f=>{const u="/server/files/timelapse/"+encodeURIComponent(f.path),d=new Date(f.modified*1000);
+    return `<div class="file"><video src="${u}#t=1" preload="metadata" muted style="width:96px;height:64px;object-fit:cover;border-radius:8px;background:#000"></video><div class="i"><span class="n">${esc(f.path.replace(/\.[^.]+$/,"").replace(/^timelapse_/,""))}</span>
+      <span class="sub">${d.toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})} · ${(f.size/1048576).toFixed(1)} MB</span></div>
+      <div class="a"><a class="btn din" href="${u}" target="_blank">ODTWÓRZ</a><a class="btn din" href="${u}" download>POBIERZ</a></div></div>`}).join(""):'<div class="empty">Brak filmów. Włącz nagrywanie i wydrukuj coś.</div>'}
+async function loadHist(){loadTL();const box=$("histlist");
   try{const r=(await j("/server/history/list?limit=60&order=desc")).result,jobs=r.jobs||[];
     const NAM={completed:["ZAKOŃCZONY","var(--ok)"],cancelled:["ANULOWANY","#E0A33A"],error:["BŁĄD","#FF4D52"],klippy_shutdown:["BŁĄD","#FF4D52"],klippy_disconnect:["PRZERWANY","#FF4D52"],interrupted:["PRZERWANY","#FF4D52"],in_progress:["TRWA","var(--accent)"]};
     if(!jobs.length){box.innerHTML='<div class="empty">Brak wydruków w historii.</div>';$("histsum").textContent="";return}

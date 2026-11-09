@@ -242,3 +242,24 @@ def test_rigid_bed_plan():
     assert "Grzanie stołu 60°C" in names and not any("pasa" in n or "Pas" in n for n in names)
     assert "Limit: 25 min" in plan[names.index("Grzanie stołu 60°C")][7]
     assert "Sonda zmierzy stół" in plan[names.index("Sonda – powtarzalność")][7]
+
+
+def _tl(state="printing", layer=None, dur=100.0, enable=True, me=None):
+    p = printer()
+    p["gcode_macro TIMELAPSE_TAKE_FRAME"] = {"enable": enable}
+    p["print_stats"] = {"state": state, "print_duration": dur, "info": {"current_layer": layer, "total_layer": None}}
+    p["gcode_macro _REVO_TL"].update(me or {})
+    return MACROS["_REVO_TL_WATCH"].render(printer=p, params={})
+
+
+def test_timelapse_frames():
+    assert "TIMELAPSE_TAKE_FRAME" in _tl(layer=3, me={"layer": 2})          # nowa warstwa
+    assert "TIMELAPSE_TAKE_FRAME" not in _tl(layer=3, me={"layer": 3})      # ta sama warstwa
+    assert "TIMELAPSE_TAKE_FRAME" in _tl(dur=100, me={"t_last": 60})        # bez warstw – co 30 s
+    assert "TIMELAPSE_TAKE_FRAME" not in _tl(dur=100, me={"t_last": 90})
+    assert "TIMELAPSE_TAKE_FRAME" not in _tl(layer=3, enable=False)         # wyłączony
+    out = _tl(state="complete", me={"layer": 7})
+    assert "TIMELAPSE_TAKE_FRAME" not in out and values(out, "layer") == [-1]
+    assert "UPDATE_DELAYED_GCODE ID=_REVO_TL_WATCH DURATION=3" in _tl(state="standby")
+    p = printer(); p["print_stats"] = {"state": "printing", "print_duration": 5, "info": {}}
+    assert "TIMELAPSE" not in MACROS["_REVO_TL_WATCH"].render(printer=p, params={})  # brak timelapse.cfg
