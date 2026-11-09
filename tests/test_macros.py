@@ -224,3 +224,11 @@ def test_recover_after_klipper_shutdown():
     sm = values(out, "revo_selftest")[0]
     assert sm["ok"] == 2 and sm["done"] == 3 and "Grzanie dyszy" in sm["stopped"] and values(out, "faza") == ["stop"]
     assert MACROS["_REVO_TEST_RECOVER"].render(printer=tp(faza="idle"), params={}).strip() == ""
+
+
+def test_series_break_ejects_belt():
+    p = tp(cfg=CFG_BELT)
+    out = MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={})
+    assert "MANUAL_STEPPER STEPPER=belt_drives SET_POSITION=0 MOVE=250.0 SPEED=50" in out
+    p["gcode_macro _REVO_CFG"]["belt_eject_mm"] = 400
+    assert "MOVE=400.0" in MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={})

@@ -81,8 +81,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <main>
   <header>
     <div class="l"><img src="logo.png" alt="Revo3D"><span id="mid" class="din" style="letter-spacing:.14em;color:#C9CDD2"></span>
-      <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span></div>
-    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
+      <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span>
+      <button id="lang" class="pill din" style="cursor:pointer;background:transparent;color:#9AA0A8" title="Polski / English">PL · EN</button></div>
+    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
   </header>
 
   <section id="t-pulpit" class="grid">
@@ -94,9 +95,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <span class="lab din" id="joblab">DRUK</span>
         <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span id="jobname" style="font-size:17px;font-weight:600;word-break:break-all">Brak aktywnego zadania</span><span id="jobpct" class="din" style="font-size:36px"></span></div>
-          <div class="prog"><i id="jobbar" style="width:0"></i></div></div></div>
+          <div class="prog"><i id="jobbar" style="width:0"></i></div><span class="sub" id="series" style="color:#E0A33A"></span></div></div>
         <div class="kv"><div><span class="lab din">POZOSTAŁO</span><b id="left" class="din">–</b></div><div><span class="lab din">UPŁYNĘŁO</span><b id="dur" class="din">–</b></div><div><span class="lab din">WARSTWA</span><b id="layer" class="din">–</b></div></div>
-        <div class="row"><button class="btn g din hide" id="b-pause">PAUZA</button><button class="btn din hide" id="b-resume">WZNÓW</button><button class="btn r din hide" id="b-cancel">ANULUJ</button>
+        <div class="row"><button class="btn g din hide" id="b-pause">WSTRZYMAJ</button><button class="btn din hide" id="b-resume">WZNÓW</button><button class="btn r din hide" id="b-cancel">ANULUJ</button>
           <button class="btn din" id="b-files">ROZPOCZNIJ DRUK</button></div>
       </div>
       <div class="card">
@@ -121,6 +122,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <section id="t-pliki" class="col hide">
     <div id="drop">Przeciągnij tutaj plik G-code albo <label style="color:var(--accent);cursor:pointer;text-decoration:underline">wybierz z dysku<input type="file" id="up" accept=".gcode,.g,.gco" hidden></label></div>
     <div class="files" id="files"></div>
+  </section>
+
+  <section id="t-historia" class="col hide">
+    <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="lab din">HISTORIA WYDRUKÓW</span><span class="sub" id="histsum"></span></div>
+      <div class="files" id="histlist"><div class="empty">Wczytuję…</div></div></div>
   </section>
 
   <section id="t-ruch" class="grid hide">
@@ -210,6 +216,18 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
       <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
       <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
+    <div class="card"><span class="lab din">KALIBRACJE I CZYNNOŚCI SERWISOWE</span>
+      <span class="sub">Każda czynność pyta o potwierdzenie. Wynik kalibracji zapisuje przycisk ZAPISZ KALIBRACJĘ (restartuje Klippera).</span>
+      <div class="row" id="svcbtns">
+        <button class="btn g din" data-sv="G28" data-q="Bazowanie wszystkich osi.">BAZUJ X Y Z</button>
+        <button class="btn g din" data-sv="CQGL" data-q="Bazowanie i poziomowanie bramy (4× Z), ok. 2 min.">POZIOMOWANIE BRAMY</button>
+        <button class="btn g din" data-sv="G28\nBED_MESH_CALIBRATE" data-q="Pomiar siatki stołu sondą, ok. 2–3 min.">SIATKA STOŁU</button>
+        <button class="btn g din" data-sv="PID_CALIBRATE HEATER=extruder TARGET=240" data-q="Kalibracja PID dyszy w 240°C, ok. 5 min. Dysza będzie gorąca.">PID DYSZY</button>
+        <button class="btn g din" data-sv="PID_CALIBRATE HEATER=heater_bed TARGET=70" data-q="Kalibracja PID pasa w 70°C, ok. 10 min.">PID PASA</button>
+        <button class="btn g din" data-sv="G28\nSHAPER_CALIBRATE" data-q="Pomiar rezonansów (input shaper), ok. 3 min. Maszyna będzie głośno wibrować.">INPUT SHAPER</button>
+        <button class="btn g din" data-sv="CLEAR_BELT" data-q="Pas przesunie się o 100 mm.">PAS 100 MM</button>
+        <button class="btn din" data-sv="SAVE_CONFIG" data-q="Zapisuje wyniki kalibracji do printer.cfg i restartuje Klippera. Nie w trakcie druku!">ZAPISZ KALIBRACJĘ</button>
+      </div></div>
     <details class="card" id="adv"><summary class="lab din" style="cursor:pointer">ZAAWANSOWANE · RESTARTY MODUŁÓW</summary>
       <span class="sub" style="margin-top:10px">Używaj, gdy coś przestało odpowiadać. Restart przerywa trwający druk tylko przy Klipperze i całym systemie.</span>
       <div class="row" style="margin-top:8px"><button class="btn g din" data-svc="KlipperScreen">EKRAN (KLIPPERSCREEN)</button><button class="btn g din" data-svc="crowsnest">KAMERA</button><button class="btn g din" data-svc="revo-agent">AGENT REVO</button></div>
@@ -230,6 +248,25 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <div id="toast"></div>
 
 <script>
+// ---------- PL / EN: słownik w lang/en.json (wspólny z ekranem maszyny) ----------
+const LANG=(()=>{let l=null;try{l=localStorage.getItem("revo_lang")}catch(e){}return l||((navigator.language||"pl").toLowerCase().startsWith("pl")?"pl":"en")})();
+let I18N=null;
+function tr(t){if(!I18N||!t)return t;const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),k=m[2];if(!k)return t;
+  if(I18N.exact[k]!=null)return m[1]+I18N.exact[k]+m[3];
+  for(const [re,rep] of I18N.re){if(re.test(k))return m[1]+k.replace(re,rep)+m[3]}return t}
+function trNode(n){if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+  if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||n.id==="log")return;
+  for(const a of ["placeholder","title"]){const v=n.getAttribute&&n.getAttribute(a);if(v){const t2=tr(v);if(t2!==v)n.setAttribute(a,t2)}}
+  n.childNodes.forEach(trNode)}
+(async()=>{const b=document.getElementById("lang");
+  if(b){b.innerHTML=LANG==="en"?'<span style="opacity:.45">PL</span> · <b style="color:#fff;background:none;width:auto;height:auto">EN</b>':'<b style="color:#fff;background:none;width:auto;height:auto">PL</b> · <span style="opacity:.45">EN</span>';
+    b.onclick=()=>{try{localStorage.setItem("revo_lang",LANG==="en"?"pl":"en")}catch(e){}location.reload()}}
+  if(LANG!=="en")return;document.documentElement.lang="en";
+  try{const d=await (await fetch("lang/en.json",{cache:"no-cache"})).json();I18N={exact:d.exact,re:d.re.map(([p,r])=>[new RegExp(p),r])};
+    trNode(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(trNode)}))
+      .observe(document.body,{subtree:true,childList:true,characterData:true})}catch(e){}})();
+</script>
+<script>
 const COLORS={gotowa:"#3ED663",drukowanie:"#F2F3F5",nagrzewanie:"#F0A04B",pauza:"#F0A04B",blad:"#FF4D52",serwis:"#5BA8FF",offline:"#6E747C"};
 const LABEL={gotowa:"GOTOWA",drukowanie:"DRUKUJE",nagrzewanie:"NAGRZEWA",pauza:"PAUZA",blad:"BŁĄD",serwis:"SERWIS",offline:"BRAK POŁĄCZENIA"};
 const KIND={blad:"#FF4D52",alarm:"#FF4D52",sukces:"#3ED663",komunikat:"#F0A04B",zalecenie:"#F0A04B",serwis:"#5BA8FF",info:"#E6E8EB"};
@@ -244,7 +281,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";cle
 function ask(title,body,fn){$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function tab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
-  ["pulpit","pliki","ruch","filament","mapa","konsola","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="mapa")loadMesh();if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
+  ["pulpit","pliki","historia","ruch","filament","mapa","konsola","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="mapa")loadMesh();if(t==="historia")loadHist();if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $("b-files").onclick=()=>tab("pliki");
 
@@ -294,7 +331,7 @@ async function tick(){
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
     $("tc").textContent=t(s[cfg.chamber]?.temperature);$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
-    const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";
+    const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";watchJob(ps,f);
     $("joblab").textContent=ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
     $("jobname").textContent=f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";
@@ -413,12 +450,51 @@ async function loadFiles(){
       <div class="a"><button class="btn din" data-p="${esc(f.path)}">DRUKUJ</button><button class="btn r din" data-d="${esc(f.path)}" title="Usuń">✕</button></div></div>`).join("");
     l.forEach(async(f,i)=>{const u=await thumbFor(f.path);if(u)$("th"+i).src=u;const m=meta[f.path+"#m"];
       if(m){const bits=[m.estimated_time?fmt(m.estimated_time):"",m.filament_type||"",m.nozzle_diameter?"Ø"+m.nozzle_diameter:""].filter(Boolean);if(bits.length)$("fi"+i).textContent=bits.join(" · ")}});
-    box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ?",esc(b.dataset.p)+"<br>Maszyna sprawdzi zgodność dyszy przed startem.",
-      ()=>post("/printer/print/start?filename="+encodeURIComponent(b.dataset.p)).then(()=>{toast("Start druku");tab("pulpit")}).catch(e=>toast(e.message))));
+    box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ?",esc(b.dataset.p)+`<br>Maszyna sprawdzi zgodność dyszy przed startem.
+      <div style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" inputmode="numeric" class="tin" style="width:90px"><span class="sub">przy kilku sztukach pas wysuwa wydruk między nimi</span></div>`,
+      ()=>startJob(b.dataset.p,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
     box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>ask("USUNĄĆ PLIK?",esc(b.dataset.d),
       ()=>j("/server/files/gcodes/"+enc(b.dataset.d),{method:"DELETE"}).then(()=>{toast("Usunięto");loadFiles()}).catch(e=>toast(e.message))));
   }catch(e){box.innerHTML='<div class="empty">Nie udało się wczytać plików.</div>'}
 }
+async function startJob(file,n){
+  try{if(n>1){await j("/server/job_queue/job",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filenames:Array(n).fill(file),reset:true})});
+      await post("/server/job_queue/start");toast(`Seria ${n} szt. – start`)}
+    else{await post("/printer/print/start?filename="+encodeURIComponent(file));toast("Start druku")}
+    tab("pulpit")}catch(e){toast(e.message)}}
+// historia wydruków
+async function loadHist(){const box=$("histlist");
+  try{const r=(await j("/server/history/list?limit=60&order=desc")).result,jobs=r.jobs||[];
+    const NAM={completed:["ZAKOŃCZONY","var(--ok)"],cancelled:["ANULOWANY","#E0A33A"],error:["BŁĄD","#FF4D52"],klippy_shutdown:["BŁĄD","#FF4D52"],klippy_disconnect:["PRZERWANY","#FF4D52"],interrupted:["PRZERWANY","#FF4D52"],in_progress:["TRWA","var(--accent)"]};
+    if(!jobs.length){box.innerHTML='<div class="empty">Brak wydruków w historii.</div>';$("histsum").textContent="";return}
+    const ok=jobs.filter(x=>x.status==="completed").length,fil=jobs.reduce((a,x)=>a+(x.filament_used||0),0),tm=jobs.reduce((a,x)=>a+(x.print_duration||0),0);
+    $("histsum").textContent=`${jobs.length} ostatnich · ${ok} udanych · ${fmt(tm)} druku · ${(fil/1000).toFixed(0)} m filamentu`;
+    box.innerHTML=jobs.map((x,i)=>{const [n,c]=NAM[x.status]||[x.status.toUpperCase(),"var(--muted)"];const d=new Date(x.start_time*1000);
+      return `<div class="file"><img id="hth${i}" src="logo.png" alt=""><div class="i"><span class="n">${esc(x.filename.replace(/\.gcode$/,""))}</span>
+        <span class="sub">${d.toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})} · ${fmt(x.print_duration||0)} · ${((x.filament_used||0)/1000).toFixed(1)} m</span>
+        <span class="din" style="font-size:12px;letter-spacing:.1em;color:${c}">${n}</span></div>
+        <div class="a">${x.exists?`<button class="btn din" data-again="${esc(x.filename)}">DRUKUJ PONOWNIE</button>`:'<span class="sub">plik usunięty</span>'}</div></div>`}).join("");
+    jobs.forEach(async(x,i)=>{if(!x.exists)return;const u=await thumbFor(x.filename);if(u&&$("hth"+i))$("hth"+i).src=u});
+    box.querySelectorAll("[data-again]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ PONOWNIE?",esc(b.dataset.again)+`<div style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" class="tin" style="width:90px"></div>`,
+      ()=>startJob(b.dataset.again,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
+  }catch(e){box.innerHTML='<div class="empty">Nie udało się wczytać historii.</div>'}}
+// czynności serwisowe
+document.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>ask(b.textContent.trim()+"?",esc(b.dataset.q),()=>{toast("Wysyłam: "+b.textContent.trim());gc(b.dataset.sv.replace(/\\n/g,"\n"))}));
+// powiadomienia: dźwięk + migający tytuł (+ systemowe, gdy przeglądarka pozwala – tylko https/localhost)
+let lastPs=null,ac=null,blink=null;document.addEventListener("click",()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
+function beep(ok){try{if(!ac)return;[0,.25,.5].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?[660,880,1100][i]:[440,330,220][i];
+  g.gain.setValueAtTime(.18,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.22);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.23)})}catch(e){}}
+function notify(title,body,ok){beep(ok);toast(title+" – "+body);navigator.vibrate?.([200,100,200]);
+  const base=document.title;clearInterval(blink);let k=0;blink=setInterval(()=>{document.title=k++%2?base:"● "+title;if(k>40||document.hasFocus()){clearInterval(blink);document.title=base}},800);
+  try{if(window.Notification&&Notification.permission==="granted")new Notification(title,{body,icon:"favicon.png"})}catch(e){}}
+function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
+    if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),true);else if(ps==="error")notify("Błąd druku",f.replace(/\.gcode$/,""),false);else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),false)}
+  if(lastPs==="printing"&&ps==="paused")notify("Druk wstrzymany","sprawdź maszynę",false);lastPs=ps}
+async function tickQueue(){try{const q=(await j("/server/job_queue/status")).result.queued_jobs||[];$("series").textContent=q.length?`SERIA · w kolejce jeszcze ${q.length} szt.`:""}catch(e){}}
+setInterval(tickQueue,5000);tickQueue();
+// plik upuszczony gdziekolwiek na stronie → wysyłka do maszyny
+document.addEventListener("dragover",e=>{if(e.dataTransfer?.types?.includes("Files"))e.preventDefault()});
+document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest("#drop"))return;const f=e.dataTransfer?.files?.[0];if(f){e.preventDefault();if(/\.(gcode|g|gco)$/i.test(f.name))upload(f).then(()=>tab("pliki"));else toast("To nie jest plik G-code: "+f.name)}});
 async function upload(file){if(!file)return;const fd=new FormData();fd.append("file",file);fd.append("root","gcodes");toast("Wysyłam "+file.name+"…");
   try{await j("/server/files/upload",{method:"POST",body:fd});toast("Wysłano "+file.name);loadFiles()}catch(e){toast("Błąd wysyłania: "+e.message)}}
 $("up").onchange=e=>upload(e.target.files[0]);
