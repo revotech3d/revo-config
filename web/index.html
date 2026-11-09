@@ -108,11 +108,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">WYŁĄCZ GRZANIE</button></div>
         <div class="row"><button class="btn g din" id="b-light">OŚWIETLENIE</button></div>
       </div>
-      <div class="card" id="tcard"><div style="display:flex;justify-content:space-between;gap:8px"><span class="lab din" id="tstep">TEST MASZYNY</span><span class="lab din" id="teta"></span></div>
-        <div class="prog"><i id="tbar" style="width:0"></i></div><span class="sub" id="tleft"></span>
-        <img id="timg" src="test/intro.png" alt="" style="width:100%;max-width:440px;align-self:center;background:#0E0F11;border:1px solid var(--line);border-radius:12px">
-        <b id="tname" class="din" style="font-size:20px;letter-spacing:.06em"></b><span id="tq" style="font-weight:600"></span><span id="tdesc" class="sub" style="white-space:pre-line"></span><span id="tnote" style="color:#E0A33A"></span>
-        <div class="row" id="tbtn"></div></div>
+      <div class="card hide" id="tbanner" style="cursor:pointer;border-color:#E0A33A"><span class="lab din" style="color:#E0A33A">TEST MASZYNY W TOKU</span><span class="sub" id="tbannert">Przejdź do zakładki Serwis, żeby odpowiadać na pytania testu.</span></div>
       <div class="card"><span class="lab din">GODZINY PRACY</span>
         <span class="din" style="font-size:56px;line-height:1"><span id="hours">–</span><span style="font-size:24px;color:var(--muted)"> h</span></span></div>
       <div class="card"><span class="lab din">OSTATNIE KOMUNIKATY</span><div id="msgs"><div class="empty">Brak komunikatów.</div></div></div>
@@ -207,6 +203,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   </section>
 
   <section id="t-info" class="col hide">
+    <div class="card" id="tcard"><div style="display:flex;justify-content:space-between;gap:8px"><span class="lab din" id="tstep">TEST MASZYNY</span><span class="lab din" id="teta"></span></div>
+        <div class="prog"><i id="tbar" style="width:0"></i></div><span class="sub" id="tleft"></span>
+        <img id="timg" src="test/intro.png" alt="" style="width:100%;max-width:440px;align-self:center;background:#0E0F11;border:1px solid var(--line);border-radius:12px">
+        <b id="tname" class="din" style="font-size:20px;letter-spacing:.06em"></b><span id="tq" style="font-weight:600"></span><span id="tdesc" class="sub" style="white-space:pre-line"></span><span id="tnote" style="color:#E0A33A"></span>
+        <div class="row" id="tbtn"></div></div>
     <div class="card">
       <span class="lab din">SERWIS REVOTECH</span>
       <span class="din" style="font-size:26px">+48 512 960 411</span>
@@ -508,6 +509,7 @@ function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
   if(lastPs==="printing"&&ps==="paused")notify("Druk wstrzymany","sprawdź maszynę",false);lastPs=ps}
 async function tickQueue(){try{const q=(await j("/server/job_queue/status")).result.queued_jobs||[];$("series").textContent=q.length?`SERIA · w kolejce jeszcze ${q.length} szt.`:""}catch(e){}}
 setInterval(tickQueue,5000);tickQueue();
+$("tbanner").onclick=()=>tab("info");
 // plik upuszczony gdziekolwiek na stronie → wysyłka do maszyny
 document.addEventListener("dragover",e=>{if(e.dataTransfer?.types?.includes("Files"))e.preventDefault()});
 document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest("#drop"))return;const f=e.dataTransfer?.files?.[0];if(f){e.preventDefault();if(/\.(gcode|g|gco)$/i.test(f.name))upload(f).then(()=>tab("pliki"));else toast("To nie jest plik G-code: "+f.name)}});
@@ -537,6 +539,7 @@ async function tickTest(){let t;try{t=(await j("/printer/objects/query?gcode_mac
     const pr=Object.entries(sm.results||{}).filter(([k,r])=>!String(r).startsWith("ok")).map(([k,r])=>"• "+k+": "+(r.includes(" · ")?r.split(" · ")[1]:"problem"));
     v.desc=(sm.stopped?"Powód: "+sm.stopped+". ":"")+"Wynik został zapisany i trafi do Revotech."+(pr.length?"\n\nProblemy:\n"+pr.join("\n"):"");v.btn=[["ZAMKNIJ","REVO_TEST_ZAMKNIJ","g"],["TESTUJ PONOWNIE","REVO_SELFTEST","ok"]]}
   else{v.name="TEST MASZYNY";v.q="Pełny test, ok. 15–25 min";v.desc="Maszyna sprawdzi po kolei elektronikę, każdy silnik, krańcówki, osie, pas, grzanie, wentylatory i oświetlenie. Przy każdym kroku potwierdzasz na ekranie maszyny lub tutaj, czy działa. Zdejmij wydruki z pasa i załaduj filament.";v.btn=[["ROZPOCZNIJ TEST","REVO_SELFTEST","ok"]]}
+  $("tbanner").classList.toggle("hide",!T_ACT.includes(f));if(T_ACT.includes(f))$("tbannert").textContent=v.step+" · "+(v.name||"")+" – dotknij, żeby przejść do testu";
   $("tstep").textContent=v.step;$("teta").textContent=v.eta;$("tleft").textContent=v.left;$("tbar").style.width=(v.prog*100)+"%";
   const src="test/"+(BELT?"":"stol/")+v.img+".png";if(!$("timg").src.endsWith(src))$("timg").src=src;
   $("tname").textContent=v.name.toUpperCase();$("tq").textContent=v.q;$("tdesc").textContent=v.desc;$("tnote").textContent=v.note;
