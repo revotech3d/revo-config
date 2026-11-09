@@ -102,11 +102,14 @@ EOF
   lp=$(grep -oE '^\[output_pin [a-zA-Z_]*(light|led|swiatlo)[a-zA-Z_]*\]' $C/printer.cfg | head -1 | sed 's/\[output_pin //; s/\]//' || true)
   [ -n "$lp" ] && sed -i "s/^variable_light_pin: .*/variable_light_pin: \"$lp\"/" $C/revo-maszyna.cfg
   zs=$(grep -oE '^\[stepper_z[0-9]*\]' $C/printer.cfg | tr -d '[]' | tr '\n' ' ')
-  st="\"stepper_x\", \"stepper_y\""; for z in $zs; do st="$st, \"$z\""; done; st="$st, \"extruder\""
+  st="\"stepper_x\""; grep -q '^\[stepper_x1\]' $C/printer.cfg && st="$st, \"stepper_x1\""
+  st="$st, \"stepper_y\""; grep -q '^\[stepper_y1\]' $C/printer.cfg && st="$st, \"stepper_y1\""
+  for z in $zs; do st="$st, \"$z\""; done; st="$st, \"extruder\""
   sed -i "s/^variable_test_steppers: .*/variable_test_steppers: [$st]/" $C/revo-maszyna.cfg
   bs=$(grep -oE '^\[manual_stepper [a-zA-Z_]*\]' $C/printer.cfg | head -1 | sed 's/\[manual_stepper //; s/\]//' || true)
   [ -n "$bs" ] && sed -i "s/^variable_belt_stepper: .*/variable_belt_stepper: \"$bs\"/" $C/revo-maszyna.cfg
   sed -i "s/^variable_machine_type: .*/variable_machine_type: \"$TYP\"/" $C/revo-maszyna.cfg
+  [ $TYP = stol ] && sed -i "s/^variable_bed_heat_limit: .*/variable_bed_heat_limit: 1500/" $C/revo-maszyna.cfg
   grep -q '^\[quad_gantry_level\]' $C/printer.cfg && sed -i 's/^variable_qgl_macro: .*/variable_qgl_macro: "QUAD_GANTRY_LEVEL"/' $C/revo-maszyna.cfg
   echo "   utworzono revo-maszyna.cfg (sprawdź nazwy czujników)"
 fi
