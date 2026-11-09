@@ -444,7 +444,7 @@ async function tickTest(){let t;try{t=(await j("/printer/objects/query?gcode_mac
   else if(f==="done"||f==="stop"){const sm=t.summary||{};v.prog=f==="done"?1:(sm.done||0)/Math.max(1,sm.total||1);v.name=f==="done"?"TEST ZAKOŃCZONY":"TEST PRZERWANY";v.q=`Wynik: ${sm.ok||0}/${sm.total||plan.length} OK`;
     const pr=Object.entries(sm.results||{}).filter(([k,r])=>!String(r).startsWith("ok")).map(([k,r])=>"• "+k+": "+(r.includes(" · ")?r.split(" · ")[1]:"problem"));
     v.desc=(sm.stopped?"Powód: "+sm.stopped+". ":"")+"Wynik został zapisany i trafi do Revotech."+(pr.length?"\n\nProblemy:\n"+pr.join("\n"):"");v.btn=[["ZAMKNIJ","REVO_TEST_ZAMKNIJ","g"],["TESTUJ PONOWNIE","REVO_SELFTEST","ok"]]}
-  else{v.name="TEST MASZYNY";v.q="Pełny test, ok. 20–30 min";v.desc="Maszyna sprawdzi po kolei elektronikę, każdy silnik, krańcówki, osie, pas, grzanie, wentylatory i oświetlenie. Przy każdym kroku potwierdzasz na ekranie maszyny lub tutaj, czy działa. Zdejmij wydruki z pasa i załaduj filament.";v.btn=[["ROZPOCZNIJ TEST","REVO_SELFTEST","ok"]]}
+  else{v.name="TEST MASZYNY";v.q="Pełny test, ok. 15–25 min";v.desc="Maszyna sprawdzi po kolei elektronikę, każdy silnik, krańcówki, osie, pas, grzanie, wentylatory i oświetlenie. Przy każdym kroku potwierdzasz na ekranie maszyny lub tutaj, czy działa. Zdejmij wydruki z pasa i załaduj filament.";v.btn=[["ROZPOCZNIJ TEST","REVO_SELFTEST","ok"]]}
   $("tstep").textContent=v.step;$("teta").textContent=v.eta;$("tleft").textContent=v.left;$("tbar").style.width=(v.prog*100)+"%";
   const src="test/"+v.img+".png";if(!$("timg").src.endsWith(src))$("timg").src=src;
   $("tname").textContent=v.name.toUpperCase();$("tq").textContent=v.q;$("tdesc").textContent=v.desc;$("tnote").textContent=v.note;
