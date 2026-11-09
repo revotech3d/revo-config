@@ -3,7 +3,8 @@
 #  Revo OS – instalacja na maszynie z Klipperem, Moonrakerem, Mainsailem i KlipperScreenem.
 #  Uruchom jako zwykły użytkownik maszyny (np. pi). Hasło sudo padnie 1–2 razy.
 #
-#    bash <(curl -s https://raw.githubusercontent.com/revotech3d/revo-config/main/zainstaluj-revo-os.sh) \
+#  Zwykle uruchamiany przez revotech3d/revo-instalator (klucze do prywatnych repozytoriów):
+#    bash <(curl -s https://raw.githubusercontent.com/revotech3d/revo-instalator/main/instaluj.sh) \
 #         --id ID-MASZYNY --token rv_... --pin TWOJ-PIN
 #
 #  Opcje:  --id ID  --token TOKEN   (z panelu revo3d.pl → Maszyny → Nowa maszyna)
@@ -34,8 +35,9 @@ tar czf ~/kopia-przed-revo-os-$(date +%Y%m%d-%H%M).tar.gz -C $D config 2>/dev/nu
 
 krok "2/9 Repozytoria Revo (ostatnie wydanie)"
 for r in revo-agent revo-config revo-content; do
-  if [ -d ~/$r/.git ]; then git -C ~/$r pull -q --ff-only || true
-  else git clone -q $ORG/$r ~/$r; fi
+  url=git@github-$r:revotech3d/$r.git   # prywatne repozytorium, klucz z ~/.ssh/config
+  if [ -d ~/$r/.git ]; then git -C ~/$r remote set-url origin $url; git -C ~/$r pull -q --ff-only || true
+  else git clone -q $url ~/$r; fi
   git -C ~/$r fetch -q --tags
   tag=$(git -C ~/$r describe --tags --abbrev=0 2>/dev/null || true)
   [ -n "$tag" ] && echo "   $r: $tag"
