@@ -124,7 +124,9 @@ def test_each_step_kind():
     assert "_REVO_TEST_ENDSTOP ES=x" in out["Krańcówka X"]
     assert "G28" in out["Bazowanie X Y Z"] and "G1 Z20 F600" in out["Ruch osi Z"]
     assert "CQGL" in out["Poziomowanie bramy"] and "PROBE_ACCURACY" in out["Sonda – powtarzalność"]
-    assert "TEMPERATURE_WAIT SENSOR=heater_bed MINIMUM=57" in out["Grzanie pasa 60°C"]
+    assert "TARGET=60" in out["Grzanie pasa 60°C"] and "_REVO_TEST_HEATWAIT" in out["Grzanie pasa 60°C"]
+    assert "TEMPERATURE_WAIT" not in out["Grzanie dyszy 200°C"]  # PRZERWIJ musi działać w trakcie grzania
+    assert "revo_selftest_live" in out["Termistory"]
     assert "G1 E25.0 F150" in out["Wytłoczenie 50 mm"]
     assert "_REVO_TEST_FINISH" in MACROS["_REVO_TEST_STEP"].render(printer=tp(len(plan), plan=plan), params={})
 
@@ -199,3 +201,26 @@ def test_sensorless_axes_home_instead_of_finger():
     i = names.index("Bazowanie czujnikowe X")
     out = MACROS["_REVO_TEST_STEP"].render(printer=tp(i, plan=plan, cfg=CFG_BELT), params={})
     assert "G28 X" in out and "_REVO_TEST_ASK" in out
+
+
+def test_heat_check_polls_and_times_out():
+    plan, _ = full_plan()
+    i = [s[0] for s in plan].index("Grzanie dyszy 200°C")
+    p = tp(i, plan=plan); p["extruder"]["temperature"] = 120.0
+    out = MACROS["_REVO_TEST_HEATCHK"].render(printer=p, params={})
+    assert "HEATWAIT DURATION=1" in out and values(out, "info") == ["Dysza 120° / 200° · 48 s"]
+    p["extruder"]["temperature"] = 198.0
+    assert "_REVO_TEST_HEAT_DONE H=extruder" in MACROS["_REVO_TEST_HEATCHK"].render(printer=p, params={})
+    p["extruder"]["temperature"] = 22.0; p["toolhead"]["estimated_print_time"] = 400.0
+    out = MACROS["_REVO_TEST_HEATCHK"].render(printer=p, params={})
+    assert "WYNIK=problem" in out and "TARGET=0" in out
+    assert MACROS["_REVO_TEST_HEATCHK"].render(printer=tp(i, faza="idle", plan=plan), params={}).strip() == ""
+
+
+def test_recover_after_klipper_shutdown():
+    p = tp(faza="idle")
+    p["save_variables"]["variables"]["revo_selftest_live"] = {"name": "Grzanie dyszy 200°C", "total": 27, "results": {"A": "ok", "B": "ok"}}
+    out = MACROS["_REVO_TEST_RECOVER"].render(printer=p, params={})
+    sm = values(out, "revo_selftest")[0]
+    assert sm["ok"] == 2 and sm["done"] == 3 and "Grzanie dyszy" in sm["stopped"] and values(out, "faza") == ["stop"]
+    assert MACROS["_REVO_TEST_RECOVER"].render(printer=tp(faza="idle"), params={}).strip() == ""

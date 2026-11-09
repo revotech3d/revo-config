@@ -437,7 +437,7 @@ async function tickTest(){let t;try{t=(await j("/printer/objects/query?gcode_mac
   const v={img:"intro",name:"",q:"",desc:"",note:"",btn:[],prog:0,step:"TEST MASZYNY",eta:"",left:""};
   if(T_ACT.includes(f)&&st>=0&&st<plan.length){const s=plan[st],crit=!!s[6],stop=["PRZERWIJ","REVO_SELFTEST_ANULUJ","r"];
     const e=tEta(plan,st,(Date.now()-tT0)/1000);Object.assign(v,{img:s[4],name:s[0],desc:s[7],prog:st/plan.length,step:`KROK ${st+1} / ${plan.length}`,eta:e<60?"< 1 min":`~ ${Math.round(e/60)} min`,left:`Pozostało: ${plan.length-st-1} kroków`});
-    if(f==="run"){v.q="Maszyna wykonuje krok…";v.btn=[stop]}
+    if(f==="run"){v.q=t.info||"Maszyna wykonuje krok…";v.btn=[stop]}
     else if(f==="ask"){const a=t.ask||{};v.q=a.t||"Czy działa?";v.btn=[stop,["PROBLEM","REVO_TEST_ODP WYNIK=problem","w"],[a.ok||"DZIAŁA",a.cmd||"REVO_TEST_ODP WYNIK=ok","ok"]]}
     else if(f==="reason"){v.q="Co jest nie tak?";v.btn=T_REASONS.map(r=>[r.toUpperCase(),`REVO_TEST_PRZYCZYNA P="${r.toLowerCase()}"`,"w"])}
     else{v.q="Problem: "+(t.last||"?");v.note=crit?"Krok krytyczny – bez niego test się zakończy.":"Problem trafi do raportu, test pójdzie dalej.";v.btn=[["POWTÓRZ","REVO_TEST_POWTORZ","ok"],[crit?"ZAKOŃCZ TEST":"DALEJ","REVO_TEST_DALEJ",crit?"w":"g"]]}}
