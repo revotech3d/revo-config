@@ -16,8 +16,18 @@ inc = f"    include {snip_path};\n"
 if inc not in s:
     i = s.index("    location /websocket")
     s = s[:i] + inc + "\n" + s[i:]
+# Moonraker ma widzieć połączenie lokalne (zaufane) – dostęp pilnuje hasło w nginx
+s = re.sub(r"\n[ \t]*proxy_set_header (X-Real-IP|X-Forwarded-For) [^\n]*", "", s)
 open(m, "w").write(s)
 PY
+# hasło administratora Mainsaila (pyta raz; ponowna zmiana: REVO_NOWE_HASLO=1 bash zainstaluj.sh)
+H=/etc/nginx/revo-admin.htpasswd
+if [ ! -s $H ] || [ "${REVO_NOWE_HASLO:-0}" = 1 ]; then
+  echo "== Ustaw hasło administratora Mainsaila (użytkownik: admin)"
+  P=$(openssl passwd -apr1) || { echo "!! Hasła się różnią – uruchom ponownie"; exit 1; }
+  echo "admin:$P" | sudo tee $H >/dev/null
+  sudo chown root:www-data $H; sudo chmod 640 $H
+fi
 sudo cp "$DIR/revo-panel" /etc/nginx/sites-available/revo-panel
 sudo ln -sfn /etc/nginx/sites-available/revo-panel /etc/nginx/sites-enabled/revo-panel
 if sudo nginx -t; then sudo systemctl reload nginx; echo "== Gotowe: Panel Revo :80, Mainsail :8088 (logowanie zgłaszane)"
