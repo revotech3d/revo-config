@@ -216,18 +216,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
       <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
       <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
-    <div class="card"><span class="lab din">KALIBRACJE I CZYNNOŚCI SERWISOWE</span>
-      <span class="sub">Każda czynność pyta o potwierdzenie. Wynik kalibracji zapisuje przycisk ZAPISZ KALIBRACJĘ (restartuje Klippera).</span>
-      <div class="row" id="svcbtns">
-        <button class="btn g din" data-sv="G28" data-q="Bazowanie wszystkich osi.">BAZUJ X Y Z</button>
-        <button class="btn g din" data-sv="CQGL" data-q="Bazowanie i poziomowanie bramy (4× Z), ok. 2 min.">POZIOMOWANIE BRAMY</button>
-        <button class="btn g din" data-sv="G28\nBED_MESH_CALIBRATE" data-q="Pomiar siatki stołu sondą, ok. 2–3 min.">SIATKA STOŁU</button>
-        <button class="btn g din" data-sv="PID_CALIBRATE HEATER=extruder TARGET=240" data-q="Kalibracja PID dyszy w 240°C, ok. 5 min. Dysza będzie gorąca.">PID DYSZY</button>
-        <button class="btn g din" data-sv="PID_CALIBRATE HEATER=heater_bed TARGET=70" data-q="Kalibracja PID pasa w 70°C, ok. 10 min.">PID PASA</button>
-        <button class="btn g din" data-sv="G28\nSHAPER_CALIBRATE" data-q="Pomiar rezonansów (input shaper), ok. 3 min. Maszyna będzie głośno wibrować.">INPUT SHAPER</button>
-        <button class="btn g din belt-only" data-sv="CLEAR_BELT" data-q="Pas przesunie się o 100 mm.">PAS 100 MM</button>
-        <button class="btn din" data-sv="SAVE_CONFIG" data-q="Zapisuje wyniki kalibracji do printer.cfg i restartuje Klippera. Nie w trakcie druku!">ZAPISZ KALIBRACJĘ</button>
-      </div></div>
+    <div class="card"><span class="lab din">NARZĘDZIA SERWISOWE</span>
+      <span class="sub">Wszystkie ważne komendy jako przyciski. Zmiany w maszynie pytają o potwierdzenie, odczyty pokazują wynik od razu. Widać tylko komendy, które ta maszyna zna.</span>
+      <div id="tools"><div class="empty">Wczytuję…</div></div>
+      <pre id="toolout" class="hide" style="margin:0;background:#0A0B0D;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;color:#C9CDD2"></pre></div>
     <details class="card" id="adv"><summary class="lab din" style="cursor:pointer">ZAAWANSOWANE · RESTARTY MODUŁÓW</summary>
       <span class="sub" style="margin-top:10px">Używaj, gdy coś przestało odpowiadać. Restart przerywa trwający druk tylko przy Klipperze i całym systemie.</span>
       <div class="row" style="margin-top:8px"><button class="btn g din" data-svc="KlipperScreen">EKRAN (KLIPPERSCREEN)</button><button class="btn g din" data-svc="crowsnest">KAMERA</button><button class="btn g din" data-svc="revo-agent">AGENT REVO</button></div>
@@ -278,10 +270,10 @@ const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math
 async function j(u,o){const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||r.status);return d}
 const post=u=>j(u,{method:"POST"});
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3500)}
-function ask(title,body,fn){$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
+function ask(title,body,fn){$("asky").classList.remove("hide");$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function tab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
-  ["pulpit","pliki","historia","ruch","filament","mapa","konsola","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="mapa")loadMesh();if(t==="historia")loadHist();if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
+  ["pulpit","pliki","historia","ruch","filament","mapa","konsola","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="mapa")loadMesh();if(t==="historia")loadHist();if(t==="info")loadTools();if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $("b-files").onclick=()=>tab("pliki");
 
@@ -481,8 +473,29 @@ async function loadHist(){const box=$("histlist");
     box.querySelectorAll("[data-again]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ PONOWNIE?",esc(b.dataset.again)+`<div class="${BELT?"":"hide"}" style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" class="tin" style="width:90px"></div>`,
       ()=>startJob(b.dataset.again,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
   }catch(e){box.innerHTML='<div class="empty">Nie udało się wczytać historii.</div>'}}
-// czynności serwisowe
-document.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>ask(b.textContent.trim()+"?",esc(b.dataset.q),()=>{toast("Wysyłam: "+b.textContent.trim());gc(b.dataset.sv.replace(/\\n/g,"\n"))}));
+// narzędzia serwisowe: katalog komend wspólny z ekranem maszyny (komendy.json)
+const QUIET=["GET_POSITION","QUERY_ENDSTOPS","QUERY_FILAMENT_SENSOR","DUMP_TMC","STATUS","MEASURE_AXES_NOISE"];
+async function loadTools(){const box=$("tools");
+  try{const cat=await (await fetch("komendy.json",{cache:"no-cache"})).json();
+    let avail=null;try{avail=new Set(Object.keys((await j("/printer/gcode/help")).result).map(x=>x.toUpperCase()))}catch(e){}
+    const secs=Object.keys((await j("/printer/objects/query?configfile=config")).result.status.configfile.config);
+    const src={steppers:secs.filter(x=>/^stepper_\w+$/.test(x)).concat(secs.includes("extruder")?["extruder"]:[]),tmc:secs.filter(x=>/^tmc\d+ /.test(x)).map(x=>x.split(" ")[1])};
+    const ok=g=>!avail||g.split("\n").every(l=>{const w=l.trim().split(" ")[0].toUpperCase();return !w||/^[GM]\d+$/.test(w)||avail.has(w)});
+    const html=[];window._tools=[];
+    for(const k of cat.kategorie){const cs=k.komendy.filter(c=>ok(c.g)&&Object.values(c.p||{}).every(v=>typeof v!=="string"||src[v]?.length));if(!cs.length)continue;
+      html.push(`<span class="lab din" style="margin-top:12px;display:block">${esc(k.nazwa.toUpperCase())}</span><div class="row">`+cs.map(c=>{window._tools.push(c);return `<button class="btn g din" data-tool="${window._tools.length-1}" title="${esc(c.opis)}">${esc(c.n)}</button>`}).join("")+"</div>")}
+    box.innerHTML=html.join("")||'<div class="empty">Brak komend.</div>';
+    box.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>toolPick(window._tools[+b.dataset.tool],src));
+  }catch(e){box.innerHTML='<div class="empty">Nie udało się wczytać komend.</div>'}}
+function toolPick(c,src){const ps=Object.entries(c.p||{});if(!ps.length)return toolRun(c,c.g);
+  const [name,s]=ps[0],opts=typeof s==="string"?src[s]:s;
+  ask(c.n,esc(c.opis)+'<div class="row" style="margin-top:12px">'+opts.map((o,i)=>`<button class="btn g din" data-opt="${i}">${typeof o==="number"?o+"°C":esc(String(o).replace("stepper_","").toUpperCase())}</button>`).join("")+"</div>",()=>{});
+  $("asky").classList.add("hide");document.querySelectorAll("#askb [data-opt]").forEach(b=>b.onclick=()=>{$("ask").close();$("asky").classList.remove("hide");toolRun(c,c.g.replace("{"+name+"}",opts[+b.dataset.opt]))})}
+function toolRun(c,g){const go=async()=>{const t0=Date.now()/1000-1;toast("Wysyłam: "+c.n);gc(g);
+    setTimeout(async()=>{try{const st=(await j("/server/gcode_store?count=60")).result.gcode_store.filter(x=>x.time>=t0&&x.type==="response").map(x=>x.message.replace(/^\/\/ ?/,""));
+      const o=$("toolout");o.classList.remove("hide");o.textContent="› "+g.replace(/\n/g," · ")+"\n"+(st.slice(-30).join("\n")||"Wysłano. Wynik pojawi się, gdy maszyna skończy (zakładka Konsola).")}catch(e){}},1800)};
+  if(QUIET.includes(g.split(/[ \n]/)[0].toUpperCase()))go();else ask(c.n+"?",esc(c.opis)+`<br><code style="color:#9AA0A8">${esc(g.replace(/\n/g," · "))}</code>`,go)}
+
 // powiadomienia: dźwięk + migający tytuł (+ systemowe, gdy przeglądarka pozwala – tylko https/localhost)
 let lastPs=null,ac=null,blink=null;document.addEventListener("click",()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
 function beep(ok){try{if(!ac)return;[0,.25,.5].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?[660,880,1100][i]:[440,330,220][i];
