@@ -12,7 +12,9 @@ E = {
 "Test maszyny": "Machine test", "Tryb serwisowy": "Service mode", "Ustawienia ekranu": "Screen settings", "Więcej": "More",
 "Panel administratora": "Admin panel", "PANEL ADMINISTRATORA": "ADMIN PANEL",
 # --- ekran główny / pulpit ---
-"DYSZA": "NOZZLE", "PAS": "BELT", "KOMORA": "CHAMBER", "OŚWIETLENIE": "LIGHTS", "OŚWIETLENIE: WŁĄCZONE": "LIGHTS: ON", "OŚWIETLENIE: WYŁĄCZONE": "LIGHTS: OFF",
+"DYSZA": "NOZZLE", "PAS": "BELT", "STÓŁ": "BED", "Stół": "Bed", "Grzanie stołu 60°C": "Bed heating 60°C",
+"Maszyna odczytuje temperatury dyszy i stołu. Obie powinny być bliskie temperaturze pokoju.": "The machine reads nozzle and bed temperatures. Both should be close to room temperature.",
+"Sonda zmierzy stół 5 razy w tym samym miejscu.": "The probe measures the bed 5 times at the same spot.", "KOMORA": "CHAMBER", "OŚWIETLENIE": "LIGHTS", "OŚWIETLENIE: WŁĄCZONE": "LIGHTS: ON", "OŚWIETLENIE: WYŁĄCZONE": "LIGHTS: OFF",
 "ROZPOCZNIJ DRUK": "START PRINT", "Wyłącz grzanie": "Heaters off", "Wyłącz\ngrzanie": "Heaters\noff", "WYŁĄCZ GRZANIE": "HEATERS OFF",
 "Dotknij kafelka, żeby ustawić temperaturę.": "Tap a tile to set the temperature.", "PRESETY": "PRESETS", "PRESETY MATERIAŁÓW": "MATERIAL PRESETS",
 "TEMPERATURY": "TEMPERATURES", "GODZINY PRACY": "OPERATING HOURS", "OSTATNIE KOMUNIKATY": "RECENT MESSAGES", "Brak komunikatów.": "No messages.",
@@ -161,7 +163,10 @@ RE = [
  [r"^To nie jest plik G-code: (.*)$", "Not a G-code file: $1"], [r"^Błąd wysyłania: (.*)$", "Upload error: $1"],
  [r"^Nagrzewanie: dysza (\d+)°C, pas (\d+)°C$", "Heating: nozzle $1°C, belt $2°C"], [r"^GOTOWA ", "READY "], [r"^DRUKUJE  (\d+)%$", "PRINTING  $1%"],
  [r"^(\d+) h pracy$", "$1 h"], [r"^System OK · (\d+) h pracy$", "System OK · $1 h"], [r"^cel (\d+)°$", "target $1°"],
- [r"^Seria: (.*)$", "Series: $1"], [r"^maszyna zatrzymana w kroku: (.*)$", "machine stopped at step: $1"], [r"^krok krytyczny: (.*)$", "critical step: $1"],
+ [r"^Seria: (.*)$", "Series: $1"],
+ [r"^Pas grzeje się od początku testu\. Limit: (\d+) min od startu\.$", "The belt has been heating since the test started. Limit: $1 min from start."],
+ [r"^Stół grzeje się od początku testu\. Limit: (\d+) min od startu\.$", "The bed has been heating since the test started. Limit: $1 min from start."],
+ [r"^Stół (\d+)° / (\d+)° · (\d+) s$", "Bed $1° / $2° · $3 s"], [r"^Dysza (.+)   ·   Stół (.+)$", "Nozzle $1   ·   Bed $2"], [r"^maszyna zatrzymana w kroku: (.*)$", "machine stopped at step: $1"], [r"^krok krytyczny: (.*)$", "critical step: $1"],
 ]
 if __name__ == "__main__":
     import json, os

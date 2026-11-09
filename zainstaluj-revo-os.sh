@@ -9,19 +9,23 @@
 #
 #  Opcje:  --id ID  --token TOKEN   (z panelu revo3d.pl → Maszyny → Nowa maszyna)
 #          --pin 123456             PIN trybu serwisowego (zapisywany tylko jako skrót SHA-256)
+#          --typ belt|stol          linia maszyn (domyślnie: belt, gdy w printer.cfg jest napęd pasa)
 #          --bez-sudo               pomija usługę systemową agenta i nginx (do testów / aktualizacji)
 #  Skrypt można uruchamiać wielokrotnie – niczego nie dubluje. Kopia konfiguracji: ~/kopia-przed-revo-os-*.tar.gz
 # =====================================================================
 set -euo pipefail
+# skrypt podmienia własne repozytorium (gałąź linii maszyn) – działaj z kopii, żeby bash nie czytał zmienionego pliku
+if [ -z "${REVO_KOPIA:-}" ]; then T=$(mktemp /tmp/revo-instalacja.XXXX.sh); cp "$0" "$T"; REVO_KOPIA=1 exec bash "$T" "$@"; fi
 
 ORG=https://github.com/revotech3d
-ID=""; TOKEN=""; PIN=""; SUDO=1
+ID=""; TOKEN=""; PIN=""; SUDO=1; TYP=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --id) ID="$2"; shift 2 ;;
     --token) TOKEN="$2"; shift 2 ;;
     --pin) PIN="$2"; shift 2 ;;
     --bez-sudo) SUDO=0; shift ;;
+    --typ) TYP="$2"; shift 2 ;;
     *) echo "Nieznana opcja: $1"; exit 1 ;;
   esac
 done
@@ -29,6 +33,13 @@ done
 D=~/printer_data
 C=$D/config
 krok() { echo; echo "== $*"; }
+
+# linia maszyn: Belt (pas z silnikiem) albo sztywny stół – każda ma własne wydania
+if [ -z "$TYP" ]; then
+  if grep -qE '^\[manual_stepper ' $C/printer.cfg 2>/dev/null; then TYP=belt; else TYP=stol; fi
+fi
+case "$TYP" in belt|stol) ;; *) echo "Nieznany typ: $TYP (belt albo stol)"; exit 1 ;; esac
+echo "== Linia maszyn: $TYP"
 
 krok "1/9 Kopia konfiguracji"
 tar czf ~/kopia-przed-revo-os-$(date +%Y%m%d-%H%M).tar.gz -C $D config 2>/dev/null || true
@@ -39,6 +50,7 @@ for r in revo-agent revo-config revo-content; do
   if [ -d ~/$r/.git ]; then git -C ~/$r remote set-url origin $url; git -C ~/$r pull -q --ff-only || true
   else git clone -q $url ~/$r; fi
   git -C ~/$r fetch -q --tags
+  if [ $r = revo-config ]; then git -C ~/$r checkout -q -B $TYP origin/$TYP && git -C ~/$r branch -q -u origin/$TYP; fi
   tag=$(git -C ~/$r describe --tags --abbrev=0 2>/dev/null || true)
   [ -n "$tag" ] && echo "   $r: $tag"
 done
@@ -50,9 +62,9 @@ if [ -d ~/KlipperScreen/.git ]; then
     git remote rename origin upstream 2>/dev/null || true
     git remote add origin $ORG/revo-klipperscreen.git 2>/dev/null || git remote set-url origin $ORG/revo-klipperscreen.git
   fi
-  git fetch -q origin revo-os --tags
-  git checkout -q -B revo-os origin/revo-os
-  git branch -q -u origin/revo-os
+  git fetch -q origin $TYP --tags
+  git checkout -q -B $TYP origin/$TYP
+  git branch -q -u origin/$TYP
   cd ~
 else
   echo "   !! Brak ~/KlipperScreen – zainstaluj KlipperScreen (KIAUH) i uruchom ponownie."
@@ -80,6 +92,8 @@ variable_test_endstops: ["x", "y"]
 variable_belt_stepper: ""
 variable_qgl_macro: ""
 variable_belt_eject_mm: 250
+variable_machine_type: "stol"
+variable_bed_heat_limit: 900
 gcode:
 EOF
   # podpowiedzi z printer.cfg
@@ -92,6 +106,7 @@ EOF
   sed -i "s/^variable_test_steppers: .*/variable_test_steppers: [$st]/" $C/revo-maszyna.cfg
   bs=$(grep -oE '^\[manual_stepper [a-zA-Z_]*\]' $C/printer.cfg | head -1 | sed 's/\[manual_stepper //; s/\]//' || true)
   [ -n "$bs" ] && sed -i "s/^variable_belt_stepper: .*/variable_belt_stepper: \"$bs\"/" $C/revo-maszyna.cfg
+  sed -i "s/^variable_machine_type: .*/variable_machine_type: \"$TYP\"/" $C/revo-maszyna.cfg
   grep -q '^\[quad_gantry_level\]' $C/printer.cfg && sed -i 's/^variable_qgl_macro: .*/variable_qgl_macro: "QUAD_GANTRY_LEVEL"/' $C/revo-maszyna.cfg
   echo "   utworzono revo-maszyna.cfg (sprawdź nazwy czujników)"
 fi
@@ -118,10 +133,13 @@ python3 - "$M" <<'PY'
 import re, sys
 p = sys.argv[1]; s = open(p).read()
 s = re.sub(r"\n\[update_manager KlipperScreen\]\n(?:[^\[\n][^\n]*\n|\n(?!\[))*", "\n", s)
-if "revo/moonraker-revo.conf" not in s:
-    s += "\n[include revo/moonraker-revo.conf]\n"
+for inc in ("revo/moonraker-revo.conf", "revo-aktualizacje.conf"):
+    if inc not in s:
+        s += f"\n[include {inc}]\n"
 open(p, "w").write(s)
 PY
+sed "s/{TYP}/$TYP/g" ~/revo-config/revo/aktualizacje.wzor > $C/revo-aktualizacje.conf
+echo "   kanał aktualizacji: $TYP"
 
 krok "8/9 Agent Revo"
 A=$C/revo.conf

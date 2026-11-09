@@ -1,0 +1,44 @@
+# =====================================================================
+#  Revo OS – kanał aktualizacji TEJ maszyny. Plik tworzy instalator (z revo/aktualizacje.wzor).
+#  TYP = linia maszyn: belt (Revo Belt) albo stol (sztywny stół 600×600 / 1200×600, Z400 / Z600).
+#  Ekran i makra przychodzą z gałęzi o nazwie linii – Belt nigdy nie dostanie wydania dla stołu i odwrotnie.
+#  channel: stable = tylko wydania (tagi), nie każda zmiana w repozytorium.
+# =====================================================================
+
+[update_manager revo-agent]
+type: git_repo
+channel: stable
+path: ~/revo-agent
+origin: git@github-revo-agent:revotech3d/revo-agent.git
+primary_branch: main
+virtualenv: ~/revo-agent-env
+requirements: requirements.txt
+managed_services: revo-agent
+
+[update_manager revo-config]
+type: git_repo
+channel: stable
+path: ~/revo-config
+origin: git@github-revo-config:revotech3d/revo-config.git
+primary_branch: {TYP}
+managed_services: klipper
+
+[update_manager revo-content]
+type: git_repo
+channel: stable
+path: ~/revo-content
+origin: git@github-revo-content:revotech3d/revo-content.git
+primary_branch: main
+is_system_service: False
+
+[update_manager KlipperScreen]
+type: git_repo
+channel: stable
+path: ~/KlipperScreen
+origin: https://github.com/revotech3d/revo-klipperscreen.git
+primary_branch: {TYP}
+virtualenv: ~/.KlipperScreen-env
+requirements: scripts/KlipperScreen-requirements.txt
+system_dependencies: scripts/system-dependencies.json
+managed_services: KlipperScreen
+

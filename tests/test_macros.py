@@ -232,3 +232,13 @@ def test_series_break_ejects_belt():
     assert "MANUAL_STEPPER STEPPER=belt_drives SET_POSITION=0 MOVE=250.0 SPEED=50" in out
     p["gcode_macro _REVO_CFG"]["belt_eject_mm"] = 400
     assert "MOVE=400.0" in MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={})
+
+
+def test_rigid_bed_plan():
+    cfg = {"test_steppers": ["stepper_x", "stepper_y", "stepper_z", "extruder"], "belt_stepper": "", "machine_type": "stol",
+           "qgl_macro": "", "bed_heat_limit": 1500}
+    plan, out = full_plan(cfg)
+    names = [s[0] for s in plan]
+    assert "Grzanie stołu 60°C" in names and not any("pasa" in n or "Pas" in n for n in names)
+    assert "Limit: 25 min" in plan[names.index("Grzanie stołu 60°C")][7]
+    assert "Sonda zmierzy stół" in plan[names.index("Sonda – powtarzalność")][7]

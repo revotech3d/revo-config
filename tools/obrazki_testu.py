@@ -47,6 +47,7 @@ class C:
 
 
 # Geometria (widok z góry): rama, pas wzdłuż Y wychodzący z przodu, brama w poprzek
+MODEL = "belt"
 FR = (70, 30, 370, 250)
 BELT = (150, 22, 290, 290)
 GY = 120
@@ -61,10 +62,14 @@ def base(hi=()):
     c.text(220, 293, "PRZÓD", DIM, 11)
     c.rect(*FR, col=DIM, w=3, r=6)
     bc = HI if "belt" in hi else (HEAT if "bedheat" in hi else LINE)
-    c.rect(*BELT, col=bc, w=3 if bc != LINE else 2, r=10,
-           fill=(bc[0], bc[1], bc[2], 40) if bc != LINE else None)
-    for yy in (BELT[1] + 10, BELT[3] - 10):
-        c.line([(BELT[0] + 4, yy), (BELT[2] - 4, yy)], bc if bc != LINE else DIM, 2)
+    if MODEL == "stol":   # sztywny stół w ramie
+        c.rect(92, 48, 348, 236, col=bc, w=3 if bc != LINE else 2, r=8,
+               fill=(bc[0], bc[1], bc[2], 40) if bc != LINE else None)
+    else:
+        c.rect(*BELT, col=bc, w=3 if bc != LINE else 2, r=10,
+               fill=(bc[0], bc[1], bc[2], 40) if bc != LINE else None)
+        for yy in (BELT[1] + 10, BELT[3] - 10):
+            c.line([(BELT[0] + 4, yy), (BELT[2] - 4, yy)], bc if bc != LINE else DIM, 2)
     gc = HI if "gantry" in hi else LINE
     c.line([(FR[0], GY), (FR[2], GY)], gc, 6 if gc == HI else 4)
     tc = HEAT if "nozzleheat" in hi else (HI if "head" in hi else LINE)
@@ -227,8 +232,12 @@ KEYS = ["intro", "conn", "temps", "motor_x", "motor_y", "motor_z", "motor_z1", "
         "heat_nozzle", "heat_bed", "fan_part", "fan_hotend", "extrude", "filament_sensor", "light", "touch"]
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "web/test")
-    out.mkdir(parents=True, exist_ok=True)
-    for k in KEYS:
-        build(k).save(out / f"{k}.png")
-    print(f"{len(KEYS)} obrazków → {out}")
+    base_out = Path(sys.argv[1] if len(sys.argv) > 1 else "web/test")
+    for MODEL, out in (("belt", base_out), ("stol", base_out / "stol")):
+        globals()["MODEL"] = MODEL
+        out.mkdir(parents=True, exist_ok=True)
+        for k in KEYS:
+            if MODEL == "stol" and k == "belt":
+                continue
+            build(k).save(out / f"{k}.png")
+        print(f"{MODEL}: obrazki → {out}")
