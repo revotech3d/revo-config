@@ -108,6 +108,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">WYŁĄCZ GRZANIE</button></div>
         <div class="row"><button class="btn g din" id="b-light">OŚWIETLENIE</button></div>
       </div>
+      <div class="card hide" id="sbanner" style="cursor:pointer;border-color:#E0A33A"><span class="lab din" style="color:#E0A33A" id="sbannert">PRZEGLĄD</span><span class="sub">Czas na przegląd okresowy. Dotknij, żeby zobaczyć szczegóły.</span></div>
       <div class="card hide" id="tbanner" style="cursor:pointer;border-color:#E0A33A"><span class="lab din" style="color:#E0A33A">TEST MASZYNY W TOKU</span><span class="sub" id="tbannert">Przejdź do zakładki Serwis, żeby odpowiadać na pytania testu.</span></div>
       <div class="card"><span class="lab din">GODZINY PRACY</span>
         <span class="din" style="font-size:56px;line-height:1"><span id="hours">–</span><span style="font-size:24px;color:var(--muted)"> h</span></span></div>
@@ -217,6 +218,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
       <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
       <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
+    <div class="card"><span class="lab din">PRZEGLĄDY OKRESOWE</span>
+      <span class="sub">Liczone z godzin pracy maszyny. Po wykonaniu przeglądu kliknij ZROBIONE, licznik zacznie od zera.</span>
+      <div id="serwis"><div class="empty">Wczytuję…</div></div></div>
     <div class="card"><span class="lab din">NARZĘDZIA SERWISOWE</span>
       <span class="sub">Wszystkie ważne komendy jako przyciski. Zmiany w maszynie pytają o potwierdzenie, odczyty pokazują wynik od razu. Widać tylko komendy, które ta maszyna zna.</span>
       <div id="tools"><div class="empty">Wczytuję…</div></div>
@@ -339,7 +343,7 @@ async function tick(){
     if(f!==curFile){curFile=f;const u=await thumbFor(f);$("jobimg").src=u||"logo.png"}
   }catch(e){}
   try{agent=await j("/revo/status");if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
-    $("mid").textContent=agent.machine_id||"";$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");
+    $("mid").textContent=agent.machine_id||"";$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");loadSerwis();
     const m=agent.komunikaty||[];$("msgs").innerHTML=m.length?m.slice(0,6).map(k=>{const d=new Date(k.at);
       const ds=isNaN(d)?"":d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
       return `<div class="msg"><span class="d" style="background:${KIND[k.kind]||KIND.info}"></span><span class="t"><b>${esc(k.title)}</b><span>${esc(k.text)}</span></span><time class="din">${ds}</time></div>`}).join(""):'<div class="empty">Brak komunikatów.</div>';
@@ -509,7 +513,22 @@ function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
   if(lastPs==="printing"&&ps==="paused")notify("Druk wstrzymany","sprawdź maszynę",false);lastPs=ps}
 async function tickQueue(){try{const q=(await j("/server/job_queue/status")).result.queued_jobs||[];$("series").textContent=q.length?`SERIA · w kolejce jeszcze ${q.length} szt.`:""}catch(e){}}
 setInterval(tickQueue,5000);tickQueue();
-$("tbanner").onclick=()=>tab("info");
+$("tbanner").onclick=()=>tab("info");$("sbanner").onclick=()=>tab("info");
+// przeglądy okresowe – te same progi co na ekranie (ks_includes/revo_serwis_logic.py)
+const SERWIS=[["dysza","Dysza","Dysza",200,"Sprawdź dyszę: zużycie, wycieki, dokręcenie na gorąco. Wymień, jeśli otwór jest rozbity."],
+ ["osie","Taśma, pasy i osie","Pasy i osie",500,"Sprawdź naciąg pasów, prowadnice i luzy osi. Wyczyść i nasmaruj prowadnice. Na Belcie sprawdź też taśmę i jej prowadzenie."],
+ ["pelny","Pełny serwis","Pełny serwis",1000,"Pełny przegląd: elektronika, przewody, wentylatory, grzanie, kalibracja. Najlepiej z serwisem Revotech."]];
+let svars={},svarsT=0;
+async function loadSerwis(){if(!agent||agent.hours==null)return;
+  if(Date.now()-svarsT>15000){try{svars=(await j("/printer/objects/query?save_variables")).result.status.save_variables.variables||{};svarsT=Date.now()}catch(e){}}
+  const h=+agent.hours;const it=SERWIS.map(([k,nb,ns,ev,d])=>{const since=Math.max(0,h-(+svars["revo_serwis_"+k]||0)),left=ev-since;
+    return{k,name:BELT?nb:ns,ev,since,left,d,st:left<=0?"po terminie":left<=ev*.1?"wkrótce":"ok"}});
+  const col={"ok":"var(--ok)","wkrótce":"#E0A33A","po terminie":"var(--err)"};
+  $("serwis").innerHTML=it.map(i=>`<div class="msg"><span class="d" style="background:${col[i.st]}"></span><span class="t"><b>${esc(i.name)} · ${i.st}</b><span>${Math.round(i.since)} h z ${i.ev} h · ${i.left>0?"zostało "+Math.round(i.left)+" h":"po terminie o "+Math.round(-i.left)+" h"}. ${esc(i.d)}</span></span><button class="btn din" data-sk="${i.k}" data-sn="${esc(i.name)}">ZROBIONE</button></div>`).join("");
+  $("serwis").querySelectorAll("[data-sk]").forEach(b=>b.onclick=async()=>{if(!confirm("Potwierdź wykonanie: "+b.dataset.sn+". Licznik zacznie od zera."))return;
+    await gc(`SAVE_VARIABLE VARIABLE=revo_serwis_${b.dataset.sk} VALUE=${h.toFixed(1)}`);svarsT=0;toast("Zapisano przegląd");loadSerwis()});
+  const due=it.filter(i=>i.st==="po terminie");$("sbanner").classList.toggle("hide",!due.length);
+  if(due.length)$("sbannert").textContent="PRZEGLĄD: "+due.map(i=>i.name).join(", ")}
 // plik upuszczony gdziekolwiek na stronie → wysyłka do maszyny
 document.addEventListener("dragover",e=>{if(e.dataTransfer?.types?.includes("Files"))e.preventDefault()});
 document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest("#drop"))return;const f=e.dataTransfer?.files?.[0];if(f){e.preventDefault();if(/\.(gcode|g|gco)$/i.test(f.name))upload(f).then(()=>tab("pliki"));else toast("To nie jest plik G-code: "+f.name)}});
