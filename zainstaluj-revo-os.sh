@@ -142,6 +142,19 @@ for inc in ("revo/moonraker-revo.conf", "revo-aktualizacje.conf"):
 open(p, "w").write(s)
 PY
 sed "s/{TYP}/$TYP/g" ~/revo-config/revo/aktualizacje.wzor > $C/revo-aktualizacje.conf
+# timelapse: komponent Moonrakera + makro TIMELAPSE_TAKE_FRAME (klatki robi _REVO_TL_WATCH z revo.cfg)
+[ -d ~/moonraker-timelapse ] || git clone -q https://github.com/mainsail-crew/moonraker-timelapse.git ~/moonraker-timelapse
+ln -sf ~/moonraker-timelapse/component/timelapse.py ~/moonraker/moonraker/components/timelapse.py
+grep -qx "moonraker/components/timelapse.py" ~/moonraker/.git/info/exclude 2>/dev/null || echo "moonraker/components/timelapse.py" >> ~/moonraker/.git/info/exclude
+ln -sf ~/moonraker-timelapse/klipper_macro/timelapse.cfg $C/timelapse.cfg
+mkdir -p ~/printer_data/timelapse
+grep -q "^\[include timelapse.cfg\]" $C/printer.cfg || sed -i "0,/^\[include revo\/revo.cfg\]/s//[include revo\/revo.cfg]\n[include timelapse.cfg]/" $C/printer.cfg
+python3 - "$M" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+s = re.sub(r"\n\[timelapse\]\n(?:[^\[\n][^\n]*\n)*", "\n", s)   # [timelapse] jest w revo/moonraker-revo.conf
+open(p, "w").write(s)
+PY
 echo "   kanał aktualizacji: $TYP"
 
 krok "8/9 Agent Revo"
