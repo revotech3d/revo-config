@@ -83,6 +83,7 @@ def tp(step=0, faza="run", plan=None, cfg=None, **kw):
     p["gcode_macro _REVO_CFG"].update(cfg or {})
     p["query_endstops"] = {"last_query": {"x": 1, "y": 0}}
     p["webhooks"] = {"state": "ready"}
+    p["configfile"]["settings"].update({"stepper_x": {"endstop_pin": "^PG6"}, "stepper_y": {"endstop_pin": "^PG9"}})
     return p
 
 
@@ -187,3 +188,14 @@ def test_finish_saves_result():
     assert values(out, "faza") == ["done"] and "M140 S0" in out
     out = MACROS["_REVO_TEST_FINISH"].render(printer=tp(3, plan=plan, results={}), params={"POWOD": "przerwany"})
     assert values(out, "faza") == ["stop"]
+
+
+def test_sensorless_axes_home_instead_of_finger():
+    p = tp(faza="idle", cfg=CFG_BELT)
+    p["configfile"]["settings"]["stepper_x"]["endstop_pin"] = "tmc5160_stepper_x:virtual_endstop"
+    plan = values(MACROS["REVO_SELFTEST"].render(printer=p, params={}), "plan")[0]
+    names = [s[0] for s in plan]
+    assert "Bazowanie czujnikowe X" in names and "Krańcówka X" not in names and "Krańcówka Y" in names
+    i = names.index("Bazowanie czujnikowe X")
+    out = MACROS["_REVO_TEST_STEP"].render(printer=tp(i, plan=plan, cfg=CFG_BELT), params={})
+    assert "G28 X" in out and "_REVO_TEST_ASK" in out
