@@ -157,6 +157,7 @@ E = {
 "RESTART PŁYT": "RESTART BOARDS",
 "RESTART PŁYT?": "RESTART BOARDS?",
 "NARZĘDZIA SERWISOWE": "SERVICE TOOLS", "Narzędzia serwisowe": "Service tools", "Wykonaj": "Run", "Wynik": "Result",
+"TEST MASZYNY W TOKU": "MACHINE TEST IN PROGRESS", "Przejdź do zakładki Serwis, żeby odpowiadać na pytania testu.": "Go to the Service tab to answer the test questions.",
 # --- zgody ---
 "WITAJ W REVO OS": "WELCOME TO REVO OS", "Alerty o błędach": "Error alerts", "Możesz to zmienić później w Menu.": "You can change this later in Menu.",
 "Gdy maszyna zgłosi błąd lub 3 nieudane wydruki z rzędu, serwis dostaje powiadomienie.": "When the machine reports an error or 3 failed prints in a row, service is notified.",
@@ -236,7 +237,7 @@ RE = [
  [r"^To nie jest plik G-code: (.*)$", "Not a G-code file: $1"], [r"^Błąd wysyłania: (.*)$", "Upload error: $1"],
  [r"^Nagrzewanie: dysza (\d+)°C, pas (\d+)°C$", "Heating: nozzle $1°C, belt $2°C"], [r"^GOTOWA ", "READY "], [r"^DRUKUJE  (\d+)%$", "PRINTING  $1%"],
  [r"^(\d+) h pracy$", "$1 h"], [r"^System OK · (\d+) h pracy$", "System OK · $1 h"], [r"^cel (\d+)°$", "target $1°"],
- [r"^Seria: (.*)$", "Series: $1"],
+ [r"^Seria: (.*)$", "Series: $1"], [r"^KROK (\d+) / (\d+) · (.*) – dotknij, żeby przejść do testu$", "STEP $1 / $2 · $3 – tap to open the test"],
  [r"^Pas grzeje się od początku testu\. Limit: (\d+) min od startu\.$", "The belt has been heating since the test started. Limit: $1 min from start."],
  [r"^Stół grzeje się od początku testu\. Limit: (\d+) min od startu\.$", "The bed has been heating since the test started. Limit: $1 min from start."],
  [r"^Stół (\d+)° / (\d+)° · (\d+) s$", "Bed $1° / $2° · $3 s"], [r"^Dysza (.+)   ·   Stół (.+)$", "Nozzle $1   ·   Bed $2"], [r"^maszyna zatrzymana w kroku: (.*)$", "machine stopped at step: $1"], [r"^krok krytyczny: (.*)$", "critical step: $1"],
