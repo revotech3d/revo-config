@@ -7,7 +7,7 @@ txt = open(src).read()
 txt = txt[:txt.index("#*# <---------------------- SAVE_CONFIG")].rstrip() + "\n"
 
 # podział na bloki sekcji (z komentarzami nad nimi)
-parts = re.split(r"(?m)^(?=(?:#[^\n]*\n)*\[)", txt)
+parts = re.split(r"(?m)^(?=(?:#[^\n]*\n)*\[|# ={10,}\n#  )", txt)
 DROP = re.compile(r"^\[(motor_constants belt_motor|manual_stepper belt_drives|tmc5160 manual_stepper belt_drives|autotune_tmc manual_stepper belt_drives|gcode_macro CLEAR_BELT(_200)?)\]", re.M)
 out = []
 for p in parts:
