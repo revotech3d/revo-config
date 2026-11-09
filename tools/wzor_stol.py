@@ -35,8 +35,8 @@ sec("safe_z_home", lambda b: opt(b, "home_xy_position", f"{cx},{cy}"))
 sec("bed_mesh", lambda b: opt(opt(opt(b, "zero_reference_position", f"{cx},{cy}"), "mesh_min", "50,50"), "mesh_max", f"{X-50},{Y-50}"))
 sec("resonance_tester", lambda b: opt(b, "probe_points", f"{cx}, {cy}, 20"))
 def qgl(b):
-    b = re.sub(r"(?ms)^gantry_corners:\n(?:\s+.*\n)+?(?=\S)", f"gantry_corners:\n   -60,-10\n   {X+60},{Y+70}\n", b)
-    b = re.sub(r"(?ms)^points:\n(?:\s+.*\n)+?(?=\S)", f"points:\n   50,25\n   50,{Y-75}\n   {X-50},{Y-75}\n   {X-50},25\n", b)
+    b = re.sub(r"(?m)^gantry_corners:\n(?:[ \t]+\S.*\n)+", f"gantry_corners:\n   -60,-10\n   {X+60},{Y+70}\n", b)
+    b = re.sub(r"(?m)^points:\n(?:[ \t]+\S.*\n)+", f"points:\n   50,25\n   50,{Y-75}\n   {X-50},{Y-75}\n   {X-50},25\n", b)
     return b
 sec("quad_gantry_level", qgl)
 
