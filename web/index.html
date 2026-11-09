@@ -107,6 +107,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">WYŁĄCZ GRZANIE</button></div>
         <div class="row"><button class="btn g din" id="b-light">OŚWIETLENIE</button></div>
       </div>
+      <div class="card" id="tcard"><div style="display:flex;justify-content:space-between;gap:8px"><span class="lab din" id="tstep">TEST MASZYNY</span><span class="lab din" id="teta"></span></div>
+        <div class="prog"><i id="tbar" style="width:0"></i></div><span class="sub" id="tleft"></span>
+        <img id="timg" src="test/intro.png" alt="" style="width:100%;max-width:440px;align-self:center;background:#0E0F11;border:1px solid var(--line);border-radius:12px">
+        <b id="tname" class="din" style="font-size:20px;letter-spacing:.06em"></b><span id="tq" style="font-weight:600"></span><span id="tdesc" class="sub" style="white-space:pre-line"></span><span id="tnote" style="color:#E0A33A"></span>
+        <div class="row" id="tbtn"></div></div>
       <div class="card"><span class="lab din">GODZINY PRACY</span>
         <span class="din" style="font-size:56px;line-height:1"><span id="hours">–</span><span style="font-size:24px;color:var(--muted)"> h</span></span></div>
       <div class="card"><span class="lab din">OSTATNIE KOMUNIKATY</span><div id="msgs"><div class="empty">Brak komunikatów.</div></div></div>
@@ -424,6 +429,29 @@ $("admin").onclick=()=>$("dlg").showModal();
 $("yes").onclick=async()=>{try{await fetch("/revo/logowanie",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www",user:navigator.userAgent.slice(0,60)})})}catch(e){}
   location.href=location.protocol+"//"+location.hostname+":8088/"};
 loadCfg().then(tick);setInterval(tick,2000);
+// ---------- Test maszyny (stan z makra _REVO_TEST; ta sama logika co na ekranie) ----------
+const T_ACT=["run","ask","reason","repeat"],T_REASONS=["Nie rusza","Zły kierunek","Hałas / drgania","Inne"];let tKey=null,tT0=Date.now(),tSig="";
+function tEta(plan,st,el){if(st<0||st>=plan.length)return 0;return Math.max(5,plan[st][5]-el)+plan.slice(st+1).reduce((a,s)=>a+s[5],0)}
+async function tickTest(){let t;try{t=(await j("/printer/objects/query?gcode_macro%20_REVO_TEST")).result.status["gcode_macro _REVO_TEST"]||{}}catch(e){return}
+  const f=t.faza||"idle",plan=t.plan||[],st=t.step??-1,key=st+"|"+T_ACT.includes(f);if(key!==tKey){tKey=key;tT0=Date.now()}
+  const v={img:"intro",name:"",q:"",desc:"",note:"",btn:[],prog:0,step:"TEST MASZYNY",eta:"",left:""};
+  if(T_ACT.includes(f)&&st>=0&&st<plan.length){const s=plan[st],crit=!!s[6],stop=["PRZERWIJ","REVO_SELFTEST_ANULUJ","r"];
+    const e=tEta(plan,st,(Date.now()-tT0)/1000);Object.assign(v,{img:s[4],name:s[0],desc:s[7],prog:st/plan.length,step:`KROK ${st+1} / ${plan.length}`,eta:e<60?"< 1 min":`~ ${Math.round(e/60)} min`,left:`Pozostało: ${plan.length-st-1} kroków`});
+    if(f==="run"){v.q="Maszyna wykonuje krok…";v.btn=[stop]}
+    else if(f==="ask"){const a=t.ask||{};v.q=a.t||"Czy działa?";v.btn=[stop,["PROBLEM","REVO_TEST_ODP WYNIK=problem","w"],[a.ok||"DZIAŁA",a.cmd||"REVO_TEST_ODP WYNIK=ok","ok"]]}
+    else if(f==="reason"){v.q="Co jest nie tak?";v.btn=T_REASONS.map(r=>[r.toUpperCase(),`REVO_TEST_PRZYCZYNA P="${r.toLowerCase()}"`,"w"])}
+    else{v.q="Problem: "+(t.last||"?");v.note=crit?"Krok krytyczny – bez niego test się zakończy.":"Problem trafi do raportu, test pójdzie dalej.";v.btn=[["POWTÓRZ","REVO_TEST_POWTORZ","ok"],[crit?"ZAKOŃCZ TEST":"DALEJ","REVO_TEST_DALEJ",crit?"w":"g"]]}}
+  else if(f==="done"||f==="stop"){const sm=t.summary||{};v.prog=f==="done"?1:(sm.done||0)/Math.max(1,sm.total||1);v.name=f==="done"?"TEST ZAKOŃCZONY":"TEST PRZERWANY";v.q=`Wynik: ${sm.ok||0}/${sm.total||plan.length} OK`;
+    const pr=Object.entries(sm.results||{}).filter(([k,r])=>!String(r).startsWith("ok")).map(([k,r])=>"• "+k+": "+(r.includes(" · ")?r.split(" · ")[1]:"problem"));
+    v.desc=(sm.stopped?"Powód: "+sm.stopped+". ":"")+"Wynik został zapisany i trafi do Revotech."+(pr.length?"\n\nProblemy:\n"+pr.join("\n"):"");v.btn=[["ZAMKNIJ","REVO_TEST_ZAMKNIJ","g"],["TESTUJ PONOWNIE","REVO_SELFTEST","ok"]]}
+  else{v.name="TEST MASZYNY";v.q="Pełny test, ok. 20–30 min";v.desc="Maszyna sprawdzi po kolei elektronikę, każdy silnik, krańcówki, osie, pas, grzanie, wentylatory i oświetlenie. Przy każdym kroku potwierdzasz na ekranie maszyny lub tutaj, czy działa. Zdejmij wydruki z pasa i załaduj filament.";v.btn=[["ROZPOCZNIJ TEST","REVO_SELFTEST","ok"]]}
+  $("tstep").textContent=v.step;$("teta").textContent=v.eta;$("tleft").textContent=v.left;$("tbar").style.width=(v.prog*100)+"%";
+  const src="test/"+v.img+".png";if(!$("timg").src.endsWith(src))$("timg").src=src;
+  $("tname").textContent=v.name.toUpperCase();$("tq").textContent=v.q;$("tdesc").textContent=v.desc;$("tnote").textContent=v.note;
+  const sig=JSON.stringify(v.btn);if(sig!==tSig){tSig=sig;$("tbtn").innerHTML="";v.btn.forEach(([l,c,k])=>{const b=document.createElement("button");b.className="btn din"+(k==="r"?" r":k==="g"?" g":"");
+    if(k==="ok")b.style.cssText="background:var(--ok);color:#0E0F11";if(k==="w")b.style.cssText="background:transparent;border:1px solid #E0A33A;color:#E0A33A";b.textContent=l;b.onclick=()=>gc(c);$("tbtn").appendChild(b)})}}
+tickTest();setInterval(tickTest,1500);
+
 </script>
 </body>
 </html>

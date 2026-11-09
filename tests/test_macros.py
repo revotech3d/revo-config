@@ -73,84 +73,117 @@ def test_nozzle_check():
     assert values(render("REVO_SET_NOZZLE", {"DIAMETER": "0.6", "TYPE": "Wolfram"}), "revo_nozzle") == ["0.6 wolfram"]
 
 
-def plan_for(mode, cfg=None):
-    p = printer()
+CFG_BELT = {"test_steppers": ["stepper_x", "stepper_y", "stepper_z", "stepper_z1", "stepper_z2", "stepper_z3", "extruder"],
+            "belt_stepper": "belt_drives", "qgl_macro": "CQGL"}
+
+
+def tp(step=0, faza="run", plan=None, cfg=None, **kw):
+    p = printer(step=step, **kw)
+    p["gcode_macro _REVO_TEST"].update(faza=faza, plan=plan or [], tbed0=50.0)
     p["gcode_macro _REVO_CFG"].update(cfg or {})
-    out = MACROS["REVO_SELFTEST"].render(printer=p, params={"TRYB": mode})
+    p["query_endstops"] = {"last_query": {"x": 1, "y": 0}}
+    p["webhooks"] = {"state": "ready"}
+    return p
+
+
+def full_plan(cfg=CFG_BELT):
+    out = MACROS["REVO_SELFTEST"].render(printer=tp(faza="idle", cfg=cfg), params={})
     return values(out, "plan")[0], out
 
 
-def test_selftest_start_blocked_during_print():
-    assert "nie może ruszyć" in render("REVO_SELFTEST", state="printing")
-    plan, out = plan_for("szybki")
-    assert [s[0] for s in plan][:3] == ["Połączenie z płytą", "Termistory", "Silniki X i Y"]
-    assert "_REVO_TEST_NEXT" in out and len(plan) == 8
+def test_selftest_blocked_during_print_or_running():
+    assert "nie może ruszyć" in MACROS["REVO_SELFTEST"].render(printer=tp(state="printing"), params={})
+    assert "już trwa" in MACROS["REVO_SELFTEST"].render(printer=tp(faza="ask"), params={})
 
 
-def test_factory_plan_has_every_motor_endstop_axis_and_belt():
-    cfg = {"test_steppers": ["stepper_x", "stepper_y", "stepper_z", "stepper_z1", "stepper_z2", "stepper_z3", "extruder"],
-           "belt_stepper": "belt_drives", "qgl_macro": "CQGL"}
-    plan, _ = plan_for("fabryczny", cfg)
+def test_full_plan_structure():
+    plan, out = full_plan()
     names = [s[0] for s in plan]
-    for st in cfg["test_steppers"]:
+    for st in CFG_BELT["test_steppers"]:
         assert f"Silnik {st}" in names
-    for n in ["Napęd pasa", "Krańcówka X", "Krańcówka Y", "Bazowanie Z", "Ruch osi X", "Ruch osi Z",
-              "Przesuw pasa 100 mm", "Poziomowanie bramy", "Ekran dotykowy"]:
+    for n in ["Napęd pasa", "Krańcówka X", "Krańcówka Y", "Bazowanie X Y Z", "Ruch osi X", "Ruch osi Z",
+              "Przesuw pasa 100 mm", "Poziomowanie bramy", "Grzanie pasa 60°C", "Ekran dotykowy"]:
         assert n in names
-
-
-def run_step(plan, i, cfg=None, **kw):
-    p = printer(step=i, **kw)
-    p["gcode_macro _REVO_TEST"]["plan"] = plan
-    p["gcode_macro _REVO_CFG"].update(cfg or {})
-    p["query_endstops"] = {"last_query": {"x": 1, "y": 0}}
-    return MACROS["_REVO_TEST_STEP"].render(printer=p, params={})
+    assert all(len(s) == 8 and s[5] > 0 and s[7] for s in plan)
+    imgs = {s[0]: s[4] for s in plan}
+    assert imgs["Silnik stepper_z1"] == "motor_z1" and imgs["Silnik stepper_z"] == "motor_z" and imgs["Krańcówka Y"] == "endstop_y"
+    crit = {s[0] for s in plan if s[6]}
+    assert {"Termistory", "Silnik stepper_x", "Krańcówka X", "Bazowanie X Y Z", "Grzanie dyszy 200°C"} <= crit
+    assert "Wentylator nadmuchu" not in crit
+    assert "M140 S60" in out and values(out, "faza") == ["run"]  # pas grzeje się w tle
+    assert 900 < sum(s[5] for s in plan) < 1800
 
 
 def test_each_step_kind():
-    cfg = {"test_steppers": ["stepper_x", "stepper_z1"], "belt_stepper": "belt_drives", "qgl_macro": "CQGL"}
-    plan, _ = plan_for("fabryczny", cfg)
-    out = {s[0]: run_step(plan, i, cfg) for i, s in enumerate(plan)}
-    assert "STEPPER_BUZZ STEPPER=stepper_z1" in out["Silnik stepper_z1"]
+    plan, _ = full_plan()
+    out = {s[0]: MACROS["_REVO_TEST_STEP"].render(printer=tp(i, plan=plan, cfg=CFG_BELT), params={}) for i, s in enumerate(plan)}
+    assert "WYNIK=ok" in out["Połączenie z elektroniką"]
+    assert "STEPPER_BUZZ STEPPER=stepper_z1" in out["Silnik stepper_z1"] and "_REVO_TEST_ASK" in out["Silnik stepper_z1"]
     assert "MANUAL_STEPPER STEPPER=belt_drives" in out["Napęd pasa"] and "MOVE=0" in out["Napęd pasa"]
     assert "_REVO_TEST_ENDSTOP ES=x" in out["Krańcówka X"]
-    assert "G28 Y" in out["Bazowanie Y"] and "G1 Z20 F600" in out["Ruch osi Z"]
+    assert "G28" in out["Bazowanie X Y Z"] and "G1 Z20 F600" in out["Ruch osi Z"]
     assert "CQGL" in out["Poziomowanie bramy"] and "PROBE_ACCURACY" in out["Sonda – powtarzalność"]
     assert "TEMPERATURE_WAIT SENSOR=heater_bed MINIMUM=57" in out["Grzanie pasa 60°C"]
     assert "G1 E25.0 F150" in out["Wytłoczenie 50 mm"]
-    assert "_REVO_TEST_FINISH" in run_step(plan, len(plan), cfg)
+    assert "_REVO_TEST_FINISH" in MACROS["_REVO_TEST_STEP"].render(printer=tp(len(plan), plan=plan), params={})
 
 
-def test_endstop_eval():
-    p = printer(step=0)
-    p["gcode_macro _REVO_TEST"]["plan"] = [["Krańcówka X", "endstop", "x", ""]]
-    p["query_endstops"] = {"last_query": {"x": 1, "y": 0}}
-    assert "WYNIK=ok" in MACROS["_REVO_TEST_ENDSTOP_EVAL"].render(printer=p, params={"ES": "X"})
-    assert "WYNIK=problem" in MACROS["_REVO_TEST_ENDSTOP_EVAL"].render(printer=p, params={"ES": "y"})
+def test_ask_sets_phase_and_question():
+    out = MACROS["_REVO_TEST_ASK"].render(printer=tp(), params={"TYTUL": "Czy działa?"})
+    assert values(out, "ask") == [{"t": "Czy działa?", "ok": "DZIAŁA", "cmd": "REVO_TEST_ODP WYNIK=ok"}]
+    assert values(out, "faza") == ["ask"]
 
 
-def test_answer_records_and_schedules_next():
-    plan, _ = plan_for("szybki")
-    p = printer(step=2, results={"Termistory": "ok"})
-    p["gcode_macro _REVO_TEST"]["plan"] = plan
-    out = MACROS["REVO_TEST_ODP"].render(printer=p, params={"WYNIK": "problem", "OPIS": "nie brzęczy"})
-    assert values(out, "results") == [{"Termistory": "ok", "Silniki X i Y": "problem · nie brzęczy"}]
+def test_ok_answer_records_and_schedules_next():
+    plan, _ = full_plan()
+    p = tp(step=2, faza="ask", plan=plan, results={"Termistory": "ok"})
+    out = MACROS["REVO_TEST_ODP"].render(printer=p, params={"WYNIK": "ok"})
+    assert "_REVO_TEST_SAVE WYNIK=ok" in out
+    out = MACROS["_REVO_TEST_SAVE"].render(printer=p, params={"WYNIK": "ok"})
+    assert values(out, "results") == [{"Termistory": "ok", "Silnik stepper_x": "ok"}]
     assert values(out, "step") == [3] and "UPDATE_DELAYED_GCODE ID=_REVO_TEST_NEXT" in out
     assert "_REVO_TEST_STEP" not in out  # bez rekurencji makr
 
 
+def test_problem_flow_reason_repeat_continue():
+    plan, _ = full_plan()
+    fan = [s[0] for s in plan].index("Wentylator nadmuchu")
+    assert values(MACROS["REVO_TEST_ODP"].render(printer=tp(fan, "ask", plan), params={"WYNIK": "problem"}), "faza") == ["reason"]
+    out = MACROS["REVO_TEST_PRZYCZYNA"].render(printer=tp(fan, "reason", plan), params={"P": "nie rusza"})
+    assert values(out, "last") == ["nie rusza"] and values(out, "faza") == ["repeat"]
+    out = MACROS["REVO_TEST_POWTORZ"].render(printer=tp(fan, "repeat", plan), params={})
+    assert values(out, "faza") == ["run"] and "_REVO_TEST_NEXT" in out
+    p = tp(fan, "repeat", plan); p["gcode_macro _REVO_TEST"]["last"] = "hałas"
+    assert '_REVO_TEST_SAVE WYNIK=problem OPIS="hałas" STOP=0' in MACROS["REVO_TEST_DALEJ"].render(printer=p, params={})
+    p = tp(0, "repeat", plan); p["gcode_macro _REVO_TEST"]["last"] = "x"
+    assert "STOP=1" in MACROS["REVO_TEST_DALEJ"].render(printer=p, params={})
+    out = MACROS["_REVO_TEST_SAVE"].render(printer=tp(0, "repeat", plan), params={"WYNIK": "problem", "STOP": "1"})
+    assert "_REVO_TEST_FINISH POWOD=" in out and "_REVO_TEST_NEXT" not in out
+
+
+def test_auto_problem_asks_repeat():
+    out = MACROS["_REVO_TEST_AUTO"].render(printer=tp(), params={"WYNIK": "problem", "OPIS": "brak sygnału"})
+    assert values(out, "faza") == ["repeat"] and values(out, "last") == ["brak sygnału"]
+
+
+def test_endstop_eval():
+    assert "WYNIK=ok" in MACROS["_REVO_TEST_ENDSTOP_EVAL"].render(printer=tp(), params={"ES": "X"})
+    assert "WYNIK=problem" in MACROS["_REVO_TEST_ENDSTOP_EVAL"].render(printer=tp(), params={"ES": "y"})
+
+
 def test_heat_done_measures_time():
-    assert 'WYNIK=ok OPIS="48 s"' in render("_REVO_TEST_HEAT_DONE", {"LIMIT": "180"}, step=2)
-    assert "WYNIK=problem" in render("_REVO_TEST_HEAT_DONE", {"LIMIT": "30"}, step=2)
+    assert "WYNIK=ok" in MACROS["_REVO_TEST_HEAT_DONE"].render(printer=tp(), params={"LIMIT": "180", "H": "extruder"})
+    assert "WYNIK=problem" in MACROS["_REVO_TEST_HEAT_DONE"].render(printer=tp(), params={"LIMIT": "30", "H": "extruder"})
+    assert 'OPIS="98 s' in MACROS["_REVO_TEST_HEAT_DONE"].render(printer=tp(), params={"LIMIT": "900", "H": "heater_bed"})
 
 
 def test_finish_saves_result():
-    plan, _ = plan_for("szybki")
+    plan, _ = full_plan()
     res = {s[0]: "ok" for s in plan}
-    res["Oświetlenie"] = "problem"
-    p = printer(step=len(plan), results=res)
-    p["gcode_macro _REVO_TEST"].update(plan=plan, mode="szybki")
-    out = MACROS["_REVO_TEST_FINISH"].render(printer=p, params={})
+    res["Oświetlenie"] = "problem · nie świeci"
+    out = MACROS["_REVO_TEST_FINISH"].render(printer=tp(len(plan), plan=plan, results=res), params={})
     saved = values(out, "revo_selftest")[0]
-    assert saved == {"finished_at": 3, "mode": "szybki", "ok": 7, "total": 8, "results": res}
-    assert "Test szybki 7/8" in out and "TYP=alarm" in out
+    assert saved["ok"] == len(plan) - 1 and saved["total"] == len(plan) and saved["results"] == res and saved["stopped"] == ""
+    assert values(out, "faza") == ["done"] and "M140 S0" in out
+    out = MACROS["_REVO_TEST_FINISH"].render(printer=tp(3, plan=plan, results={}), params={"POWOD": "przerwany"})
+    assert values(out, "faza") == ["stop"]
