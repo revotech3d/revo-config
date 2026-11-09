@@ -44,6 +44,13 @@ def blocks(path):
             b[2].pop()
     return out
 
+NOTES = {
+    "stepper_z": "# Z – przedni lewy, gniazdo S6", "stepper_z1": "# Z1 – tylny lewy, gniazdo S7",
+    "stepper_z2": "# Z2 – tylny prawy, gniazdo S8", "stepper_z3": "# Z3 – przedni prawy, gniazdo S5",
+    "neopixel sb_leds": "# Diody Stealthburner: logo (3) i dysza (1,2). Kolory w makrze _sb_vars.",
+    "temperature_sensor enclosure_temp": "# Temperatura komory",
+    "manual_stepper belt_drives": "# Silnik pasa; przekładnia 1:3",
+}
 files = ["hosts.cfg", "macros.cfg", "stealthburner_leds.cfg", "printer.cfg"]
 sections, disabled = OrderedDict(), []
 for f in files:
@@ -51,10 +58,13 @@ for f in files:
         if name is None:
             disabled.append(lines); continue
         is_macro = name.startswith(("gcode_macro", "delayed_gcode"))
-        if not is_macro:   # dokumentacja w środku sekcji sprzętowych (np. przykład z neopixel) – precz
-            lines = [l for l in lines if not re.match(r"^\s*#", l)]
-            lines = [l for i, l in enumerate(lines) if l.strip() or (i and lines[i-1].strip())]
-        lead = [c for c in lead if not re.match(r"^#\s*(=+|Z\d? - S\d|Z - S\d)", c)]
+        # komentarze: w sekcjach sprzętowych wszystkie precz (stare PID, dokumentacja z przykładów),
+        # w makrach zostają tylko wcięte (opisy kroków w G-code)
+        lines = [l for l in lines if not (re.match(r"^\s*#", l) and (not is_macro or not l[:1].isspace()))]
+        lines = [l for i, l in enumerate(lines) if l.strip() or (i and lines[i-1].strip())]
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lead = [NOTES[name]] if name in NOTES else []
         if name in sections:
             old = sections[name]
             if [l for l in old["lines"] if l.strip()] != [l for l in lines if l.strip()]:
@@ -67,7 +77,7 @@ GROUPS = [
     ("Maszyna", [r"^printer$", r"^force_move$", r"^idle_timeout$"]),
     ("Oś X i Y (CoreXY, bazowanie czujnikowe)", [r"^stepper_[xy]$", r"^tmc\d+ stepper_[xy]$", r"^autotune_tmc stepper_[xy]$"]),
     ("Pas (napęd taśmy)", [r"^motor_constants belt", r"belt_drives$", r"^gcode_macro CLEAR_BELT"]),
-    ("Oś Z – 4 silniki (Kraken S5–S8, przekładnia 10:1)", [r"^stepper_z\d?$", r"^tmc\d+ stepper_z\d?$"]),
+    ("Oś Z – 4 silniki (Kraken S5–S8, StepperOnline 17HS13-0404S-MG10, przekładnia 10:1, koło GT2 20T)", [r"^stepper_z\d?$", r"^tmc\d+ stepper_z\d?$"]),
     ("Głowica (EBB CAN): ekstruder, wentylatory, akcelerometr", [r"^extruder$", r"^tmc\d+ extruder$", r"^fan$", r"^heater_fan", r"^adxl345", r"^resonance_tester$", r"^input_shaper$", r"^firmware_retraction$"]),
     ("Sonda Cartographer", [r"^cartographer", r"^temperature_sensor cartographer"]),
     ("Stół / pas grzany", [r"^heater_bed$"]),
