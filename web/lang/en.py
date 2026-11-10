@@ -1,5 +1,7 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+"WYCZYŚCIĆ KOMUNIKATY?": "CLEAR MESSAGES?", "Wyczyszczono": "Cleared",
+"Lista zniknie z ekranu i z Panelu Revo. Historia maszyny i statystyki zostają bez zmian.": "The list disappears from the screen and the Revo Panel. Machine history and statistics stay unchanged.",
 # --- statystyki ---
 "STATYSTYKI MASZYNY": "MACHINE STATISTICS", "GODZINY": "HOURS", "FILAMENT": "FILAMENT", "UDANE %": "SUCCESS %", "TEN MIESIĄC": "THIS MONTH", "12 MIESIĘCY": "12 MONTHS",
 "UDANE": "SUCCESSFUL", "12 miesięcy": "12 months", "Ostatnie 12 miesięcy, z historii wydruków tej maszyny.": "Last 12 months, from this machine's print history.",

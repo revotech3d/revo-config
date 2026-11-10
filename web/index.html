@@ -112,7 +112,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <div class="card hide" id="tbanner" style="cursor:pointer;border-color:#E0A33A"><span class="lab din" style="color:#E0A33A">TEST MASZYNY W TOKU</span><span class="sub" id="tbannert">Przejdź do zakładki Serwis, żeby odpowiadać na pytania testu.</span></div>
       <div class="card"><span class="lab din">GODZINY PRACY</span>
         <span class="din" style="font-size:56px;line-height:1"><span id="hours">–</span><span style="font-size:24px;color:var(--muted)"> h</span></span></div>
-      <div class="card"><span class="lab din">OSTATNIE KOMUNIKATY</span><div id="msgs"><div class="empty">Brak komunikatów.</div></div></div>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="lab din">OSTATNIE KOMUNIKATY</span><button class="btn din hide" id="msgclr" style="padding:6px 12px;font-size:12px">WYCZYŚĆ</button></div><div id="msgs"><div class="empty">Brak komunikatów.</div></div></div>
     </div>
   </section>
 
@@ -362,7 +362,7 @@ async function tick(){
   }catch(e){}
   try{agent=await j("/revo/status");if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
     $("mid").textContent=agent.machine_id||"";$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");loadSerwis();
-    const m=agent.komunikaty||[];$("msgs").innerHTML=m.length?m.slice(0,6).map(k=>{const d=new Date(k.at);
+    const m=agent.komunikaty||[];$("msgclr").classList.toggle("hide",!m.length);$("msgs").innerHTML=m.length?m.slice(0,6).map(k=>{const d=new Date(k.at);
       const ds=isNaN(d)?"":d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
       return `<div class="msg"><span class="d" style="background:${KIND[k.kind]||KIND.info}"></span><span class="t"><b>${esc(k.title)}</b><span>${esc(k.text)}</span></span><time class="din">${ds}</time></div>`}).join(""):'<div class="empty">Brak komunikatów.</div>';
     $("contact").href="mailto:biuro@revo3d.pl?subject="+encodeURIComponent("Prośba o kontakt – "+(agent.machine_id||"maszyna Revo"));
@@ -614,6 +614,8 @@ $("psend").onclick=async()=>{const b=$("psend");b.disabled=true;b.textContent="W
     toast(r.number?"Wysłano zgłoszenie "+r.number:"Zgłoszenie zapisane – wyjdzie, gdy wróci internet");$("popis").value="";$("ptel").value="";pkat=null;
     $("pkat").querySelectorAll("button").forEach(x=>x.style.outline="");tick()}catch(e){toast(e.message);b.disabled=false}
   b.textContent="WYŚLIJ ZGŁOSZENIE"};
+$("msgclr").onclick=()=>ask("WYCZYŚCIĆ KOMUNIKATY?","Lista zniknie z ekranu i z Panelu Revo. Historia maszyny i statystyki zostają bez zmian.",
+  ()=>jpost("/revo/komunikaty/wyczysc",{}).then(()=>{toast("Wyczyszczono");tick()}).catch(e=>toast(e.message)));
 $("svcend").onclick=()=>j("/revo/serwis/koniec",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www"})}).then(()=>{toast("Tryb serwisowy zakończony");tick()}).catch(e=>toast(e.message));
 $("admin").onclick=()=>$("dlg").showModal();
 $("yes").onclick=async()=>{try{await fetch("/revo/logowanie",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www",user:navigator.userAgent.slice(0,60)})})}catch(e){}
