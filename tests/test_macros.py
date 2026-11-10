@@ -263,3 +263,16 @@ def test_timelapse_frames():
     assert "UPDATE_DELAYED_GCODE ID=_REVO_TL_WATCH DURATION=3" in _tl(state="standby")
     p = printer(); p["print_stats"] = {"state": "printing", "print_duration": 5, "info": {}}
     assert "TIMELAPSE" not in MACROS["_REVO_TL_WATCH"].render(printer=p, params={})  # brak timelapse.cfg
+
+
+def test_queue_break_rigid_bed_stops_queue():
+    p = tp(cfg=CFG_BELT)
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = ""
+
+    class Stop(Exception):
+        pass
+
+    def raise_error(msg):
+        raise Stop(msg)
+    with pytest.raises(Stop, match="pusty stół"):
+        MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={}, action_raise_error=raise_error)

@@ -118,6 +118,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
   <section id="t-pliki" class="col hide">
     <div id="drop">Przeciągnij tutaj plik G-code albo <label style="color:var(--accent);cursor:pointer;text-decoration:underline">wybierz z dysku<input type="file" id="up" accept=".gcode,.g,.gco" hidden></label></div>
+    <div class="card hide" id="qcard"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="lab din">KOLEJKA WYDRUKÓW</span><span class="sub" id="qsum"></span></div>
+      <span class="sub" id="qinfo"></span>
+      <div class="files" id="qlist"></div>
+      <div class="row"><button class="btn din" id="qstart">DRUKUJ KOLEJKĘ</button><button class="btn r din" id="qclear">WYCZYŚĆ</button></div></div>
     <div class="files" id="files"></div>
   </section>
 
@@ -457,12 +461,13 @@ async function loadFiles(){
   try{const l=(await j("/server/files/list?root=gcodes")).result.sort((a,b)=>b.modified-a.modified);
     if(!l.length){box.innerHTML='<div class="empty">Brak plików. Wyślij plik z Orca Slicer albo przeciągnij go tutaj.</div>';return}
     box.innerHTML=l.map((f,i)=>`<div class="file"><img id="th${i}" src="logo.png" alt=""><div class="i"><span class="n">${esc(f.path.replace(/\.gcode$/,""))}</span><span class="sub" id="fi${i}">${new Date(f.modified*1000).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})}</span></div>
-      <div class="a"><button class="btn din" data-p="${esc(f.path)}">DRUKUJ</button><button class="btn r din" data-d="${esc(f.path)}" title="Usuń">✕</button></div></div>`).join("");
+      <div class="a"><button class="btn din" data-p="${esc(f.path)}">DRUKUJ</button><button class="btn din" data-q="${esc(f.path)}" title="Dodaj do kolejki">+ KOLEJKA</button><button class="btn r din" data-d="${esc(f.path)}" title="Usuń">✕</button></div></div>`).join("");
     l.forEach(async(f,i)=>{const u=await thumbFor(f.path);if(u)$("th"+i).src=u;const m=meta[f.path+"#m"];
       if(m){const bits=[m.estimated_time?fmt(m.estimated_time):"",m.filament_type||"",m.nozzle_diameter?"Ø"+m.nozzle_diameter:""].filter(Boolean);if(bits.length)$("fi"+i).textContent=bits.join(" · ")}});
     box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ?",esc(b.dataset.p)+`<br>Maszyna sprawdzi zgodność dyszy przed startem.
       <div class="${BELT?"":"hide"}" style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" inputmode="numeric" class="tin" style="width:90px"><span class="sub">przy kilku sztukach pas wysuwa wydruk między nimi</span></div>`,
       ()=>startJob(b.dataset.p,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
+    box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>qAdd([b.dataset.q]));
     box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>ask("USUNĄĆ PLIK?",esc(b.dataset.d),
       ()=>j("/server/files/gcodes/"+enc(b.dataset.d),{method:"DELETE"}).then(()=>{toast("Usunięto");loadFiles()}).catch(e=>toast(e.message))));
   }catch(e){box.innerHTML='<div class="empty">Nie udało się wczytać plików.</div>'}
@@ -529,7 +534,26 @@ function notify(title,body,ok){beep(ok);toast(title+" – "+body);navigator.vibr
 function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
     if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),true);else if(ps==="error")notify("Błąd druku",f.replace(/\.gcode$/,""),false);else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),false)}
   if(lastPs==="printing"&&ps==="paused")notify("Druk wstrzymany","sprawdź maszynę",false);lastPs=ps}
-async function tickQueue(){try{const q=(await j("/server/job_queue/status")).result.queued_jobs||[];$("series").textContent=q.length?`SERIA · w kolejce jeszcze ${q.length} szt.`:""}catch(e){}}
+// kolejka wydruków: różne pliki po kolei. Belt: pas wysuwa wydruk między nimi (REVO_SERIA_PRZERWA).
+// Stół: kolejka staje po każdym wydruku i czeka, aż klient potwierdzi, że stół jest pusty.
+let Q={queued_jobs:[],queue_state:"ready"};
+const jpost=(u,b)=>j(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+async function qAdd(files){try{await jpost("/server/job_queue/job",{filenames:files,reset:false});toast("Dodano do kolejki");tickQueue()}catch(e){toast(e.message)}}
+async function qSet(files){await j("/server/job_queue/job?all=true",{method:"DELETE"}).catch(()=>{});if(files.length)await jpost("/server/job_queue/job",{filenames:files,reset:false});tickQueue()}
+async function qStart(){try{await post("/server/job_queue/start");toast("Kolejka – start");tab("pulpit")}catch(e){toast(e.message)}}
+async function tickQueue(){try{Q=(await j("/server/job_queue/status")).result;const q=Q.queued_jobs||[];
+  $("series").textContent=q.length?`KOLEJKA · czeka jeszcze ${q.length} szt.`:"";
+  $("qcard").classList.toggle("hide",!q.length);if(!q.length)return;
+  const busy=["printing","paused"].includes(lastPs);
+  $("qsum").textContent=`${q.length} w kolejce`;
+  $("qinfo").textContent=BELT?"Między wydrukami pas wysuwa gotowy wydruk.":busy?"Po tym wydruku kolejka poczeka – zdejmij wydruk ze stołu i kliknij „Stół pusty”.":"Przed następnym wydrukiem stół musi być pusty.";
+  $("qstart").textContent=BELT?"DRUKUJ KOLEJKĘ":"STÓŁ PUSTY – DRUKUJ NASTĘPNY";$("qstart").disabled=busy;
+  $("qlist").innerHTML=q.map((x,i)=>`<div class="file"><div class="i"><span class="n">${i+1}. ${esc(x.filename.replace(/\.gcode$/,""))}</span></div>
+    <div class="a">${i?`<button class="btn din" data-up="${i}" title="Wyżej">↑</button>`:""}<button class="btn r din" data-rm="${esc(x.job_id)}" title="Usuń z kolejki">✕</button></div></div>`).join("");
+  $("qlist").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>j("/server/job_queue/job?job_ids="+encodeURIComponent(b.dataset.rm),{method:"DELETE"}).then(tickQueue).catch(e=>toast(e.message)));
+  $("qlist").querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const f=q.map(x=>x.filename),i=+b.dataset.up;[f[i-1],f[i]]=[f[i],f[i-1]];qSet(f)});
+}catch(e){}}
+$("qstart").onclick=()=>qStart();$("qclear").onclick=()=>ask("WYCZYŚCIĆ KOLEJKĘ?","Usunie wszystkie pliki z kolejki (same pliki zostają na maszynie).",()=>qSet([]));
 setInterval(tickQueue,5000);tickQueue();
 $("tbanner").onclick=()=>tab("info");$("sbanner").onclick=()=>tab("info");
 // przeglądy okresowe – te same progi co na ekranie (ks_includes/revo_serwis_logic.py)

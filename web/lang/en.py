@@ -1,5 +1,12 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+# --- kolejka ---
+"KOLEJKA WYDRUKÓW": "PRINT QUEUE", "DRUKUJ KOLEJKĘ": "PRINT QUEUE", "WYCZYŚĆ": "CLEAR", "+ KOLEJKA": "+ QUEUE", "STÓŁ PUSTY – DRUKUJ NASTĘPNY": "BED CLEAR – PRINT NEXT",
+"Dodano do kolejki": "Added to queue", "Kolejka – start": "Queue started", "WYCZYŚCIĆ KOLEJKĘ?": "CLEAR QUEUE?", "Dodaj do kolejki": "Add to queue",
+"Usunie wszystkie pliki z kolejki (same pliki zostają na maszynie).": "Removes all files from the queue (the files stay on the machine).",
+"Między wydrukami pas wysuwa gotowy wydruk.": "Between prints the belt ejects the finished part.",
+"Po tym wydruku kolejka poczeka – zdejmij wydruk ze stołu i kliknij „Stół pusty”.": "After this print the queue waits – remove the part and click “Bed clear”.",
+"Przed następnym wydrukiem stół musi być pusty.": "The bed must be clear before the next print.",
 # --- blokada ekranu ---
 "Blokada ekranu": "Screen lock", "BLOKADA EKRANU": "SCREEN LOCK", "WŁĄCZONA": "ON", "WYŁĄCZONA": "OFF", "BLOKUJ PO BEZCZYNNOŚCI": "LOCK AFTER IDLE",
 "ZABLOKUJ TERAZ": "LOCK NOW", "ZMIEŃ PIN": "CHANGE PIN", "WYŁĄCZ BLOKADĘ": "TURN OFF LOCK", "WŁĄCZ I USTAW PIN": "TURN ON AND SET PIN",
@@ -262,7 +269,7 @@ E = {
 "przerwany przez użytkownika": "aborted by the user",
 }
 RE = [
- [r"^(\\d+) min$", "$1 min"], [r"^PIN ma co najmniej (\\d+) cyfry$", "PIN needs at least $1 digits"], [r"^Wysłano zgłoszenie (RV-\d+-\d+)$", "Report $1 sent"], [r"^Numer zgłoszenia: (RV-\d+-\d+)\. Serwis Revotech dostał opis, log i zdjęcie z kamery\.$", "Report number: $1. Revotech service received the description, log and camera photo."], [r"^PRZEGLĄD: (.+?)(  ›)?$", "MAINTENANCE: $1$2"], [r"^Przepracowane: (\d+) h$", "Running time: $1 h"], [r"^(\d+) h z (\d+) h · zostało (\d+) h$", "$1 h of $2 h · $3 h left"],
+ [r"^(\\d+) min$", "$1 min"], [r"^PIN ma co najmniej (\\d+) cyfry$", "PIN needs at least $1 digits"], [r"^KOLEJKA · czeka jeszcze (\\d+) szt\\.$", "QUEUE · $1 more waiting"], [r"^(\\d+) w kolejce$", "$1 in queue"], [r"^Wysłano zgłoszenie (RV-\d+-\d+)$", "Report $1 sent"], [r"^Numer zgłoszenia: (RV-\d+-\d+)\. Serwis Revotech dostał opis, log i zdjęcie z kamery\.$", "Report number: $1. Revotech service received the description, log and camera photo."], [r"^PRZEGLĄD: (.+?)(  ›)?$", "MAINTENANCE: $1$2"], [r"^Przepracowane: (\d+) h$", "Running time: $1 h"], [r"^(\d+) h z (\d+) h · zostało (\d+) h$", "$1 h of $2 h · $3 h left"],
  [r"^(\d+) h z (\d+) h · po terminie o (\d+) h$", "$1 h of $2 h · overdue by $3 h"], [r"^Potwierdź wykonanie: (.+)\. Licznik tego przeglądu zacznie się od zera\.$", "Confirm completed: $1. This counter restarts from zero."],
  [r"^KROK (\d+) / (\d+)$", "STEP $1 / $2"], [r"^Pozostało: (\d+) kroków$", "Remaining: $1 steps"],
  [r"^Wynik: (\d+)/(\d+) OK$", "Result: $1/$2 OK"], [r"^Problem: (.*)$", "Problem: $1"], [r"^Powód: (.*)$", "Reason: $1"],
