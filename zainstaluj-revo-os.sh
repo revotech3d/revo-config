@@ -150,6 +150,10 @@ PY
 sed "s/{TYP}/$TYP/g" ~/revo-config/revo/aktualizacje.wzor > $C/revo-aktualizacje.conf
 # źródła składników od innych twórców → nasze kopie w revotech3d (klucze z revo-instalatora)
 export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new"
+# biblioteki Pythona wyłącznie z lustra Revotech – pip nigdy nie łączy się z PyPI ani piwheels
+[ -d ~/revo-pip ] || git clone -q git@github-revo-pip:revotech3d/revo-pip.git ~/revo-pip
+mkdir -p ~/.config/pip
+printf "# Revo OS: biblioteki Pythona wyłącznie z lustra Revotech\n[global]\nno-index = true\nfind-links = %s/revo-pip/wheels\ndisable-pip-version-check = true\n" "$HOME" > ~/.config/pip/pip.conf
 git -C ~/moonraker remote set-url origin git@github-revo-moonraker:revotech3d/revo-moonraker.git
 if [ -d ~/crowsnest/.git ]; then
   git -C ~/crowsnest remote set-url origin git@github-revo-crowsnest:revotech3d/revo-crowsnest.git
