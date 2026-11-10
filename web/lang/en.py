@@ -1,5 +1,7 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+# --- kamera ---
+"KAMERA": "CAMERA", "Kamera": "Camera", "Zamknij": "Close", "MODEL": "MODEL",
 # --- mam problem ---
 "Mam problem": "Report a problem", "MAM PROBLEM": "REPORT A PROBLEM", "CO SIĘ DZIEJE?": "WHAT'S HAPPENING?", "Wydruk się nie udał": "Print failed", "Dziwny dźwięk lub ruch": "Strange noise or movement",
 "Błąd na ekranie": "Error on screen", "Grzanie / temperatura": "Heating / temperature", "Inne": "Other", "Zgłoszenie zapisane – wyjdzie, gdy wróci internet": "Report saved – it will be sent when the connection is back", "OPIS (NIEOBOWIĄZKOWY)": "DESCRIPTION (OPTIONAL)",
