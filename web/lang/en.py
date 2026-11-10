@@ -1,5 +1,12 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+# --- blokada ekranu ---
+"Blokada ekranu": "Screen lock", "BLOKADA EKRANU": "SCREEN LOCK", "WŁĄCZONA": "ON", "WYŁĄCZONA": "OFF", "BLOKUJ PO BEZCZYNNOŚCI": "LOCK AFTER IDLE",
+"ZABLOKUJ TERAZ": "LOCK NOW", "ZMIEŃ PIN": "CHANGE PIN", "WYŁĄCZ BLOKADĘ": "TURN OFF LOCK", "WŁĄCZ I USTAW PIN": "TURN ON AND SET PIN",
+"OBECNY PIN": "CURRENT PIN", "POWTÓRZ PIN": "REPEAT PIN", "NOWY PIN (4–8 CYFR)": "NEW PIN (4–8 DIGITS)", "PIN-y się różnią": "PINs don't match", "Zły PIN": "Wrong PIN",
+"WPISZ PIN": "ENTER PIN", "STOP AWARYJNY": "EMERGENCY STOP", "DOTKNIJ PONOWNIE": "TAP AGAIN", "ZATRZYMANO": "STOPPED", "Zapisano": "Saved",
+"ZABLOKOWANE\n\ndotknij, żeby odblokować": "LOCKED\n\ntap to unlock",
+"Po chwili bezczynności ekran zablokuje się i odblokujesz go PIN-em. Druk trwa dalej, a na ekranie blokady jest przycisk STOP AWARYJNY. PIN serwisowy Revotech też odblokowuje ekran.": "After a short idle time the screen locks and you unlock it with a PIN. Printing continues, and the lock screen has an EMERGENCY STOP button. The Revotech service PIN also unlocks the screen.",
 # --- kamera ---
 "KAMERA": "CAMERA", "Kamera": "Camera", "Zamknij": "Close", "MODEL": "MODEL",
 # --- mam problem ---
@@ -255,7 +262,7 @@ E = {
 "przerwany przez użytkownika": "aborted by the user",
 }
 RE = [
- [r"^Wysłano zgłoszenie (RV-\d+-\d+)$", "Report $1 sent"], [r"^Numer zgłoszenia: (RV-\d+-\d+)\. Serwis Revotech dostał opis, log i zdjęcie z kamery\.$", "Report number: $1. Revotech service received the description, log and camera photo."], [r"^PRZEGLĄD: (.+?)(  ›)?$", "MAINTENANCE: $1$2"], [r"^Przepracowane: (\d+) h$", "Running time: $1 h"], [r"^(\d+) h z (\d+) h · zostało (\d+) h$", "$1 h of $2 h · $3 h left"],
+ [r"^(\\d+) min$", "$1 min"], [r"^PIN ma co najmniej (\\d+) cyfry$", "PIN needs at least $1 digits"], [r"^Wysłano zgłoszenie (RV-\d+-\d+)$", "Report $1 sent"], [r"^Numer zgłoszenia: (RV-\d+-\d+)\. Serwis Revotech dostał opis, log i zdjęcie z kamery\.$", "Report number: $1. Revotech service received the description, log and camera photo."], [r"^PRZEGLĄD: (.+?)(  ›)?$", "MAINTENANCE: $1$2"], [r"^Przepracowane: (\d+) h$", "Running time: $1 h"], [r"^(\d+) h z (\d+) h · zostało (\d+) h$", "$1 h of $2 h · $3 h left"],
  [r"^(\d+) h z (\d+) h · po terminie o (\d+) h$", "$1 h of $2 h · overdue by $3 h"], [r"^Potwierdź wykonanie: (.+)\. Licznik tego przeglądu zacznie się od zera\.$", "Confirm completed: $1. This counter restarts from zero."],
  [r"^KROK (\d+) / (\d+)$", "STEP $1 / $2"], [r"^Pozostało: (\d+) kroków$", "Remaining: $1 steps"],
  [r"^Wynik: (\d+)/(\d+) OK$", "Result: $1/$2 OK"], [r"^Problem: (.*)$", "Problem: $1"], [r"^Powód: (.*)$", "Reason: $1"],
