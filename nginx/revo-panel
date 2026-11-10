@@ -1,6 +1,8 @@
 # Revo OS – Panel Revo dla klienta pod http://<maszyna>/ (port 80).
 # Mainsail (panel administratora) przeniesiony na port 8088 i wymaga logowania.
-# Bez nagłówków X-Real-IP: Moonraker traktuje Panel Revo i Orca Slicer jak połączenie lokalne (zaufane). Instalacja: bash ~/revo-config/nginx/zainstaluj.sh
+# Bezpieczeństwo: wszystko poza stroną logowania przechodzi przez auth_request do agenta Revo –
+# wpuszcza tylko sesję (operator / serwis / sparowanie kodem z ekranu) albo klucz API Moonrakera (Orca Slicer, X-Api-Key).
+# Moonraker widzi połączenie lokalne (zaufane), więc to nginx jest jedyną bramą z sieci. Instalacja: bash ~/revo-config/nginx/zainstaluj.sh
 server {
     listen 80 default_server;
     access_log /var/log/nginx/revo-access.log;
@@ -11,10 +13,23 @@ server {
     client_max_body_size 0;
     proxy_request_buffering off;
 
+    # strona panelu (sama strona nie ma danych – dane idą przez API za logowaniem)
     location / { try_files $uri $uri/ /index.html; add_header Cache-Control "no-store"; }
 
-    # API Moonrakera (Orca Slicer: zakładka Device, wysyłanie plików)
+    # brama: agent Revo sprawdza cookie revo_sesja albo X-Api-Key
+    location = /_revo_auth {
+        internal;
+        proxy_pass http://127.0.0.1:7130/auth;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header X-Revo-Siec 1;
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header X-Api-Key $http_x_api_key;
+    }
+
+    # API Moonrakera (Panel Revo, Orca Slicer)
     location /websocket {
+        auth_request /_revo_auth;
         proxy_pass http://apiserver/websocket;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -23,6 +38,7 @@ server {
         proxy_read_timeout 86400;
     }
     location ~ ^/(printer|api|access|machine|server)/ {
+        auth_request /_revo_auth;
         proxy_pass http://apiserver$request_uri;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -30,12 +46,21 @@ server {
         proxy_set_header X-Scheme $scheme;
     }
 
-    # lokalne API agenta Revo (status, komunikaty, zgłoszenie logowania)
+    # logowanie do panelu – bez sesji (limit prób pilnuje agent)
+    location /revo/sesja/ {
+        proxy_pass http://127.0.0.1:7130/sesja/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Revo-Siec 1;
+        client_max_body_size 4k;
+    }
+    # lokalne API agenta Revo
     location /revo/ {
+        auth_request /_revo_auth;
         proxy_pass http://127.0.0.1:7130/;
         proxy_set_header Host $host;
+        proxy_set_header X-Revo-Siec 1;
         client_max_body_size 16k;
     }
 
-    location /webcam/ { postpone_output 0; proxy_buffering off; proxy_ignore_headers X-Accel-Buffering; access_log off; proxy_pass http://mjpgstreamer1/; }
+    location /webcam/ { auth_request /_revo_auth; postpone_output 0; proxy_buffering off; proxy_ignore_headers X-Accel-Buffering; access_log off; proxy_pass http://mjpgstreamer1/; }
 }
