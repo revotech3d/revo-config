@@ -276,3 +276,15 @@ def test_queue_break_rigid_bed_stops_queue():
         raise Stop(msg)
     with pytest.raises(Stop, match="pusty stół"):
         MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={}, action_raise_error=raise_error)
+
+
+def test_service_position():
+    p = printer()
+    p["toolhead"] = {"homed_axes": "xyz", "axis_minimum": {"x": 0, "y": -5, "z": 0}, "axis_maximum": {"x": 600, "y": 600, "z": 400}}
+    p["gcode_move"] = {"gcode_position": {"z": 390}}
+    out = lines(MACROS["REVO_POZYCJA_SERWISOWA"].render(printer=p, params={}))
+    assert "G28" not in out and "G1 Z395 F900" in out and "G1 X300.0 Y55 F6000" in out
+    p["gcode_macro _REVO_CFG"]["serwis_xy"] = [100, 20]
+    p["toolhead"]["homed_axes"] = ""
+    out = lines(MACROS["REVO_POZYCJA_SERWISOWA"].render(printer=p, params={}))
+    assert out[0] == "G28" and "G1 X100 Y20 F6000" in out
