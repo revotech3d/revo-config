@@ -135,13 +135,35 @@ M=$C/moonraker.conf
 python3 - "$M" <<'PY'
 import re, sys
 p = sys.argv[1]; s = open(p).read()
-s = re.sub(r"\n\[update_manager KlipperScreen\]\n(?:[^\[\n][^\n]*\n|\n(?!\[))*", "\n", s)
+# wszystkie zewnętrzne źródła aktualizacji precz – nasze są w revo-aktualizacje.conf
+for sec in ("KlipperScreen", "mainsail", "crowsnest", "cartographer_plugin", "sonar", "Klipper-Adaptive-Meshing-Purging",
+            "mainsail-config", "timelapse", "moonraker-timelapse"):
+    s = re.sub(r"(?ms)^\[update_manager %s\]\n.*?(?=^\[|\Z)" % re.escape(sec), "", s)
+s = re.sub(r"(?ms)^\[announcements\]\n.*?(?=^\[|\Z)", "", s)
+if "enable_system_updates" not in s:
+    s = re.sub(r"(?m)^\[update_manager\]\n", "[update_manager]\nenable_system_updates: False\n", s, count=1)
 for inc in ("revo/moonraker-revo.conf", "revo-aktualizacje.conf"):
     if inc not in s:
         s += f"\n[include {inc}]\n"
 open(p, "w").write(s)
 PY
 sed "s/{TYP}/$TYP/g" ~/revo-config/revo/aktualizacje.wzor > $C/revo-aktualizacje.conf
+# źródła składników od innych twórców → nasze kopie w revotech3d (klucze z revo-instalatora)
+export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new"
+git -C ~/moonraker remote set-url origin git@github-revo-moonraker:revotech3d/revo-moonraker.git
+if [ -d ~/crowsnest/.git ]; then
+  git -C ~/crowsnest remote set-url origin git@github-revo-crowsnest:revotech3d/revo-crowsnest.git
+  git -C ~/crowsnest fetch -q origin && git -C ~/crowsnest checkout -q -B master origin/master
+fi
+if [ ! -d ~/mainsail/.git ]; then
+  git clone -q -b dist git@github-revo-mainsail:revotech3d/revo-mainsail.git ~/mainsail.revo && rm -rf ~/mainsail.stary && { [ -d ~/mainsail ] && mv ~/mainsail ~/mainsail.stary; mv ~/mainsail.revo ~/mainsail; }
+fi
+[ -d ~/revo-cartographer ] || git clone -q git@github-revo-cartographer:revotech3d/revo-cartographer.git ~/revo-cartographer
+SP=$(~/klippy-env/bin/python -c "import site;print(site.getsitepackages()[0])")
+~/klippy-env/bin/pip uninstall -q -y cartographer3d-plugin 2>/dev/null || true
+echo "$HOME/revo-cartographer/src" > "$SP/revo-cartographer.pth"
+# Kalico: pobrany obok Klippera; przełączenie (z firmware płyt) – scripts/revo-przelacz.sh, patrz revo-kalico/scripts/revo-firmware.md
+[ -d ~/revo-kalico ] || git clone -q -b master git@github-revo-kalico:revotech3d/revo-kalico.git ~/revo-kalico
 # timelapse: komponent Moonrakera + makro TIMELAPSE_TAKE_FRAME (klatki robi _REVO_TL_WATCH z revo.cfg)
 [ -d ~/moonraker-timelapse ] || git clone -q https://github.com/mainsail-crew/moonraker-timelapse.git ~/moonraker-timelapse
 ln -sf ~/moonraker-timelapse/component/timelapse.py ~/moonraker/moonraker/components/timelapse.py

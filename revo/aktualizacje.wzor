@@ -3,6 +3,7 @@
 #  TYP = linia maszyn: belt (Revo Belt) albo stol (sztywny stół 600×600 / 1200×600, Z400 / Z600).
 #  Ekran i makra przychodzą z gałęzi o nazwie linii – Belt nigdy nie dostanie wydania dla stołu i odwrotnie.
 #  channel: stable = tylko wydania (tagi), nie każda zmiana w repozytorium.
+#  WSZYSTKO wyłącznie z GitHuba Revotech – żadnych aktualizacji z zewnątrz (także bez pakietów systemu).
 # =====================================================================
 
 [update_manager revo-agent]
@@ -39,6 +40,33 @@ origin: https://github.com/revotech3d/revo-klipperscreen.git
 primary_branch: {TYP}
 virtualenv: ~/.KlipperScreen-env
 requirements: scripts/KlipperScreen-requirements.txt
-system_dependencies: scripts/system-dependencies.json
 managed_services: KlipperScreen
 
+
+# ---- składniki od innych twórców – nasze kopie w revotech3d ----
+# Klipper (Kalico) i Moonraker: aktualizują się z origin swoich katalogów (~/klipper → revo-kalico, ~/moonraker → revo-moonraker).
+
+[update_manager mainsail]
+type: git_repo
+channel: stable
+path: ~/mainsail
+origin: git@github-revo-mainsail:revotech3d/revo-mainsail.git
+primary_branch: dist
+is_system_service: False
+
+[update_manager crowsnest]
+type: git_repo
+channel: stable
+path: ~/crowsnest
+origin: git@github-revo-crowsnest:revotech3d/revo-crowsnest.git
+primary_branch: master
+managed_services: crowsnest
+
+[update_manager cartographer_plugin]
+type: git_repo
+channel: stable
+path: ~/revo-cartographer
+origin: git@github-revo-cartographer:revotech3d/revo-cartographer.git
+primary_branch: main
+managed_services: klipper
+is_system_service: False
