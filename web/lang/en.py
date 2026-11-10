@@ -1,5 +1,6 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+"BRAK SIECI": "NO NETWORK",
 "O systemie": "About system", "SYSTEM": "SYSTEM", "Makra i konfiguracja": "Macros and configuration", "Ekran": "Screen", "Agent Revo": "Revo agent", "Oprogramowanie sterujące": "Control software",
 "Biblioteka": "Library", "Adres w sieci": "Network address", "Maszyna": "Machine", "MASZYNA": "MACHINE", "MAKRA I KONFIGURACJA": "MACROS AND CONFIGURATION", "EKRAN": "SCREEN", "AGENT REVO": "REVO AGENT",
 "OPROGRAMOWANIE STERUJĄCE": "CONTROL SOFTWARE", "BIBLIOTEKA": "LIBRARY", "ADRES W SIECI": "NETWORK ADDRESS", "Aktualizacje wyłącznie z serwerów Revotech.": "Updates only from Revotech servers.",
