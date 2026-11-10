@@ -186,7 +186,11 @@ PY
 echo "   kanał aktualizacji: $TYP"
 
 krok "8/9 Agent Revo"
-A=$C/revo.conf
+# token i skrót PIN-u poza katalogami Moonrakera (te są widoczne przez sieć)
+mkdir -p ~/.config/revo && chmod 700 ~/.config/revo
+[ -f $C/revo.conf ] && [ ! -f ~/.config/revo/revo.conf ] && mv $C/revo.conf ~/.config/revo/revo.conf
+rm -f $C/revo.conf
+A=~/.config/revo/revo.conf
 if [ -n "$ID" ] && [ -n "$TOKEN" ]; then
   umask 077
   cat > $A <<EOF
@@ -200,7 +204,10 @@ sync_interval: 300
 EOF
   umask 022
 fi
-[ -n "$PIN" ] && [ -f $A ] && sed -i "s/^service_pin_hash:.*/service_pin_hash: $(printf %s "$PIN" | sha256sum | cut -d' ' -f1)/" $A
+if [ -n "$PIN" ] && [ -f $A ]; then   # PBKDF2 z solą tej maszyny
+  H=$(REVO_PIN="$PIN" python3 -c 'import os,hashlib,secrets;s=secrets.token_hex(16);print("pbkdf2$200000$"+s+"$"+hashlib.pbkdf2_hmac("sha256",os.environ["REVO_PIN"].encode(),bytes.fromhex(s),200000).hex())')
+  sed -i "s|^service_pin_hash:.*|service_pin_hash: $H|" $A
+fi
 if [ $SUDO = 1 ]; then bash ~/revo-agent/install.sh
 else
   python3 -m venv ~/revo-agent-env 2>/dev/null && ~/revo-agent-env/bin/pip -q install -r ~/revo-agent/requirements.txt || true

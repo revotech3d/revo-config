@@ -285,10 +285,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
-<dialog id="opdlg"><h3 class="din" style="margin:0 0 10px;letter-spacing:.1em">KTO PRACUJE NA MASZYNIE?</h3>
+<dialog id="opdlg" style="max-width:440px"><h3 class="din" id="lgt" style="margin:0 0 6px;letter-spacing:.1em">ZALOGUJ SIĘ</h3>
+  <div class="sub" id="lgsub" style="margin-bottom:10px"></div>
   <div id="opbtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
-  <form id="oppin" class="hide" style="margin-top:12px;display:flex;gap:8px"><input name="pin" type="password" inputmode="numeric" placeholder="PIN" required style="flex:1"><button class="btn din" style="background:var(--ok);color:#0E0F11">ZALOGUJ</button></form>
-  <div id="operr" class="sub" style="color:var(--err)"></div></dialog>
+  <form id="oppin" class="hide" style="margin-top:12px;display:flex;gap:8px"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" required style="flex:1"><button class="btn din" style="background:var(--ok);color:#0E0F11">ZALOGUJ</button></form>
+  <form id="opfirst" class="hide" style="margin-top:12px;display:grid;gap:8px"><input name="imie" placeholder="Imię i nazwisko kierownika" required><input name="login" placeholder="login (np. jan.k)" required pattern="[a-z0-9._-]{2,24}"><input name="pin" type="password" inputmode="numeric" placeholder="PIN 4–8 cyfr" required pattern="[0-9]{4,8}"><button class="btn din" style="background:var(--ok);color:#0E0F11">UTWÓRZ KIEROWNIKA</button></form>
+  <div id="operr" class="sub" style="color:var(--err);margin-top:8px"></div></dialog>
 <div id="toast"></div>
 
 <script>
@@ -319,7 +321,7 @@ for(let i=0;i<60;i++)bar.appendChild(document.createElement("i"));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const enc=p=>p.split("/").map(encodeURIComponent).join("/");
 const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
-async function j(u,o){const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.message||r.status);return d}
+async function j(u,o){const r=await fetch(u,o);if(r.status===401&&!u.startsWith("/revo/sesja/")){showLogin();throw new Error("Zaloguj się")}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.message||r.status);return d}
 const post=u=>j(u,{method:"POST"});
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3500)}
 function ask(title,body,fn){$("asky").classList.remove("hide");$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
@@ -653,19 +655,27 @@ $("psend").onclick=async()=>{const b=$("psend");b.disabled=true;b.textContent="W
     toast(r.number?"Wysłano zgłoszenie "+r.number:"Zgłoszenie zapisane – wyjdzie, gdy wróci internet");$("popis").value="";$("ptel").value="";pkat=null;
     $("pkat").querySelectorAll("button").forEach(x=>x.style.outline="");tick()}catch(e){toast(e.message);b.disabled=false}
   b.textContent="WYŚLIJ ZGŁOSZENIE"};
-// operatorzy – login + PIN (identyfikacja: kto drukował, kto zgłosił problem)
-let OPS=[],OPCUR=null,OPSEL=null,opAsked=false;const opTok=()=>{try{return localStorage.getItem("revo_op")||""}catch(e){return""}};
-function drawOps(){const c=$("opchip");c.classList.toggle("hide",!OPS.length);c.textContent=OPCUR?"OPERATOR · "+OPCUR.imie:"ZALOGUJ OPERATORA";
+// logowanie do panelu (cookie HttpOnly od agenta) i operatorzy
+let OPS=[],OPCUR=null,OPSEL=null,SES=null,lgOpen=false;
+function drawOps(){const c=$("opchip");c.classList.remove("hide");c.textContent=SES?(SES.rodzaj==="serwis"?"SERWIS REVOTECH":SES.imie?"OPERATOR · "+SES.imie:"SPAROWANO"):"ZALOGUJ";
   $("oplist").innerHTML=OPS.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)"><span>${esc(o.imie)} <span class="sub">· ${esc(o.login)} · ${o.rola}</span></span><span><button class="btn g din" data-opp="${esc(o.login)}">PIN</button> <button class="btn g din" data-opd="${esc(o.login)}">USUŃ</button></span></div>`).join("");
   $("oplist").querySelectorAll("[data-opd]").forEach(b=>b.onclick=()=>ask("USUNĄĆ OPERATORA?",esc(b.dataset.opd),()=>opSave({akcja:"usun",login:b.dataset.opd})));
-  $("oplist").querySelectorAll("[data-opp]").forEach(b=>b.onclick=()=>{const pin=prompt("Nowy PIN (4–8 cyfr) dla "+b.dataset.opp);if(pin)opSave({akcja:"pin",login:b.dataset.opp,pin})});
-  if(OPS.length&&!opTok()&&!opAsked){opAsked=true;opLogin()}}
-const opSave=b=>jpost("/revo/operatorzy/zapisz",{...b,token:opTok()}).then(r=>{OPS=r.operatorzy;drawOps();toast("Zapisano")}).catch(e=>toast(e.message));
+  $("oplist").querySelectorAll("[data-opp]").forEach(b=>b.onclick=()=>{const pin=prompt("Nowy PIN (4–8 cyfr) dla "+b.dataset.opp);if(pin)opSave({akcja:"pin",login:b.dataset.opp,pin})});}
+const opSave=b=>jpost("/revo/operatorzy/zapisz",b).then(r=>{OPS=r.operatorzy;drawOps();toast("Zapisano")}).catch(e=>toast(e.message));
 $("opform").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));opSave({akcja:"dodaj",...d}).then(()=>ev.target.reset())};
-function opLogin(){$("operr").textContent="";$("oppin").classList.add("hide");$("opbtns").innerHTML=OPS.map(o=>`<button class="btn din" data-l="${esc(o.login)}">${esc(o.imie)}</button>`).join("")+`<button class="btn g din" data-l="">BEZ LOGOWANIA</button>`;
-  $("opbtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!b.dataset.l){$("opdlg").close();return}OPSEL=b.dataset.l;$("oppin").classList.remove("hide");$("oppin").pin.focus()});$("opdlg").showModal()}
-$("oppin").onsubmit=ev=>{ev.preventDefault();jpost("/revo/operator/zaloguj",{login:OPSEL,pin:ev.target.pin.value,zrodlo:"panel"}).then(r=>{try{localStorage.setItem("revo_op",r.token)}catch(e){}OPCUR=r.operator;drawOps();$("opdlg").close();ev.target.reset();toast("Zalogowano: "+r.operator.imie)}).catch(e=>$("operr").textContent=e.message)};
-$("opchip").onclick=()=>OPCUR?ask("WYLOGOWAĆ?",esc(OPCUR.imie),()=>jpost("/revo/operator/wyloguj",{token:opTok()}).then(()=>{try{localStorage.removeItem("revo_op")}catch(e){}OPCUR=null;drawOps()})):opLogin();
+async function sesStan(){try{return await (await fetch("/revo/sesja/stan",{cache:"no-store"})).json()}catch(e){return null}}
+async function showLogin(){if(lgOpen)return;lgOpen=true;const st=await sesStan()||{operatorzy:[],parowanie:false};$("operr").textContent="";$("oppin").classList.add("hide");$("opfirst").classList.add("hide");
+  $("lgsub").textContent=st.parowanie?"Maszyna nie ma jeszcze operatorów. Wpisz kod z ekranu maszyny (Menu → Więcej → Operator), potem załóż kierownika.":"Wybierz siebie i wpisz PIN.";
+  const b=st.parowanie?[["KOD Z EKRANU","#par"]]:st.operatorzy.map(o=>[o.imie,o.login]);b.push(["SERWIS REVOTECH","#serwis"]);
+  $("opbtns").innerHTML=b.map(([l,v])=>`<button class="btn din" data-l="${esc(v)}">${esc(l)}</button>`).join("");
+  $("opbtns").querySelectorAll("button").forEach(x=>x.onclick=()=>{OPSEL=x.dataset.l;const f=$("oppin");f.pin.placeholder=OPSEL==="#par"?"Kod z ekranu (6 cyfr)":OPSEL==="#serwis"?"PIN serwisowy":"PIN";f.classList.remove("hide");f.pin.focus()});
+  $("opdlg").showModal()}
+$("opdlg").addEventListener("cancel",ev=>ev.preventDefault());
+$("oppin").onsubmit=ev=>{ev.preventDefault();const v=ev.target.pin.value,u=OPSEL==="#par"?["/revo/sesja/parowanie",{kod:v}]:OPSEL==="#serwis"?["/revo/sesja/serwis",{pin:v}]:["/revo/sesja/operator",{login:OPSEL,pin:v}];
+  jpost(...u).then(r=>{ev.target.reset();if(OPSEL==="#par"){$("oppin").classList.add("hide");$("opbtns").innerHTML="";$("lgsub").textContent="Sparowano. Załóż konto kierownika – on dodaje kolejnych operatorów.";$("opfirst").classList.remove("hide");return}location.reload()}).catch(e=>$("operr").textContent=e.message)};
+$("opfirst").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));jpost("/revo/operatorzy/zapisz",{akcja:"dodaj",...d})
+  .then(()=>jpost("/revo/sesja/operator",{login:d.login,pin:d.pin})).then(()=>location.reload()).catch(e=>$("operr").textContent=e.message)};
+$("opchip").onclick=()=>SES?ask("WYLOGOWAĆ?",esc(SES.imie||SES.rodzaj),()=>jpost("/revo/sesja/wyloguj",{}).then(()=>location.reload())):showLogin();
 // koszt wydruków – liczy agent Revo (filament + prąd)
 let KO=[],KU=null;const zl=v=>(+v||0).toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
 function drawKoszt(){const m30=KO.filter(k=>Date.now()-new Date(k.at)<30*864e5),sum=(a,f)=>a.reduce((x,k)=>x+(+k[f]||0),0);
@@ -697,7 +707,7 @@ $("svcend").onclick=()=>j("/revo/serwis/koniec",{method:"POST",headers:{"Content
 $("admin").onclick=()=>$("dlg").showModal();
 $("yes").onclick=async()=>{try{await fetch("/revo/logowanie",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www",user:navigator.userAgent.slice(0,60)})})}catch(e){}
   location.href=location.protocol+"//"+location.hostname+":8088/"};
-loadCfg().then(tick);setInterval(tick,2000);
+sesStan().then(st=>{SES=st&&st.zalogowany;drawOps();if(!SES){showLogin();return}loadCfg().then(tick);setInterval(tick,2000)});
 // ---------- Test maszyny (stan z makra _REVO_TEST; ta sama logika co na ekranie) ----------
 const T_ACT=["run","ask","reason","repeat"],T_REASONS=["Nie rusza","Zły kierunek","Hałas / drgania","Inne"];let tKey=null,tT0=Date.now(),tSig="";
 function tEta(plan,st,el){if(st<0||st>=plan.length)return 0;return Math.max(5,plan[st][5]-el)+plan.slice(st+1).reduce((a,s)=>a+s[5],0)}
