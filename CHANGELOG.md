@@ -8,6 +8,19 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Maszyna pobiera wyłącznie ze swojej gałęzi (`revo-aktualizacje.conf`), więc linie się nie mieszają.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 
+## Revo OS 1.4.6
+
+### Nowe
+- **Kalico** zamiast Klippera (fork Revotech, bez telemetrii i nieużywanych modułów).
+- **Wszystkie aktualizacje wyłącznie z GitHuba Revotech**: Kalico, Moonraker, Mainsail, Crowsnest, Cartographer; biblioteki Pythona z własnego lustra (revo-pip), bez PyPI i bez aktualizacji pakietów systemu.
+- Wersja Revo OS na ekranie głównym i w Panelu Revo (karta SYSTEM w Serwisie).
+- LAN / Wi-Fi i adres IP obok zegara.
+- Nowy wygaszacz: pasek stanu, poświata w kolorze stanu, galaktyka gwiazd układająca się w logo Revo.
+
+### Zmiany
+- Ekran nie usypia monitora (DPMS wyłączone) – zamiast czarnego ekranu widać wygaszacz.
+- Schemat Belta: pas biegnie w głąb maszyny i wysuwa wydruk przodem.
+
 ## Revo OS – makra i Panel Revo 1.4.0 · linia BELT
 
 ### Nowe
