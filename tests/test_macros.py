@@ -288,3 +288,8 @@ def test_service_position():
     p["toolhead"]["homed_axes"] = ""
     out = lines(MACROS["REVO_POZYCJA_SERWISOWA"].render(printer=p, params={}))
     assert out[0] == "G28" and "G1 X100 Y20 F6000" in out
+
+
+def test_remote_view_answer():
+    out = MACROS["_REVO_PODGLAD"].render(printer=printer(), params={"ODP": "1"})
+    assert values(out, "odp") == [1] and "prompt_end" in out
