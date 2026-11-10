@@ -122,6 +122,8 @@ fi
 krok "5/9 Ekran: motyw Revo, język polski"
 K=$C/KlipperScreen.conf; touch $K
 grep -q '^theme: revo' $K || sed -i '1i [main]\ntheme: revo\nlanguage: pl\nscreen_blanking: 300\n' $K
+# monitor nie usypia (DPMS) – po 5 min widać wygaszacz Revo ze stanem maszyny, a nie czarny ekran
+grep -q '^use_dpms' $K || sed -i '0,/^theme: revo/s//theme: revo\nuse_dpms: False/' $K
 
 krok "6/9 Mainsail: motyw Revo"
 ln -sfn ~/revo-config/mainsail-theme $C/.theme
