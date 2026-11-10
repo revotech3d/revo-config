@@ -110,6 +110,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       </div>
       <div class="card hide" id="sbanner" style="cursor:pointer;border-color:#E0A33A"><span class="lab din" style="color:#E0A33A" id="sbannert">PRZEGLĄD</span><span class="sub">Czas na przegląd okresowy. Dotknij, żeby zobaczyć szczegóły.</span></div>
       <div class="card hide" id="tbanner" style="cursor:pointer;border-color:#E0A33A"><span class="lab din" style="color:#E0A33A">TEST MASZYNY W TOKU</span><span class="sub" id="tbannert">Przejdź do zakładki Serwis, żeby odpowiadać na pytania testu.</span></div>
+      <div class="card spoolcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="lab din">SZPULA FILAMENTU</span><span class="sub sz-mat"></span></div>
+        <span class="din" style="font-size:40px;line-height:1"><span class="sz-g">–</span></span>
+        <div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div class="sz-bar" style="height:100%;width:0;background:var(--accent)"></div></div>
+        <div class="row" style="flex-wrap:wrap"><button class="btn din sz-new">NOWA SZPULA</button><button class="btn g din sz-set">USTAW ILE ZOSTAŁO</button></div></div>
       <div class="card"><span class="lab din">GODZINY PRACY</span>
         <span class="din" style="font-size:56px;line-height:1"><span id="hours">–</span><span style="font-size:24px;color:var(--muted)"> h</span></span></div>
       <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="lab din">OSTATNIE KOMUNIKATY</span><button class="btn din hide" id="msgclr" style="padding:6px 12px;font-size:12px">WYCZYŚĆ</button></div><div id="msgs"><div class="empty">Brak komunikatów.</div></div></div>
@@ -175,6 +179,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
           <div><span class="t">ZAMONTOWANA</span><b id="fn" class="din">–</b><span class="t" id="fnt">&nbsp;</span></div></div>
         <div class="row"><button class="btn din" data-g="LOAD_FILAMENT">ZAŁADUJ FILAMENT</button><button class="btn g din" data-g="UNLOAD_FILAMENT">WYŁADUJ FILAMENT</button></div>
       </div>
+      <div class="card spoolcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="lab din">SZPULA FILAMENTU</span><span class="sub sz-mat"></span></div>
+        <span class="din" style="font-size:40px;line-height:1"><span class="sz-g">–</span></span>
+        <div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div class="sz-bar" style="height:100%;width:0;background:var(--accent)"></div></div>
+        <div class="row" style="flex-wrap:wrap"><button class="btn din sz-new">NOWA SZPULA</button><button class="btn g din sz-set">USTAW ILE ZOSTAŁO</button></div></div>
       <div class="card"><span class="lab din">WYTŁACZANIE</span>
         <span class="sub">Przepływ objętościowy w mm³/s. Wartości powyżej możliwości zamontowanej dyszy są zablokowane.</span>
         <div class="row" id="elen"><button class="btn g din" data-l="5">5</button><button class="btn g din on" data-l="10">10</button><button class="btn g din" data-l="15">15</button><button class="btn g din" data-l="25">25</button><button class="btn g din" data-l="35">35</button><button class="btn g din" data-l="45">45</button><button class="btn g din" data-l="60">60</button></div>
@@ -361,6 +369,7 @@ async function tick(){
     if(f!==curFile){curFile=f;const u=await thumbFor(f);$("jobimg").src=u||"logo.png"}
   }catch(e){}
   try{agent=await j("/revo/status");if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
+    if(agent.szpula){SZ=agent.szpula;drawSpool()}
     $("mid").textContent=agent.machine_id||"";$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");loadSerwis();
     const m=agent.komunikaty||[];$("msgclr").classList.toggle("hide",!m.length);$("msgs").innerHTML=m.length?m.slice(0,6).map(k=>{const d=new Date(k.at);
       const ds=isNaN(d)?"":d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
@@ -468,7 +477,7 @@ async function loadFiles(){
       <div class="a"><button class="btn din" data-p="${esc(f.path)}">DRUKUJ</button><button class="btn din" data-q="${esc(f.path)}" title="Dodaj do kolejki">+ KOLEJKA</button><button class="btn r din" data-d="${esc(f.path)}" title="Usuń">✕</button></div></div>`).join("");
     l.forEach(async(f,i)=>{const u=await thumbFor(f.path);if(u)$("th"+i).src=u;const m=meta[f.path+"#m"];
       if(m){const bits=[m.estimated_time?fmt(m.estimated_time):"",m.filament_type||"",m.nozzle_diameter?"Ø"+m.nozzle_diameter:""].filter(Boolean);if(bits.length)$("fi"+i).textContent=bits.join(" · ")}});
-    box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ?",esc(b.dataset.p)+`<br>Maszyna sprawdzi zgodność dyszy przed startem.
+    box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ?",esc(b.dataset.p)+`<br>Maszyna sprawdzi zgodność dyszy przed startem.${(()=>{const m=meta[b.dataset.p+"#m"],need=m&&m.filament_weight_total;return need&&SZ&&SZ.zostalo_g!=null&&need>SZ.zostalo_g?`<div style="color:#E0A33A;margin-top:10px">Może zabraknąć filamentu: plik potrzebuje ok. ${Math.round(need)} g, na szpuli ok. ${Math.round(SZ.zostalo_g)} g.</div>`:""})()}
       <div class="${BELT?"":"hide"}" style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" inputmode="numeric" class="tin" style="width:90px"><span class="sub">przy kilku sztukach pas wysuwa wydruk między nimi</span></div>`,
       ()=>startJob(b.dataset.p,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
     box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>qAdd([b.dataset.q]));
@@ -614,6 +623,19 @@ $("psend").onclick=async()=>{const b=$("psend");b.disabled=true;b.textContent="W
     toast(r.number?"Wysłano zgłoszenie "+r.number:"Zgłoszenie zapisane – wyjdzie, gdy wróci internet");$("popis").value="";$("ptel").value="";pkat=null;
     $("pkat").querySelectorAll("button").forEach(x=>x.style.outline="");tick()}catch(e){toast(e.message);b.disabled=false}
   b.textContent="WYŚLIJ ZGŁOSZENIE"};
+// szpula filamentu – stan trzyma agent Revo (odejmuje zużycie w czasie druku)
+const MATS=[["PLA",215],["PETG",240],["ABS",255],["ASA",260],["TPU",230],["PA",270],["PC",280],["PETG-CF",250],["PA-CF",280],["INNY",240]];
+let SZ=null;
+function drawSpool(){if(!SZ)return;const l=SZ.zostalo_g,f=l==null||!SZ.pelna_g?null:Math.max(0,Math.min(1,l/SZ.pelna_g));
+  document.querySelectorAll(".spoolcard").forEach(c=>{c.querySelector(".sz-g").textContent=l==null?"nieznany":Math.round(l)+" g";
+    c.querySelector(".sz-mat").textContent=(SZ.mat||"materiał nieustawiony")+(f!=null?` · ${Math.round(f*100)}% z ${SZ.pelna_g/1000} kg`:"");
+    const b=c.querySelector(".sz-bar");b.style.width=(f==null?0:f*100)+"%";b.style.background=f!=null&&f<.1?"#E0A33A":"var(--accent)"})}
+const szSave=b=>jpost("/revo/szpula",b).then(r=>{SZ=r.szpula;drawSpool();toast("Zapisano szpulę")}).catch(e=>toast(e.message));
+const matSel=()=>`<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><span class="lab din">MATERIAŁ</span><select id="szmat" class="tin">${MATS.map(([m])=>`<option ${SZ&&SZ.mat===m?"selected":""}>${m}</option>`).join("")}</select></div>`;
+document.querySelectorAll(".sz-new").forEach(b=>b.onclick=()=>ask("NOWA SZPULA",`Waga filamentu netto:<div class="row" style="margin-top:10px;flex-wrap:wrap">${[250,500,750,1000,2000,3000].map(w=>`<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="szw" value="${w}" ${w===(SZ&&SZ.pelna_g||1000)?"checked":""}>${w/1000} kg</label>`).join("")}</div>`+matSel(),
+  ()=>szSave({mat:$("szmat").value,pelna_g:+document.querySelector("[name=szw]:checked").value,nowa:true})));
+document.querySelectorAll(".sz-set").forEach(b=>b.onclick=()=>ask("ILE FILAMENTU ZOSTAŁO?",`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="szg" type="number" min="0" max="20000" class="tin" style="width:120px" value="${SZ&&SZ.zostalo_g!=null?Math.round(SZ.zostalo_g):""}"><span class="sub">g (zważ szpulę i odejmij wagę pustej)</span></div>`+matSel(),
+  ()=>{const g=parseFloat($("szg").value);szSave(isNaN(g)?{mat:$("szmat").value,nieznana:true}:{mat:$("szmat").value,zostalo_g:g})}));
 $("msgclr").onclick=()=>ask("WYCZYŚCIĆ KOMUNIKATY?","Lista zniknie z ekranu i z Panelu Revo. Historia maszyny i statystyki zostają bez zmian.",
   ()=>jpost("/revo/komunikaty/wyczysc",{}).then(()=>{toast("Wyczyszczono");tick()}).catch(e=>toast(e.message)));
 $("svcend").onclick=()=>j("/revo/serwis/koniec",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www"})}).then(()=>{toast("Tryb serwisowy zakończony");tick()}).catch(e=>toast(e.message));

@@ -1,5 +1,14 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+# --- filament / szpula ---
+"Wymiana filamentu": "Filament change", "WYMIANA FILAMENTU – KROK PO KROKU": "FILAMENT CHANGE – STEP BY STEP", "SZPULA": "SPOOL", "Szpula": "Spool", "SZPULA FILAMENTU": "FILAMENT SPOOL",
+"JAKI FILAMENT ZAKŁADASZ?": "WHICH FILAMENT ARE YOU LOADING?", "WYŁADUJ STARY FILAMENT": "UNLOAD OLD FILAMENT", "ZAŁÓŻ NOWY FILAMENT": "LOAD NEW FILAMENT", "WYŁADUJ": "UNLOAD", "ZAŁADUJ": "LOAD",
+"CZYSTY KOLOR – DALEJ": "CLEAN COLOUR – NEXT", "ILE FILAMENTU NA SZPULI?": "HOW MUCH FILAMENT IS ON THE SPOOL?", "NOWA, PEŁNA SZPULA (NETTO)": "NEW FULL SPOOL (NET)",
+"WPISZ ILE ZOSTAŁO (g)": "ENTER REMAINING (g)", "RESET: PEŁNA": "RESET: FULL", "NIE WIEM": "DON'T KNOW", "ILE GRAMÓW ZOSTAŁO?": "HOW MANY GRAMS LEFT?", "Wpisz wartość": "Enter a value",
+"NOWA SZPULA": "NEW SPOOL", "USTAW ILE ZOSTAŁO": "SET REMAINING", "ILE FILAMENTU ZOSTAŁO?": "HOW MUCH FILAMENT IS LEFT?", "Zapisano szpulę": "Spool saved", "nieznany": "unknown",
+"materiał nieustawiony": "material not set", "Waga filamentu netto:": "Net filament weight:", "MATERIAŁ": "MATERIAL", "g (zważ szpulę i odejmij wagę pustej)": "g (weigh the spool and subtract the empty spool)",
+"Podczas druku wymiana jest możliwa tylko po pauzie.": "During a print you can change filament only after pausing.", "Może zabraknąć filamentu": "Filament may run out",
+"Maszyna odejmuje zużycie przy każdym wydruku i ostrzeże, jeśli może zabraknąć.": "The machine subtracts usage with every print and warns if it may run out.",
 # --- wymiana dyszy ---
 "Wymiana dyszy": "Nozzle change", "WYMIANA DYSZY": "NOZZLE CHANGE", "Wymieniam\ndyszę": "Changing\nnozzle", "WYŁADUJ FILAMENT": "UNLOAD FILAMENT", "NAGRZEWANIE": "HEATING",
 "ODKRĘĆ STARĄ DYSZĘ": "UNSCREW OLD NOZZLE", "WKRĘĆ NOWĄ DYSZĘ": "SCREW IN NEW NOZZLE", "ODKRĘCONA": "UNSCREWED", "WKRĘCONA I DOKRĘCONA": "SCREWED IN AND TIGHTENED",
@@ -281,7 +290,7 @@ E = {
 "przerwany przez użytkownika": "aborted by the user",
 }
 RE = [
- [r"^(\\d+) min$", "$1 min"], [r"^PIN ma co najmniej (\\d+) cyfry$", "PIN needs at least $1 digits"], [r"^KOLEJKA · czeka jeszcze (\\d+) szt\\.$", "QUEUE · $1 more waiting"], [r"^(\\d+) w kolejce$", "$1 in queue"], [r"^(\\d+) wydruków$", "$1 prints"], [r"^(\\d+) z (\\d+)$", "$1 of $2"], [r"^Wysłano zgłoszenie (RV-\d+-\d+)$", "Report $1 sent"], [r"^Numer zgłoszenia: (RV-\d+-\d+)\. Serwis Revotech dostał opis, log i zdjęcie z kamery\.$", "Report number: $1. Revotech service received the description, log and camera photo."], [r"^PRZEGLĄD: (.+?)(  ›)?$", "MAINTENANCE: $1$2"], [r"^Przepracowane: (\d+) h$", "Running time: $1 h"], [r"^(\d+) h z (\d+) h · zostało (\d+) h$", "$1 h of $2 h · $3 h left"],
+ [r"^(\\d+) min$", "$1 min"], [r"^PIN ma co najmniej (\\d+) cyfry$", "PIN needs at least $1 digits"], [r"^KOLEJKA · czeka jeszcze (\\d+) szt\\.$", "QUEUE · $1 more waiting"], [r"^(\\d+) w kolejce$", "$1 in queue"], [r"^(\\d+) wydruków$", "$1 prints"], [r"^(\\d+) z (\\d+)$", "$1 of $2"], [r"^FILAMENT · (.*)$", "FILAMENT · $1"], [r"^Zapisano: (.*)$", "Saved: $1"], [r"^Może zabraknąć filamentu: potrzeba ok\\. (\\d+) g, na szpuli ok\\. (\\d+) g\\.$", "Filament may run out: about $1 g needed, about $2 g on the spool."], [r"^Wysłano zgłoszenie (RV-\d+-\d+)$", "Report $1 sent"], [r"^Numer zgłoszenia: (RV-\d+-\d+)\. Serwis Revotech dostał opis, log i zdjęcie z kamery\.$", "Report number: $1. Revotech service received the description, log and camera photo."], [r"^PRZEGLĄD: (.+?)(  ›)?$", "MAINTENANCE: $1$2"], [r"^Przepracowane: (\d+) h$", "Running time: $1 h"], [r"^(\d+) h z (\d+) h · zostało (\d+) h$", "$1 h of $2 h · $3 h left"],
  [r"^(\d+) h z (\d+) h · po terminie o (\d+) h$", "$1 h of $2 h · overdue by $3 h"], [r"^Potwierdź wykonanie: (.+)\. Licznik tego przeglądu zacznie się od zera\.$", "Confirm completed: $1. This counter restarts from zero."],
  [r"^KROK (\d+) / (\d+)$", "STEP $1 / $2"], [r"^Pozostało: (\d+) kroków$", "Remaining: $1 steps"],
  [r"^Wynik: (\d+)/(\d+) OK$", "Result: $1/$2 OK"], [r"^Problem: (.*)$", "Problem: $1"], [r"^Powód: (.*)$", "Reason: $1"],
