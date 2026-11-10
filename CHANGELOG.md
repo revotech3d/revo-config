@@ -7,6 +7,7 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Tytuł wydania: Belt `vX.Y.Z_belt`, maszyny standardowe (sztywny stół) `vX.Y.Z` bez dopisku. Tag (dla Moonrakera): Belt `vX.Y.Z`, standard `vX.Y.Z.1` (Moonraker nie przyjmuje dopisków w tagu). Gałąź standardu nazywa się `stol`.
 - Maszyna pobiera wyłącznie ze swojej gałęzi (`revo-aktualizacje.conf`), więc linie się nie mieszają.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
+- **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
 ## Revo OS 1.4.6
 
