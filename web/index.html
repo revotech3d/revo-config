@@ -377,7 +377,7 @@ async function tick(){
     $("mid").textContent=agent.machine_id||"";
     if(agent.system){const y=agent.system;$("osver").textContent=y.revo_os&&y.revo_os!=="?"?`REVO OS ${y.revo_os} · ${y.linia}`:"";
       $("sysinfo").innerHTML=[["Revo OS",`<b>${esc(y.revo_os)}</b> · linia ${esc(y.linia)}`],["Makra i konfiguracja",esc(y.makra)],["Ekran",esc(y.ekran)],["Agent Revo",esc(y.agent)],["Oprogramowanie sterujące",esc(y.firmware)],["Biblioteka",esc(y.tresci||"–")]]
-        .map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line2)"><span>${k}</span><span>${v}</span></div>`).join("")+`<div style="margin-top:8px">Aktualizacje wyłącznie z serwerów Revotech.</div>`}$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");loadSerwis();
+        .map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line2)"><span>${k}</span><span>${v}</span></div>`).join("")+`<div style="margin-top:8px">Aktualizacje wyłącznie z serwerów Revotech.</div>`+diagHtml(agent.diagnostyka)}$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");loadSerwis();
     const m=agent.komunikaty||[];$("msgclr").classList.toggle("hide",!m.length);$("msgs").innerHTML=m.length?m.slice(0,6).map(k=>{const d=new Date(k.at);
       const ds=isNaN(d)?"":d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
       return `<div class="msg"><span class="d" style="background:${KIND[k.kind]||KIND.info}"></span><span class="t"><b>${esc(k.title)}</b><span>${esc(k.text)}</span></span><time class="din">${ds}</time></div>`}).join(""):'<div class="empty">Brak komunikatów.</div>';
@@ -678,6 +678,10 @@ async function tickTest(){let t;try{t=(await j("/printer/objects/query?gcode_mac
   const sig=JSON.stringify(v.btn);if(sig!==tSig){tSig=sig;$("tbtn").innerHTML="";v.btn.forEach(([l,c,k])=>{const b=document.createElement("button");b.className="btn din"+(k==="r"?" r":k==="g"?" g":"");
     if(k==="ok")b.style.cssText="background:var(--ok);color:#0E0F11";if(k==="w")b.style.cssText="background:transparent;border:1px solid #E0A33A;color:#E0A33A";if(k==="y")b.style.cssText="background:rgba(240,200,60,.12);border:1px solid #F0C83C;color:#F0C83C";b.textContent=l;b.onclick=()=>gc(c);$("tbtn").appendChild(b)})}}
 tickTest();setInterval(tickTest,1500);
+function diagHtml(d){if(!d||!d.kontrole)return"";const C={ok:"var(--ok)",uwaga:"#E0A33A",blad:"#FF4D52"},L={ok:"OK",uwaga:"UWAGA",blad:"WYMAGA SERWISU"};
+  const r=d.kontrole.slice().sort((a,b)=>(a.stan==="ok")-(b.stan==="ok"));const dt=new Date(d.at);
+  return `<div style="margin-top:14px"><b class="din">AUTODIAGNOSTYKA</b> <span style="color:${C[d.wynik]}">${L[d.wynik]||""}</span> <span class="sub">· ${isNaN(dt)?"":dt.toLocaleString("pl-PL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span></div>`+
+    r.map(c=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line2)"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${C[c.stan]||"#888"};margin-right:6px"></span>${esc(c.nazwa)}</span><span>${esc(c.wartosc||"")}</span></div>`).join("")}
 
 </script>
 </body>
