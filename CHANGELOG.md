@@ -9,6 +9,16 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.8
+
+### Nowe
+- **Licencja maszyny**: numer licencji (24 znaki) od Revotech aktywuje maszynę i [r]evo Slicer. 14 dni na aktywację od pierwszego uruchomienia; pasek na ekranie głównym pokazuje, ile zostało. Numer wpisuje się na ekranie (Menu → Więcej → Licencja) albo w Panelu Revo (karta Licencja, kierownik).
+- Blokada (brak aktywacji albo zablokowanie przez Revotech) anuluje nowe wydruki – **nigdy nie przerywa trwającego**. Ekran, Panel Revo, serwis i zdalny serwis działają zawsze.
+- Maszyny sprzedane przed wprowadzeniem licencji dostają licencję aktywną automatycznie.
+
+### Zmiany
+- Agent Revo 1.8.0. Licencja podpisana kluczem Revotech (Ed25519); cofnięcie zegara nie wydłuża okresu próbnego.
+
 ## Revo OS 1.4.7
 
 ### Nowe
