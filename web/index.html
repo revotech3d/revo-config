@@ -82,6 +82,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <header>
     <div class="l"><img src="logo.png" alt="Revo3D"><span id="mid" class="din" style="letter-spacing:.14em;color:#C9CDD2"></span><span id="osver" class="din" style="letter-spacing:.1em;color:var(--muted);font-size:12px"></span>
       <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span>
+      <button id="opchip" class="pill din hide" style="cursor:pointer;background:transparent;color:#C9CDD2" title="Operator"></button>
       <button id="lang" class="pill din" style="cursor:pointer;background:transparent;color:#9AA0A8" title="Polski / English">PL · EN</button></div>
     <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
   </header>
@@ -249,6 +250,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <span style="font-size:14px;color:#C9CDD2">biuro@revo3d.pl · pon–pt 9:00–17:00</span>
       <div class="row"><a class="btn din" id="contact" href="#">POPROŚ O KONTAKT</a></div>
     </div>
+    <div class="card"><span class="lab din">OPERATORZY</span>
+      <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Pierwszy dodany operator jest kierownikiem – tylko kierownik dodaje i usuwa operatorów.</span>
+      <div id="oplist"></div>
+      <form id="opform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">
+        <input name="imie" placeholder="Imię i nazwisko" required><input name="login" placeholder="login (np. jan.k)" required pattern="[a-z0-9._-]{2,24}">
+        <input name="pin" placeholder="PIN 4–8 cyfr" required inputmode="numeric" pattern="[0-9]{4,8}"><select name="rola"><option value="operator">operator</option><option value="kierownik">kierownik</option></select>
+        <button class="btn din" style="background:var(--ok);color:#0E0F11">DODAJ</button></form></div>
     <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
       <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
       <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
@@ -277,6 +285,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
+<dialog id="opdlg"><h3 class="din" style="margin:0 0 10px;letter-spacing:.1em">KTO PRACUJE NA MASZYNIE?</h3>
+  <div id="opbtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+  <form id="oppin" class="hide" style="margin-top:12px;display:flex;gap:8px"><input name="pin" type="password" inputmode="numeric" placeholder="PIN" required style="flex:1"><button class="btn din" style="background:var(--ok);color:#0E0F11">ZALOGUJ</button></form>
+  <div id="operr" class="sub" style="color:var(--err)"></div></dialog>
 <div id="toast"></div>
 
 <script>
@@ -307,7 +319,7 @@ for(let i=0;i<60;i++)bar.appendChild(document.createElement("i"));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const enc=p=>p.split("/").map(encodeURIComponent).join("/");
 const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
-async function j(u,o){const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||r.status);return d}
+async function j(u,o){const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.message||r.status);return d}
 const post=u=>j(u,{method:"POST"});
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3500)}
 function ask(title,body,fn){$("asky").classList.remove("hide");$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
@@ -380,6 +392,7 @@ async function tick(){
   try{agent=await j("/revo/status");if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
     if(agent.szpula){SZ=agent.szpula;drawSpool()}
     if(agent.koszty){KO=agent.koszty;KU=agent.koszt_ust;drawKoszt()}
+    OPS=agent.operatorzy||[];OPCUR=agent.operator||null;drawOps();
     $("mid").textContent=agent.machine_id||"";
     if(agent.system){const y=agent.system;$("osver").textContent=y.revo_os&&y.revo_os!=="?"?`REVO OS ${y.revo_os} · ${y.linia}`:"";
       $("sysinfo").innerHTML=[["Revo OS",`<b>${esc(y.revo_os)}</b> · linia ${esc(y.linia)}`],["Makra i konfiguracja",esc(y.makra)],["Ekran",esc(y.ekran)],["Agent Revo",esc(y.agent)],["Oprogramowanie sterujące",esc(y.firmware)],["Biblioteka",esc(y.tresci||"–")]]
@@ -640,6 +653,19 @@ $("psend").onclick=async()=>{const b=$("psend");b.disabled=true;b.textContent="W
     toast(r.number?"Wysłano zgłoszenie "+r.number:"Zgłoszenie zapisane – wyjdzie, gdy wróci internet");$("popis").value="";$("ptel").value="";pkat=null;
     $("pkat").querySelectorAll("button").forEach(x=>x.style.outline="");tick()}catch(e){toast(e.message);b.disabled=false}
   b.textContent="WYŚLIJ ZGŁOSZENIE"};
+// operatorzy – login + PIN (identyfikacja: kto drukował, kto zgłosił problem)
+let OPS=[],OPCUR=null,OPSEL=null,opAsked=false;const opTok=()=>{try{return localStorage.getItem("revo_op")||""}catch(e){return""}};
+function drawOps(){const c=$("opchip");c.classList.toggle("hide",!OPS.length);c.textContent=OPCUR?"OPERATOR · "+OPCUR.imie:"ZALOGUJ OPERATORA";
+  $("oplist").innerHTML=OPS.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)"><span>${esc(o.imie)} <span class="sub">· ${esc(o.login)} · ${o.rola}</span></span><span><button class="btn g din" data-opp="${esc(o.login)}">PIN</button> <button class="btn g din" data-opd="${esc(o.login)}">USUŃ</button></span></div>`).join("");
+  $("oplist").querySelectorAll("[data-opd]").forEach(b=>b.onclick=()=>ask("USUNĄĆ OPERATORA?",esc(b.dataset.opd),()=>opSave({akcja:"usun",login:b.dataset.opd})));
+  $("oplist").querySelectorAll("[data-opp]").forEach(b=>b.onclick=()=>{const pin=prompt("Nowy PIN (4–8 cyfr) dla "+b.dataset.opp);if(pin)opSave({akcja:"pin",login:b.dataset.opp,pin})});
+  if(OPS.length&&!opTok()&&!opAsked){opAsked=true;opLogin()}}
+const opSave=b=>jpost("/revo/operatorzy/zapisz",{...b,token:opTok()}).then(r=>{OPS=r.operatorzy;drawOps();toast("Zapisano")}).catch(e=>toast(e.message));
+$("opform").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));opSave({akcja:"dodaj",...d}).then(()=>ev.target.reset())};
+function opLogin(){$("operr").textContent="";$("oppin").classList.add("hide");$("opbtns").innerHTML=OPS.map(o=>`<button class="btn din" data-l="${esc(o.login)}">${esc(o.imie)}</button>`).join("")+`<button class="btn g din" data-l="">BEZ LOGOWANIA</button>`;
+  $("opbtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!b.dataset.l){$("opdlg").close();return}OPSEL=b.dataset.l;$("oppin").classList.remove("hide");$("oppin").pin.focus()});$("opdlg").showModal()}
+$("oppin").onsubmit=ev=>{ev.preventDefault();jpost("/revo/operator/zaloguj",{login:OPSEL,pin:ev.target.pin.value,zrodlo:"panel"}).then(r=>{try{localStorage.setItem("revo_op",r.token)}catch(e){}OPCUR=r.operator;drawOps();$("opdlg").close();ev.target.reset();toast("Zalogowano: "+r.operator.imie)}).catch(e=>$("operr").textContent=e.message)};
+$("opchip").onclick=()=>OPCUR?ask("WYLOGOWAĆ?",esc(OPCUR.imie),()=>jpost("/revo/operator/wyloguj",{token:opTok()}).then(()=>{try{localStorage.removeItem("revo_op")}catch(e){}OPCUR=null;drawOps()})):opLogin();
 // koszt wydruków – liczy agent Revo (filament + prąd)
 let KO=[],KU=null;const zl=v=>(+v||0).toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
 function drawKoszt(){const m30=KO.filter(k=>Date.now()-new Date(k.at)<30*864e5),sum=(a,f)=>a.reduce((x,k)=>x+(+k[f]||0),0);
@@ -647,7 +673,7 @@ function drawKoszt(){const m30=KO.filter(k=>Date.now()-new Date(k.at)<30*864e5),
   $("kkpi").innerHTML=kp("OSTATNI WYDRUK",KO[0]?zl(KO[0].zl):"–",KO[0]?esc(KO[0].plik):"")+kp("30 DNI",zl(sum(m30,"zl")),`${m30.length} wydruków`)+
     kp("FILAMENT 30 DNI",zl(sum(m30,"zl_filament")),`${Math.round(sum(m30,"g"))} g`)+kp("PRĄD 30 DNI",zl(sum(m30,"zl_prad")),`${sum(m30,"kwh").toFixed(1)} kWh`);
   const ku=KU?`<div style="margin:6px 0">Prąd: <b>${zl(KU.zl_kwh)}/kWh</b> · ${Object.entries(KU.ceny).map(([m,v])=>`${m==="inne"?"inne":m} ${v} zł/kg`).join(" · ")}</div>`:"";
-  $("klist").innerHTML=ku+(KO.length?KO.slice(0,8).map(k=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)"><span>${esc(k.plik)} <span class="sub">· ${esc(k.mat||"?")} · ${k.g} g · ${k.kwh} kWh</span></span><b>${zl(k.zl)}</b></div>`).join(""):"Koszt pojawi się po pierwszym wydruku.");}
+  $("klist").innerHTML=ku+(KO.length?KO.slice(0,8).map(k=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)"><span>${esc(k.plik)} <span class="sub">· ${esc(k.mat||"?")} · ${k.g} g · ${k.kwh} kWh${k.operator?" · "+esc(k.operator):""}</span></span><b>${zl(k.zl)}</b></div>`).join(""):"Koszt pojawi się po pierwszym wydruku.");}
 $("kset").onclick=()=>{const f=$("kform");if(!f.classList.toggle("hide")&&KU){f.innerHTML=[["zl_kwh","Prąd zł/kWh",KU.zl_kwh],["moc_baza_w","Elektronika W",KU.moc_baza_w],...Object.entries(KU.ceny).map(([m,v])=>["c_"+m,(m==="inne"?"Inne":m)+" zł/kg",v])]
   .map(([n,l,v])=>`<label class="sub">${l}<input name="${n}" type="number" step="0.01" min="0" value="${v}" style="width:100%"></label>`).join("")+`<button class="btn din" style="background:var(--ok);color:#0E0F11">ZAPISZ</button>`;
   f.onsubmit=ev=>{ev.preventDefault();const d=new FormData(f),b={ceny:{}};for(const[k,v]of d){if(k.startsWith("c_"))b.ceny[k.slice(2)]=+v;else b[k]=+v}
