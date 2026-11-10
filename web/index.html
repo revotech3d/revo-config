@@ -80,7 +80,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <div id="bar" aria-hidden="true"></div>
 <main>
   <header>
-    <div class="l"><img src="logo.png" alt="Revo3D"><span id="mid" class="din" style="letter-spacing:.14em;color:#C9CDD2"></span>
+    <div class="l"><img src="logo.png" alt="Revo3D"><span id="mid" class="din" style="letter-spacing:.14em;color:#C9CDD2"></span><span id="osver" class="din" style="letter-spacing:.1em;color:var(--muted);font-size:12px"></span>
       <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span>
       <button id="lang" class="pill din" style="cursor:pointer;background:transparent;color:#9AA0A8" title="Polski / English">PL · EN</button></div>
     <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
@@ -247,6 +247,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
       <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
       <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
+    <div class="card"><span class="lab din">SYSTEM</span><div id="sysinfo" class="sub">Wczytuję…</div></div>
     <div class="card"><span class="lab din">PRZEGLĄDY OKRESOWE</span>
       <span class="sub">Liczone z godzin pracy maszyny. Po wykonaniu przeglądu kliknij ZROBIONE, licznik zacznie od zera.</span>
       <div id="serwis"><div class="empty">Wczytuję…</div></div></div>
@@ -373,7 +374,10 @@ async function tick(){
   }catch(e){}
   try{agent=await j("/revo/status");if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
     if(agent.szpula){SZ=agent.szpula;drawSpool()}
-    $("mid").textContent=agent.machine_id||"";$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");loadSerwis();
+    $("mid").textContent=agent.machine_id||"";
+    if(agent.system){const y=agent.system;$("osver").textContent=y.revo_os&&y.revo_os!=="?"?`REVO OS ${y.revo_os} · ${y.linia}`:"";
+      $("sysinfo").innerHTML=[["Revo OS",`<b>${esc(y.revo_os)}</b> · linia ${esc(y.linia)}`],["Makra i konfiguracja",esc(y.makra)],["Ekran",esc(y.ekran)],["Agent Revo",esc(y.agent)],["Oprogramowanie sterujące",esc(y.firmware)],["Biblioteka",esc(y.tresci||"–")]]
+        .map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line2)"><span>${k}</span><span>${v}</span></div>`).join("")+`<div style="margin-top:8px">Aktualizacje wyłącznie z serwerów Revotech.</div>`}$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");loadSerwis();
     const m=agent.komunikaty||[];$("msgclr").classList.toggle("hide",!m.length);$("msgs").innerHTML=m.length?m.slice(0,6).map(k=>{const d=new Date(k.at);
       const ds=isNaN(d)?"":d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
       return `<div class="msg"><span class="d" style="background:${KIND[k.kind]||KIND.info}"></span><span class="t"><b>${esc(k.title)}</b><span>${esc(k.text)}</span></span><time class="din">${ds}</time></div>`}).join(""):'<div class="empty">Brak komunikatów.</div>';
