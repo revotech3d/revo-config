@@ -250,6 +250,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <span style="font-size:14px;color:#C9CDD2">biuro@revo3d.pl · pon–pt 9:00–17:00</span>
       <div class="row"><a class="btn din" id="contact" href="#">POPROŚ O KONTAKT</a></div>
     </div>
+    <div class="card"><span class="lab din">ORCA SLICER</span>
+      <span class="sub">Revo OS ściśle współpracuje z Orca Slicer: profile Revotech (drukarka, druk, filamenty, stół z logo) i wysyłanie wydruków prosto na maszynę. Klucz widzi tylko kierownik i serwis.</span>
+      <div id="orcabox" class="sub">Zaloguj się jako kierownik, żeby zobaczyć komendy.</div><button class="btn g din" id="orcashow">POKAŻ KOMENDY POŁĄCZENIA</button></div>
     <div class="card"><span class="lab din">OPERATORZY</span>
       <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Pierwszy dodany operator jest kierownikiem – tylko kierownik dodaje i usuwa operatorów.</span>
       <div id="oplist"></div>
@@ -678,6 +681,14 @@ $("oppin").onsubmit=ev=>{ev.preventDefault();const v=ev.target.pin.value,u=OPSEL
 $("opfirst").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));jpost("/revo/operatorzy/zapisz",{akcja:"dodaj",...d})
   .then(()=>jpost("/revo/sesja/operator",{login:d.login,pin:d.pin})).then(()=>location.reload()).catch(e=>$("operr").textContent=e.message)};
 $("opchip").onclick=()=>SES?ask("WYLOGOWAĆ?",esc(SES.imie||SES.rodzaj),()=>jpost("/revo/sesja/wyloguj",{}).then(()=>location.reload())):showLogin();
+// Orca Slicer: komendy instalacji profili i połączenia z tą maszyną (adres + klucz API)
+$("orcashow").onclick=async()=>{try{const k=(await j("/revo/klucz-api")).klucz;const th=(await j("/printer/objects/query?toolhead=axis_maximum")).result.status.toolhead.axis_maximum;
+  const model=BELT?"belt":`${Math.round(th[0])}x${Math.round(th[1])}x${Math.round(th[2])}`.replace(/^(\d+)x(\d+)x(\d+)$/,(m,a,b,c)=>[a,b,c].map(v=>Math.round(v/50)*50).join("x"));
+  const host=location.host,cmdM=`curl -fsSL https://revo3d.pl/orca/revo-sync.sh | bash && bash ~/.revo-sync/revo-sync.sh --polacz ${host} ${k} ${model}`,
+    cmdW=`irm https://revo3d.pl/orca/revo-sync.ps1 | iex; & "$env:LOCALAPPDATA\\RevoSync\\revo-sync.ps1" -Polacz ${host} -Klucz ${k} -Model ${model}`;
+  $("orcabox").innerHTML=`<div style="margin:8px 0">Windows (PowerShell):</div><code style="display:block;white-space:pre-wrap;word-break:break-all;background:#0A0B0D;padding:8px;border-radius:8px">${esc(cmdW)}</code>
+    <div style="margin:8px 0">macOS / Linux (Terminal):</div><code style="display:block;white-space:pre-wrap;word-break:break-all;background:#0A0B0D;padding:8px;border-radius:8px">${esc(cmdM)}</code>
+    <div style="margin-top:8px">Po komendzie uruchom Orkę ponownie i wybierz drukarkę „Moja … @ ${esc(host)}”. Klucz API: <code>${esc(k)}</code></div>`}catch(e){toast(e.message)}};
 // koszt wydruków – liczy agent Revo (filament + prąd)
 let KO=[],KU=null;const zl=v=>(+v||0).toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
 function drawKoszt(){const m30=KO.filter(k=>Date.now()-new Date(k.at)<30*864e5),sum=(a,f)=>a.reduce((x,k)=>x+(+k[f]||0),0);
