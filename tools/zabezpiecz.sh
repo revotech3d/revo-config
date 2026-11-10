@@ -3,10 +3,13 @@
 #  1. nginx: logowanie przed Panelem Revo, API Moonrakera, kamerą i agentem (Orca – klucz API)
 #  2. SSH: logowanie tylko kluczem (hasła wyłączone), jeśli na maszynie jest już klucz – inaczej pomijamy, żeby nie zablokować dostępu
 set -euo pipefail
-echo "== 1/2 Panel Revo za logowaniem (nginx)"
+echo "== 1/3 Panel Revo za logowaniem (nginx)"
 bash ~/revo-config/nginx/zainstaluj.sh
 
-echo "== 2/2 SSH tylko kluczem"
+echo "== 2/3 Zaufane czynności serwisowe (zdalnie z konsoli: sudo revo-serwis …)"
+bash ~/revo-config/tools/zainstaluj-serwis-root.sh
+
+echo "== 3/3 SSH tylko kluczem"
 if [ -s ~/.ssh/authorized_keys ]; then
   echo "PasswordAuthentication no
 KbdInteractiveAuthentication no

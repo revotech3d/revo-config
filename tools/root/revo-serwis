@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Revo OS – zaufane czynności serwisowe wymagające roota, wołane zdalnie z konsoli: sudo revo-serwis <czynność>
+# Plik należy do roota (/usr/local/sbin), więc użytkownik pi nie może go zmienić. Żadna czynność nie przyjmuje
+# dowolnego kodu ani ścieżek od pi – tylko stała lista działań. Każde wywołanie trafia do dziennika systemu.
+set -euo pipefail
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+log() { logger -t revo-serwis -- "$*"; echo "$*"; }
+USLUGI="klipper moonraker KlipperScreen crowsnest nginx revo-agent"
+a="${1:-pomoc}"
+log "wywołanie: $*"
+case "$a" in
+  restart)
+    s="${2:-}"; [[ " $USLUGI " == *" $s "* ]] || { echo "Dozwolone usługi: $USLUGI"; exit 2; }
+    systemctl restart "$s"; systemctl --no-pager --lines=5 status "$s" || true ;;
+  status)
+    for s in $USLUGI; do printf "%-14s %s\n" "$s" "$(systemctl is-active "$s" 2>/dev/null || true)"; done
+    vcgencmd get_throttled 2>/dev/null || true; df -h / | tail -1; uptime ;;
+  logi)
+    s="${2:-}"; [[ " $USLUGI " == *" $s "* ]] || { echo "Dozwolone usługi: $USLUGI"; exit 2; }
+    journalctl -u "$s" -n "${3:-100}" --no-pager ;;
+  nginx-reload)
+    nginx -t && systemctl reload nginx ;;
+  restart-systemu)
+    log "restart systemu za 5 s"; ( sleep 5; systemctl reboot ) >/dev/null 2>&1 & ;;
+  usb-dfu)   # reguła udev: pi może flashować płytki STM32 przez DFU (dfu-util bez sudo)
+    echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="0483", ATTR{idProduct}=="df11", MODE="0660", GROUP="plugdev"' > /etc/udev/rules.d/50-revo-dfu.rules
+    udevadm control --reload-rules && udevadm trigger; usermod -aG plugdev,dialout pi; echo "OK" ;;
+  ssh-tylko-klucz)
+    [ -s /home/pi/.ssh/authorized_keys ] || { echo "Brak klucza – bez zmian"; exit 3; }
+    printf "PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n" > /etc/ssh/sshd_config.d/10-revo.conf
+    sshd -t && (systemctl reload ssh 2>/dev/null || systemctl reload sshd) ;;
+  czas)
+    timedatectl ;;
+  pomoc|*)
+    cat <<H
+sudo revo-serwis status                 stan usług, zasilanie, dysk
+sudo revo-serwis restart <usługa>       $USLUGI
+sudo revo-serwis logi <usługa> [linie]  dziennik usługi
+sudo revo-serwis nginx-reload           sprawdź i przeładuj nginx
+sudo revo-serwis usb-dfu                flashowanie płytek przez USB (DFU) bez sudo
+sudo revo-serwis ssh-tylko-klucz        SSH tylko z kluczem
+sudo revo-serwis czas                   czas i strefa
+sudo revo-serwis restart-systemu        restart Raspberry Pi
+H
+    ;;
+esac
