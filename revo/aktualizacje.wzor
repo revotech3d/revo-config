@@ -43,6 +43,15 @@ requirements: scripts/KlipperScreen-requirements.txt
 managed_services: KlipperScreen
 
 
+# ---- biblioteki Pythona: lustro Revotech (pip ma no-index, bierze paczki tylko stąd) ----
+[update_manager revo-pip]
+type: git_repo
+channel: stable
+path: ~/revo-pip
+origin: git@github-revo-pip:revotech3d/revo-pip.git
+primary_branch: main
+is_system_service: False
+
 # ---- składniki od innych twórców – nasze kopie w revotech3d ----
 # Klipper (Kalico) i Moonraker: aktualizują się z origin swoich katalogów (~/klipper → revo-kalico, ~/moonraker → revo-moonraker).
 
