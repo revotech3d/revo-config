@@ -1,5 +1,11 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+# --- wymiana dyszy ---
+"Wymiana dyszy": "Nozzle change", "WYMIANA DYSZY": "NOZZLE CHANGE", "Wymieniam\ndyszę": "Changing\nnozzle", "WYŁADUJ FILAMENT": "UNLOAD FILAMENT", "NAGRZEWANIE": "HEATING",
+"ODKRĘĆ STARĄ DYSZĘ": "UNSCREW OLD NOZZLE", "WKRĘĆ NOWĄ DYSZĘ": "SCREW IN NEW NOZZLE", "ODKRĘCONA": "UNSCREWED", "WKRĘCONA I DOKRĘCONA": "SCREWED IN AND TIGHTENED",
+"DYSZA GORĄCA – DALEJ": "NOZZLE HOT – NEXT", "PRZERWIJ": "ABORT", "GOTOWE": "DONE", "ZAKOŃCZ": "FINISH", "Najpierw zakończ albo anuluj druk.": "Finish or cancel the print first.",
+"Głowica przesunie się w wygodne miejsce i nagrzeje do 250°. Potem wyładuj filament przyciskiem poniżej (albo pomiń, jeśli głowica jest pusta).": "The head moves to a convenient spot and heats to 250°. Then unload the filament with the button below (or skip if the head is empty).",
+"1. Załóż rękawice – dysza ma 250°.\n2. Przytrzymaj blok grzewczy kluczem 16 mm, żeby się nie obrócił.\n3. Odkręć dyszę kluczem 7 mm (w lewo) i odłóż ją na niepalną podkładkę.": "1. Put on gloves – the nozzle is 250°.\n2. Hold the heater block with a 16 mm wrench so it doesn't turn.\n3. Unscrew the nozzle with a 7 mm wrench (counter-clockwise) and put it on a heat-proof surface.",
 "WYCZYŚCIĆ KOMUNIKATY?": "CLEAR MESSAGES?", "Wyczyszczono": "Cleared",
 "Lista zniknie z ekranu i z Panelu Revo. Historia maszyny i statystyki zostają bez zmian.": "The list disappears from the screen and the Revo Panel. Machine history and statistics stay unchanged.",
 # --- statystyki ---
