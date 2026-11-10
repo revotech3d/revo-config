@@ -9,6 +9,22 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.7
+
+### Nowe
+- **Operatorzy**: logowanie loginem i PIN-em na ekranie i w Panelu Revo; kierownik zarządza operatorami; w historii i zgłoszeniach widać, kto drukował i kto zgłosił problem.
+- **Bezpieczeństwo sieci**: Panel Revo, API Moonrakera, kamera i agent wymagają logowania (operator, serwis albo kod parowania z ekranu). Orca Slicer wysyła pliki z kluczem API. Uruchom raz: `bash ~/revo-config/tools/zabezpiecz.sh` (nginx z logowaniem, SSH tylko kluczem).
+- **Reset PIN-u**: kierownik/serwis lokalnie albo Revotech zdalnie – PIN 0000 bez dostępu, nowy PIN wymagany przy pierwszym logowaniu.
+- **Autodiagnostyka codziennie**: sterowniki silników, komunikacja z płytkami, szum termistorów, trend nagrzewania, wentylatory, Raspberry Pi.
+- **Koszt wydruku** (szacunek): filament + prąd z mierzonej mocy grzałek; ceny ustawia klient.
+- **Aktualizacje floty z panelu Revotech**: najpierw nasze zaufane maszyny, potem klienci; podpisane polecenia z commitem, przywracanie poprzedniej wersji.
+- Test maszyny: przycisk POMIŃ przy grzaniu (żółta flaga, bez oblania testu).
+
+### Zmiany
+- Token maszyny i skróty PIN-ów poza katalogami Moonrakera (`~/.config/revo/revo.conf`), PIN-y w PBKDF2.
+- Mniej danych do Revotech: synchronizacja co 30 min w spoczynku, części stanu tylko po zmianie.
+- MPC (Kalico) w konfiguracji Belta – kalibracja do wykonania po podłączeniu grzałki.
+
 ## Revo OS 1.4.6
 
 ### Nowe
