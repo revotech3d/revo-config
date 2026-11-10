@@ -134,6 +134,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <span class="row" style="gap:6px"><button class="btn din" data-sm="godz">GODZINY</button><button class="btn din" data-sm="fil">FILAMENT</button><button class="btn din" data-sm="ok">UDANE %</button></span></div>
       <div id="stkpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div>
       <div id="stchart"></div><span class="sub">Ostatnie 12 miesięcy, z historii wydruków tej maszyny.</span></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="lab din">KOSZT WYDRUKÓW (SZACUNEK)</span><button class="btn g din" id="kset">CENY</button></div>
+      <div id="kkpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div>
+      <div id="klist" class="sub"></div>
+      <form id="kform" class="hide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px"></form>
+      <span class="sub">Filament: zużycie × cena za kg. Prąd: zmierzona moc grzałek w trakcie druku + elektronika. Szacunek – do wyceny detali.</span></div>
     <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="lab din">HISTORIA WYDRUKÓW</span><span class="sub" id="histsum"></span></div>
       <div class="files" id="histlist"><div class="empty">Wczytuję…</div></div></div>
     <div class="card hide" id="camcard"><span class="lab din">KAMERA – OSTATNI WYDRUK</span>
@@ -374,6 +379,7 @@ async function tick(){
   }catch(e){}
   try{agent=await j("/revo/status");if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
     if(agent.szpula){SZ=agent.szpula;drawSpool()}
+    if(agent.koszty){KO=agent.koszty;KU=agent.koszt_ust;drawKoszt()}
     $("mid").textContent=agent.machine_id||"";
     if(agent.system){const y=agent.system;$("osver").textContent=y.revo_os&&y.revo_os!=="?"?`REVO OS ${y.revo_os} · ${y.linia}`:"";
       $("sysinfo").innerHTML=[["Revo OS",`<b>${esc(y.revo_os)}</b> · linia ${esc(y.linia)}`],["Makra i konfiguracja",esc(y.makra)],["Ekran",esc(y.ekran)],["Agent Revo",esc(y.agent)],["Oprogramowanie sterujące",esc(y.firmware)],["Biblioteka",esc(y.tresci||"–")]]
@@ -634,6 +640,17 @@ $("psend").onclick=async()=>{const b=$("psend");b.disabled=true;b.textContent="W
     toast(r.number?"Wysłano zgłoszenie "+r.number:"Zgłoszenie zapisane – wyjdzie, gdy wróci internet");$("popis").value="";$("ptel").value="";pkat=null;
     $("pkat").querySelectorAll("button").forEach(x=>x.style.outline="");tick()}catch(e){toast(e.message);b.disabled=false}
   b.textContent="WYŚLIJ ZGŁOSZENIE"};
+// koszt wydruków – liczy agent Revo (filament + prąd)
+let KO=[],KU=null;const zl=v=>(+v||0).toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
+function drawKoszt(){const m30=KO.filter(k=>Date.now()-new Date(k.at)<30*864e5),sum=(a,f)=>a.reduce((x,k)=>x+(+k[f]||0),0);
+  const kp=(l,v,sub)=>`<div><span class="lab din">${l}</span><div class="din" style="font-size:28px">${v}</div><span class="sub">${sub}</span></div>`;
+  $("kkpi").innerHTML=kp("OSTATNI WYDRUK",KO[0]?zl(KO[0].zl):"–",KO[0]?esc(KO[0].plik):"")+kp("30 DNI",zl(sum(m30,"zl")),`${m30.length} wydruków`)+
+    kp("FILAMENT 30 DNI",zl(sum(m30,"zl_filament")),`${Math.round(sum(m30,"g"))} g`)+kp("PRĄD 30 DNI",zl(sum(m30,"zl_prad")),`${sum(m30,"kwh").toFixed(1)} kWh`);
+  $("klist").innerHTML=KO.length?KO.slice(0,8).map(k=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)"><span>${esc(k.plik)} <span class="sub">· ${esc(k.mat||"?")} · ${k.g} g · ${k.kwh} kWh</span></span><b>${zl(k.zl)}</b></div>`).join(""):"Koszt pojawi się po pierwszym wydruku.";}
+$("kset").onclick=()=>{const f=$("kform");if(!f.classList.toggle("hide")&&KU){f.innerHTML=[["zl_kwh","Prąd zł/kWh",KU.zl_kwh],["moc_baza_w","Elektronika W",KU.moc_baza_w],...Object.entries(KU.ceny).map(([m,v])=>["c_"+m,(m==="inne"?"Inne":m)+" zł/kg",v])]
+  .map(([n,l,v])=>`<label class="sub">${l}<input name="${n}" type="number" step="0.01" min="0" value="${v}" style="width:100%"></label>`).join("")+`<button class="btn din" style="background:var(--ok);color:#0E0F11">ZAPISZ</button>`;
+  f.onsubmit=ev=>{ev.preventDefault();const d=new FormData(f),b={ceny:{}};for(const[k,v]of d){if(k.startsWith("c_"))b.ceny[k.slice(2)]=+v;else b[k]=+v}
+    jpost("/revo/koszty/ustawienia",b).then(r=>{KU=r.koszt_ust;f.classList.add("hide");toast("Zapisano ceny")}).catch(e=>toast(e.message))}}};
 // szpula filamentu – stan trzyma agent Revo (odejmuje zużycie w czasie druku)
 const MATS=[["PLA",215],["PETG",240],["ABS",255],["ASA",260],["TPU",230],["PA",270],["PC",280],["PETG-CF",250],["PA-CF",280],["INNY",240]];
 let SZ=null;
