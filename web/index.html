@@ -440,7 +440,7 @@ async function tick(){
     const t=v=>v==null?"–":Math.round(v)+"°";
     $("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
-    $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.hermesHex){hermesHex(0,s.extruder?.temperature,s.extruder?.target,300);hermesHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120);hermesHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
+    $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";watchJob(ps,f);
     $("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
@@ -821,7 +821,7 @@ const N=44;
 document.querySelectorAll("#hexy>div").forEach(c=>{const w=c.clientWidth||150,h=122,P=[[w*.22,3],[w*.78,3],[w-3,h/2],[w*.78,h-3],[w*.22,h-3],[3,h/2],[w*.22,3]];let L=[],T=0;for(let i=0;i<6;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);L.push(l);T+=l}
   let o='';for(let j=0;j<N;j++){let d=T*j/N,s=0;while(d>L[s]){d-=L[s];s++}const t=d/L[s];o+='<i style="left:'+((P[s][0]+(P[s+1][0]-P[s][0])*t)/w*100).toFixed(2)+'%;top:'+(P[s][1]+(P[s+1][1]-P[s][1])*t).toFixed(1)+'px"></i>'}
   c.insertAdjacentHTML("afterbegin",'<span class="hxd">'+o+'</span>')});
-window.hermesHex=(i,temp,target,max)=>{const c=document.querySelectorAll("#hexy>div")[i];if(!c)return;const f=temp==null?0:Math.max(0,Math.min(1,temp/(target>0?target:max)));const on=Math.round(N*f);c.querySelectorAll(".hxd i").forEach((e,j)=>e.classList.toggle("on",j<on))};
+window.orionHex=(i,temp,target,max)=>{const c=document.querySelectorAll("#hexy>div")[i];if(!c)return;const f=temp==null?0:Math.max(0,Math.min(1,temp/(target>0?target:max)));const on=Math.round(N*f);c.querySelectorAll(".hxd i").forEach((e,j)=>e.classList.toggle("on",j<on))};
 })();
 </script>
 </body>
