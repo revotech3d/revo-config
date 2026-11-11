@@ -391,7 +391,7 @@ async function tick(){
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";watchJob(ps,f);
     $("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
-    $("jobname").textContent=f&&active?f.replace(/\.gcode$/,""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
+    $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
     const est=meta[f+"#m"]?.estimated_time;$("left").textContent=active?(progress>0.02&&dur?fmt(dur/progress-dur):est?fmt(est-dur):"–"):"–";
