@@ -666,7 +666,7 @@ const gc=g=>post("/printer/gcode/script?script="+encodeURIComponent(g)).catch(e=
 function pick(box){document.querySelectorAll(box+" button").forEach(b=>b.onclick=()=>document.querySelectorAll(box+" button").forEach(x=>x.classList.toggle("on",x===b)))}
 pick("#steps");pick("#elen");pick("#etime");pick("#nd");pick("#nt");
 // przepływ: mm³/s → mm filamentu (Ø1.75) i posuw; limit wg dyszy
-const FIL_A=Math.PI*0.875*0.875, NOZ_MAX={"0.25":8,"0.4":25,"0.6":45,"0.8":60};
+const FIL_A=Math.PI*0.875*0.875, NOZ_MAX={"0.25":8,"0.4":25,"0.6":35,"0.8":45,"1.0":45,"1":45,"1.2":45};
 function flowLimit(){return NOZ_MAX[String(nozzle||"0.4").split(" ")[0]]||25}
 function updFlow(){const lim=flowLimit();document.querySelectorAll("#elen button").forEach(b=>{const off=+b.dataset.l>lim;b.disabled=off;b.style.opacity=off?.35:1;if(off&&b.classList.contains("on")){b.classList.remove("on");document.querySelector('#elen button[data-l="10"]').classList.add("on")}});
   const q=+(sel("#elen")?.l||10),t=+(sel("#etime")?.l||10),mm=q*t/FIL_A;$("ecalc").textContent=`${q} mm³/s × ${t} s = ${q*t} mm³ · ${mm.toFixed(0)} mm filamentu · limit dyszy Ø${String(nozzle||"0.4").split(" ")[0]}: ${lim} mm³/s`}
