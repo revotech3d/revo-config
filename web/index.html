@@ -137,7 +137,7 @@ header{position:absolute;width:0;height:0;overflow:visible;padding:0;margin:0;bo
 .wt{height:26px;flex:none;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:#0F1922;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--text)}
 .wt i{font-style:normal;color:#FF3B3B}.wt .wr{color:#4E6272}.wt2{border-top:1px solid var(--line);margin-top:auto}
 .lnk{background:none;border:0;color:var(--accent);font-family:var(--mono);font-size:11px;letter-spacing:1px}
-.odash{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;height:calc(100vh - 94px);min-height:720px}
+.odash{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;height:calc(100vh - 94px);min-height:600px}
 .stl{padding:18px 16px;display:flex;flex-direction:column;gap:18px}
 .stl .it{border-bottom:1px solid #16212B;padding-bottom:10px}
 .stl .it div{display:flex;justify-content:space-between;align-items:center}
@@ -266,6 +266,11 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
  .fhead{display:none}.fr{grid-template-columns:56px minmax(0,1fr) 60px!important}.fr>span:not(.fth):not(.fa){display:none}
  nav.tabs{justify-content:flex-start}}
 .pfimg{width:100%;height:170px;object-fit:contain;background:#070B0F;border:1px solid var(--line);margin-bottom:4px}
+#w-schem.busy .ana,#w-schem.busy #co-fsw{display:none}.sjob{bottom:158px!important;top:auto;flex-direction:row!important;align-items:center;gap:12px!important;padding:8px 12px!important}
+.sjob .job{flex:1;min-width:0;gap:10px}.sjob .job img{width:48px;height:48px}.sjob .job>div{gap:3px!important}#jobname{font-size:15px}#jobpct{font-size:22px}
+.sjob .row{flex:none;flex-direction:column;gap:6px}.sjob .row .btn{height:34px;min-width:110px;font-size:12px}
+.jkv{white-space:nowrap;gap:12px!important}
+@media(max-height:850px){.mach{width:300px}.co,.cln,.cod,.ana{display:none}}
 </style>
 </head>
 <body>
@@ -938,7 +943,7 @@ $("opform").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new For
 async function sesStan(){try{return await (await fetch("/revo/sesja/stan",{cache:"no-store"})).json()}catch(e){return null}}
 async function showLogin(){if(lgOpen)return;lgOpen=true;const st=await sesStan()||{operatorzy:[],parowanie:false};$("operr").textContent="";$("oppin").classList.add("hide");$("opfirst").classList.add("hide");
   $("lgsub").textContent=st.parowanie?"Maszyna nie ma jeszcze operatorów. Wpisz kod z ekranu maszyny (Menu → Więcej → Operator), potem załóż kierownika.":"Wybierz siebie i wpisz PIN – albo wspólne konto Operator (bez PIN-u).";
-  const wsp=st.operatorzy.filter(o=>o.bez_pinu).map(o=>[o.imie+" (bez PIN-u)",o.login]);const b=st.parowanie?[["KOD Z EKRANU","#par"],...wsp]:st.operatorzy.map(o=>[o.imie+(o.bez_pinu?" (bez PIN-u)":""),o.login]);b.push(["SERWIS REVOTECH","#serwis"]);const BEZ=new Set(st.operatorzy.filter(o=>o.bez_pinu).map(o=>o.login));
+  const wsp=st.operatorzy.filter(o=>o.bez_pinu).map(o=>[o.imie+" (no PIN)",o.login]);const b=st.parowanie?[["KOD Z EKRANU","#par"],...wsp]:st.operatorzy.map(o=>[o.imie+(o.bez_pinu?" (no PIN)":""),o.login]);b.push(["SERWIS REVOTECH","#serwis"]);const BEZ=new Set(st.operatorzy.filter(o=>o.bez_pinu).map(o=>o.login));
   $("opbtns").innerHTML=b.map(([l,v])=>`<button class="btn din" data-l="${esc(v)}">${esc(l)}</button>`).join("");
   $("opbtns").querySelectorAll("button").forEach(x=>x.onclick=()=>{OPSEL=x.dataset.l;if(BEZ.has(OPSEL)){jpost("/revo/sesja/operator",{login:OPSEL,pin:""}).then(()=>location.reload()).catch(e=>$("operr").textContent=e.message);return}const f=$("oppin");f.dataset.nowy="";f.pin.placeholder=OPSEL==="#par"?"Kod z ekranu (6 cyfr)":OPSEL==="#serwis"?"PIN serwisowy":"PIN";f.classList.remove("hide");f.pin.focus()});
   $("opdlg").showModal()}
@@ -1069,7 +1074,7 @@ function tick(){
   if(fsName&&fast[fsName]){$("co-fsw").classList.remove("hide");const f=fast[fsName];$("co-fs").textContent=f.enabled===false?"SENSOR OFF":f.filament_detected?"DETECTED":"NOT DETECTED"}
   $("anav").textContent=mesh?`MESH ${(mesh.mx-mesh.mn).toFixed(3)} · MIN ${mesh.mn.toFixed(3)} · MAX ${mesh.mx.toFixed(3)}`:"BED MESH: NO DATA";
   const pct=txt("jobpct"),busy=!$("b-pause").classList.contains("hide")||!$("b-resume").classList.contains("hide");
-  $("sjob").classList.toggle("hide",!busy);
+  $("sjob").classList.toggle("hide",!busy);$("w-schem").classList.toggle("busy",busy);
   const noz=txt("noz").replace(/^·\s*/,""),sp=(document.querySelector(".sz-g")?.textContent||"–").trim(),mat=(document.querySelector(".sz-mat")?.textContent||"").trim();
   const offline=/BRAK|NO CONN|ŁĄCZ|CONNECT/i.test(st);
   const sbOn=!$("sbanner").classList.contains("hide");
@@ -1101,14 +1106,14 @@ function buildTele(){
     r("mat","MATERIAL",`<select class="tctl" id="tc-mat" aria-label="Heat preset">${mopt}</select>`)+
     r("sp","SPOOL",'<input class="tctl" id="tc-sp" inputmode="numeric" placeholder="set g" aria-label="Filament left in grams">')+
     r("h","RUN HOURS","<i>h</i>")+r("pr","PROGRESS")+r("sv","SERVICE");
-  const heat=(h,v,max)=>{const n=parseInt(v,10);if(isNaN(n)||n<0||n>max){toast("Poza zakresem");return}
-    post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=${h} TARGET=${n}`)).then(()=>toast(n?`Cel ${n}°`:"Grzanie wyłączone")).catch(x=>toast(x.message))};
+  const heat=(h,v,max)=>{const n=parseInt(v,10);if(isNaN(n)||n<0||n>max){toast("Out of range");return}
+    post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=${h} TARGET=${n}`)).then(()=>toast(n?`Target ${n}°`:"Heater off")).catch(x=>toast(x.message))};
   const enter=(id,f)=>$(id).onkeydown=e=>{if(e.key==="Enter"){f(e.target.value);e.target.value="";e.target.blur()}};
   enter("tc-te",v=>heat("extruder",v,320));enter("tc-tb",v=>heat("heater_bed",v,130));
-  enter("tc-sp",v=>{const g=parseFloat(v);if(isNaN(g)||g<0||g>20000){toast("Poza zakresem");return}szSave({mat:(SZ&&SZ.mat)||"PLA",zostalo_g:g})});
-  $("tc-noz").onchange=e=>{const v=e.target.value;if(!v)return;const [d,t]=v.split(" ");ask("ZAPISAĆ DYSZĘ?",`Ø${d} · ${e.target.selectedOptions[0].text.replace(/^Ø\S+\s/,"")}`,()=>gc(`REVO_SET_NOZZLE DIAMETER=${d} TYPE=${t}`).then(()=>{nozzle=v;toast(`Zapisano dyszę Ø${d}`)}))};
+  enter("tc-sp",v=>{const g=parseFloat(v);if(isNaN(g)||g<0||g>20000){toast("Out of range");return}szSave({mat:(SZ&&SZ.mat)||"PLA",zostalo_g:g})});
+  $("tc-noz").onchange=e=>{const v=e.target.value;if(!v)return;const [d,t]=v.split(" ");ask("SAVE NOZZLE?",`Ø${d} · ${e.target.selectedOptions[0].text.replace(/^Ø\S+\s/,"")}`,()=>gc(`REVO_SET_NOZZLE DIAMETER=${d} TYPE=${t}`).then(()=>{nozzle=v;toast(`Nozzle saved: Ø${d}`)}))};
   $("tc-mat").onchange=e=>{const v=e.target.value;if(!v)return;const [x,b]=v.split(",");e.target.value="";
-    post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${x}\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${b}`)).then(()=>toast(+x?`Grzanie ${x}°/${b}°`:"Grzanie wyłączone")).catch(x=>toast(x.message))};
+    post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${x}\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${b}`)).then(()=>toast(+x?`Heating ${x}°/${b}°`:"Heaters off")).catch(x=>toast(x.message))};
 }
 $("bigsub").onclick=()=>$("opchip").click();
 let fast={},fsName=null;
