@@ -127,6 +127,105 @@ nav.tabs svg{width:20px;height:20px}
 .temps.hx b{position:relative;font-size:30px}
 .temps.hx .tin{position:relative;width:70%;height:26px;margin-top:4px;text-align:center;font-size:12px}
 @media(max-width:860px){nav.tabs{padding:0 8px;gap:2px;justify-content:flex-start}}
+/* ===== OrionUI – układ wg makiet (Revo OS – makieta OrionUI) ===== */
+body{background:#040608}body::before{display:none}
+#bar{width:6px;padding:0;border:0;background:var(--ok);box-shadow:0 0 16px var(--ok);animation:opuls 4s ease-in-out infinite}#bar i{display:none}
+@keyframes opuls{50%{opacity:.75}}@media (prefers-reduced-motion:reduce){#bar{animation:none}}
+main{margin-left:6px;padding:18px 18px 76px 18px;gap:14px}
+header{position:absolute;width:0;height:0;overflow:visible;padding:0;margin:0;border:0;background:none}header .l{display:none}
+.win{border:1px solid var(--line);background:linear-gradient(180deg,#0B1219 0%,#070B0F 100%);display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.wt{height:26px;flex:none;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:#0F1922;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--text)}
+.wt i{font-style:normal;color:#FF3B3B}.wt .wr{color:#4E6272}.wt2{border-top:1px solid var(--line);margin-top:auto}
+.lnk{background:none;border:0;color:var(--accent);font-family:var(--mono);font-size:11px;letter-spacing:1px}
+.odash{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;height:calc(100vh - 94px);min-height:720px}
+.stl{padding:18px 16px;display:flex;flex-direction:column;gap:18px}
+.stl .it{border-bottom:1px solid #16212B;padding-bottom:10px}
+.stl .it div{display:flex;justify-content:space-between;align-items:center}
+.stl .it b{font-weight:700;font-size:16px;letter-spacing:1.5px}
+.stl .it em{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor}
+.stl .it span{display:block;font-family:var(--mono);font-size:11px;color:#5E7586;margin-top:3px}
+.evl{padding:4px 16px 10px;max-height:190px;overflow:auto}.evl .msg{padding:6px 0}.evl .msg .t b{font-size:13px}
+#w-schem{background:radial-gradient(60% 60% at 50% 50%,#0F1B26 0%,#070B0F 80%);overflow:hidden}
+.ruler{position:absolute;left:0;right:0;top:26px;height:18px;display:flex;justify-content:space-between;padding:0 30px;font-family:var(--mono);font-size:10px;color:#33495A}
+.ruler span{border-left:1px solid var(--line);padding-left:3px;height:14px}
+.sgrid{position:absolute;left:0;right:0;top:46px;bottom:50px;pointer-events:none;background-image:linear-gradient(rgba(90,169,230,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(90,169,230,.035) 1px,transparent 1px);background-size:40px 40px;animation:osiat 60s linear infinite}
+@keyframes osiat{to{background-position:0 40px,40px 0}}
+.sscan{position:absolute;left:0;right:0;top:80px;height:60px;pointer-events:none;background:linear-gradient(180deg,rgba(90,169,230,0),rgba(90,169,230,.05) 85%,rgba(90,169,230,.12));border-bottom:1px solid rgba(90,169,230,.18);animation:oskan 16s ease-in-out infinite}
+@keyframes oskan{0%{transform:translateY(-60px);opacity:0}15%,85%{opacity:.35}100%{transform:translateY(560px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sgrid,.sscan{animation:none}}
+.axes{position:absolute;left:28px;top:50px;font-family:var(--mono);font-size:13px;color:#9FB1BF;line-height:1.4;z-index:1}
+.bigst{position:absolute;right:24px;top:46px;text-align:right;z-index:1}
+.bs{font-weight:700;font-size:28px;letter-spacing:3px}.bs em{font-style:normal;color:var(--accent)}
+.bsub{font-family:var(--mono);font-size:11px;color:#5E7586;cursor:pointer}
+.mach{position:absolute;left:50%;top:120px;transform:translateX(-50%);width:400px;height:auto;opacity:.95}
+.ana{position:absolute;left:0;right:0;top:120px;pointer-events:none}
+.anabox{position:absolute;left:calc(50% - 165px);top:252px;width:230px;height:84px;border:1.5px solid var(--accent)}
+.anat{position:absolute;left:calc(50% + 82px);top:260px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:2px;color:var(--accent)}
+.anat i{width:8px;height:8px;background:var(--accent)}.anat b{width:90px;height:1px;background:var(--accent)}
+.anav{position:absolute;left:calc(50% + 82px);top:288px;font-family:var(--mono);font-size:15px;color:#C9D4DD;line-height:1.45;white-space:pre}
+.sjob{position:absolute;left:24px;right:24px;bottom:170px;padding:12px;background:rgba(7,11,15,.9);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;z-index:2}
+.sjob .job img{width:64px;height:64px}#jobname{font-weight:700;font-size:17px;letter-spacing:1px;word-break:break-all}
+#jobpct{font-family:var(--mono);font-size:28px}.jkv{display:flex;gap:18px;font-family:var(--mono);font-size:11px;color:#5E7586}.jkv b{color:var(--text);font-size:14px;font-weight:400}
+.temps.hx{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:center;gap:16px}
+.temps.hx>div{width:220px;height:132px;flex:none}.temps.hx .t{font-size:13px;letter-spacing:3px}.temps.hx b{font-size:40px;line-height:1}
+.temps.hx .tsub{position:relative;font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#5E7586;margin-top:6px}
+.rcol{display:flex;flex-direction:column;gap:14px;min-height:0}
+#w-cam .cam{height:200px;aspect-ratio:auto;max-height:none;background:#000}
+.live{color:#FF3B3B;animation:opuls 4s ease-in-out infinite}
+#w-tele{flex:1}.tele{padding:8px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.tele div{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;align-items:center;height:34px;padding:0 10px;background:rgba(20,40,58,.55);font-family:var(--mono);font-size:14px}
+.tele div.al{background:rgba(160,20,30,.35)}.tele div.al b{color:#FF6B6B}
+.tele span{color:#9FB1BF;font-family:Rajdhani,sans-serif;font-weight:600;letter-spacing:1px}.tele b{font-weight:400;font-size:18px}.tele i{font-style:normal;text-align:right;color:#5E7586}
+#w-tele .card{margin:4px 8px 0;padding:8px 10px;cursor:pointer;border-color:var(--warn)}
+.tbtn{margin:auto 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.tbtn .btn{height:52px;font-size:15px}
+.temps.hx .tin{width:110px;height:30px;margin-top:8px;border:1px solid var(--accent)!important;background:rgba(90,169,230,.12)!important;color:#fff;font-size:15px;letter-spacing:1px}.temps.hx .tin::placeholder{color:#9FB1BF}.temps.hx .tin:focus{background:rgba(90,169,230,.25)!important;outline:2px solid var(--accent)}
+@media(max-width:1100px){.odash{grid-template-columns:1fr;height:auto}#w-schem{min-height:640px}}
+.ofiles{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;height:calc(100vh - 94px);min-height:640px}
+.fhead,.fr{display:grid;grid-template-columns:14px minmax(0,2.4fr) 1.2fr .8fr .8fr .8fr .8fr 60px;gap:14px;align-items:center}
+.fhead{padding:12px 24px 8px;font-family:var(--mono);font-size:11px;color:#4E6272;letter-spacing:1px;border-bottom:1px solid #16212B}
+.flist{padding:8px;display:flex;flex-direction:column;gap:5px;overflow:auto}
+.fr{height:52px;padding:0 8px;background:rgba(20,40,58,.45);border:1px solid transparent;font-family:var(--mono);font-size:14px;cursor:pointer}
+.fr.on{background:rgba(90,169,230,.14);border-color:var(--accent)}.fr em{width:10px;height:10px;border-radius:50%;background:#33495A}
+.fr b{font-family:Rajdhani,sans-serif;font-weight:700;font-size:17px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fr span:nth-of-type(1),.fr span:nth-of-type(6){color:#9FB1BF}
+.fa{display:flex;gap:6px;justify-content:flex-end}
+#drop{margin:14px;height:170px;border:1.5px dashed #33495A;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer}
+#drop b{font-weight:700;font-size:18px;letter-spacing:2px;color:var(--text)}#drop span{font-family:var(--mono);font-size:11px;color:#5E7586}
+.pfc{padding:16px;display:flex;flex-direction:column;gap:12px;font-family:var(--mono);font-size:14px}
+.pfc div{display:flex;justify-content:space-between;border-bottom:1px solid #16212B;padding-bottom:8px}.pfc span{color:#9FB1BF}.pfc b{font-weight:400}
+#qlist .fr{grid-template-columns:minmax(0,1fr) auto}
+.mlog{position:relative;padding:22px 16px 10px 150px;height:262px;box-sizing:border-box}
+.mlr{position:absolute;left:16px;top:22px;display:flex;flex-direction:column;gap:14px;font-weight:700;font-size:14px;letter-spacing:1.5px;color:#9FB1BF}.mlr span{height:26px;line-height:26px}
+.mlc{position:relative;height:200px;border-left:1px solid var(--line);background-image:linear-gradient(90deg,#16212B 1px,transparent 1px);background-size:12.5% 100%}
+.mlb{position:absolute;height:18px}.mlnowl{position:absolute;right:0;top:-6px;bottom:-6px;width:2px;background:#fff}
+.mlx{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#4E6272;padding-top:4px}
+.ohist{display:grid;grid-template-columns:420px minmax(0,1fr);gap:14px;min-height:542px}
+.st30{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}.st30 div{padding:10px 12px;background:rgba(20,40,58,.45)}
+.st30 span{display:block;font-family:var(--mono);font-size:10px;color:#5E7586;letter-spacing:1px}.st30 b{font-family:var(--mono);font-weight:400;font-size:26px}
+.jobs{padding:10px;display:flex;flex-direction:column;gap:5px;max-height:620px;overflow:auto}
+.jr{display:grid;grid-template-columns:70px minmax(0,2fr) 1fr .8fr .8fr 1fr 70px;gap:12px;align-items:center;height:44px;padding:0 12px;background:rgba(20,40,58,.45);font-family:var(--mono);font-size:13px}
+.jr.bad{background:rgba(160,20,30,.35)}.jr>span:first-child{color:#5E7586}.jr b{font-family:Rajdhani,sans-serif;font-weight:700;font-size:16px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jr span:nth-child(3){color:#9FB1BF}.jr span:nth-child(6){text-align:right}
+@media(max-width:1100px){.ofiles,.ohist{grid-template-columns:1fr;height:auto}}
+nav.tabs{height:78px;padding:0 26px;gap:10px}nav.tabs button{min-width:76px;height:66px;font-size:13px;gap:4px}nav.tabs svg{width:30px;height:30px}
+main{padding-bottom:92px}.odash,.ofiles{height:calc(100vh - 112px)}
+.omot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:calc(100vh - 112px)}
+.axt{padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.axt div{padding:12px;background:rgba(20,40,58,.45)}
+.axt span{font-family:var(--mono);font-size:11px;color:#5E7586}.axt b{display:block;font-family:var(--mono);font-weight:400;font-size:34px}
+.axt s{display:block;height:3px;margin-top:6px;background:rgba(221,230,238,.08)}.axt s i{display:block;height:3px;width:0;background:var(--accent)}
+.jogw{display:flex;gap:40px;justify-content:center;align-items:center;padding:10px 16px 0}
+.cross{display:grid;grid-template-columns:repeat(3,76px);grid-template-rows:repeat(3,76px);gap:6px}.zcol{display:grid;grid-template-rows:repeat(2,114px);gap:6px}
+.cross button,.zcol button{width:auto;border:1px solid var(--line);background:rgba(20,40,58,.45);color:var(--text);font-family:var(--mono);font-size:16px}.zcol button{width:90px}
+.cross button:active,.zcol button:active{background:rgba(90,169,230,.3)}.cross .hm{border-color:var(--accent);background:rgba(90,169,230,.14);color:#fff;font-family:Rajdhani,sans-serif;font-weight:700;font-size:13px;letter-spacing:1px}
+.stp{padding:16px;justify-content:center}.stp .btn{flex:0 0 84px;min-width:84px}
+#t-filament.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#t-filament .col{display:contents}#t-mapa.grid{grid-template-columns:minmax(0,1fr) 380px}#mesh{max-height:calc(100vh - 190px);aspect-ratio:auto!important;height:calc(100vh - 190px)}
+@media(max-width:1100px){.omot{grid-template-columns:1fr}#t-filament.grid{grid-template-columns:1fr}}
+.osvc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.osvc .col{gap:14px}
+#t-konsola #log{height:calc(100vh - 190px)}
+@media(max-width:1100px){.osvc,#t-mapa.grid{grid-template-columns:1fr}}
+.okon{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;height:calc(100vh - 112px)}
+.okon #log{flex:1;height:auto!important;border:0;margin:0}.mac{padding:12px;display:flex;flex-direction:column;gap:8px}.mac .btn{height:48px;font-family:var(--mono);font-weight:400;letter-spacing:1px;justify-content:flex-start}
+#opdlg{padding:22px}#opbtns{display:flex;flex-direction:column;gap:6px}#opbtns .btn{justify-content:space-between;background:rgba(20,40,58,.45);border-color:var(--line);height:52px}
+#t-biblioteka .files{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+@media(max-width:1100px){.okon{grid-template-columns:1fr;height:auto}}
 </style>
 </head>
 <body>
@@ -140,50 +239,92 @@ nav.tabs svg{width:20px;height:20px}
     <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
   </header>
 
-  <section id="t-pulpit" class="grid">
-    <div class="col">
-      <div class="card"><span class="lab din">KAMERA</span><div class="cam" id="cam">Brak kamery</div></div>
-    </div>
-    <div class="col">
-      <div class="card">
-        <span class="lab din" id="joblab">DRUK</span>
-        <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span id="jobname" style="font-size:17px;font-weight:600;word-break:break-all">Brak aktywnego zadania</span><span id="jobpct" class="din" style="font-size:36px"></span></div>
-          <div class="prog"><i id="jobbar" style="width:0"></i></div><span class="sub" id="series" style="color:#E0A33A"></span></div></div>
-        <div class="kv"><div><span class="lab din">POZOSTAŁO</span><b id="left" class="din">–</b></div><div><span class="lab din">UPŁYNĘŁO</span><b id="dur" class="din">–</b></div><div><span class="lab din">WARSTWA</span><b id="layer" class="din">–</b></div></div>
-        <div class="row"><button class="btn g din hide" id="b-pause">WSTRZYMAJ</button><button class="btn din hide" id="b-resume">WZNÓW</button><button class="btn r din hide" id="b-cancel">ANULUJ</button>
-          <button class="btn din" id="b-files">ROZPOCZNIJ DRUK</button></div>
+  <section id="t-pulpit" class="odash">
+    <section class="win" id="w-status">
+      <div class="wt"><span><i>■</i> SYSTEM STATUS</span><span class="wr">R.01</span></div>
+      <div class="stl" id="sysstat"></div>
+      <div class="wt wt2"><span><i>■</i> EVENT LOG</span><button class="lnk hide" id="msgclr">CLEAR</button></div>
+      <div id="msgs" class="evl"><div class="empty">No messages.</div></div>
+    </section>
+    <section class="win" id="w-schem">
+      <div class="wt"><span><i>■</i> SCHEMATIC VIEW</span><span class="wr" id="schemid">REVON</span></div>
+      <div class="ruler"><span>00</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span><span>110</span></div>
+      <div class="sgrid" aria-hidden="true"></div><div class="sscan" aria-hidden="true"></div>
+      <div class="axes" id="axes">X - 350<br>Y - 350<br>Z - 300</div>
+      <div class="bigst"><div class="bs"><span id="bigst">—</span> <em id="clock">--:--</em></div><div class="bsub" id="bigsub">REVO OS</div></div>
+      <svg class="mach" id="mach" viewBox="0 0 1088 992" aria-hidden="true">
+        <path d="M62 102 168 22h890v780l-106 80" fill="#14181C" stroke="#5B636C" stroke-width="5"/>
+        <rect x="62" y="102" width="890" height="778" fill="#0E1114" stroke="#9AA2AA" stroke-width="8"/>
+        <rect x="96" y="136" width="632" height="712" fill="#202328" stroke="#3A4048" stroke-width="3"/>
+        <rect x="96" y="640" width="632" height="208" fill="#14181C"/>
+        <rect x="112" y="155" width="600" height="10" fill="#8E959D"/>
+        <path d="M110 216 160 184h512l46 32z" fill="#252A30" stroke="#3A4048" stroke-width="5"/>
+        <rect x="96" y="260" width="632" height="7" fill="#9AA2AA"/>
+        <rect x="543" y="223" width="106" height="82" fill="#2A2E36" stroke="#C9CDD2" stroke-width="5"/><path d="M574 305h44l-22 30z" fill="#C9CDD2"/>
+        <rect x="697" y="424" width="12" height="168" fill="#C9CDD2"/>
+        <rect x="758" y="102" width="8" height="778" fill="#9AA2AA"/>
+        <rect x="791" y="183" width="130" height="217" fill="#0A0B0C" stroke="#C9CDD2" stroke-width="5"/><rect x="795" y="187" width="13" height="209" fill="#3ED663" id="machled"/>
+        <g stroke="#3A4048" stroke-width="6"><path d="M800 736h112M800 768h112M800 800h112"/></g>
+        <g id="m-belt"><rect x="298" y="708" width="412" height="48" rx="24" fill="#14181C" stroke="#9AA2AA" stroke-width="6"/><circle cx="688" cy="732" r="9" fill="#9AA2AA"/>
+          <path d="M152 866 322 722h372L520 866z" fill="#2A2E36" stroke="#9AA2AA" stroke-width="6"/>
+          <g stroke="#3A4048" stroke-width="4"><path d="M290 746h364M256 771h364M222 796h364M188 822h364"/></g>
+          <rect x="130" y="844" width="412" height="46" rx="23" fill="#14181C" stroke="#9AA2AA" stroke-width="6"/><circle cx="152" cy="867" r="9" fill="#9AA2AA"/><circle cx="520" cy="867" r="9" fill="#9AA2AA"/></g>
+        <g id="m-bed" style="display:none"><path d="M140 800 200 742h470l-60 58z" fill="#2A2E36" stroke="#9AA2AA" stroke-width="6"/><rect x="140" y="800" width="470" height="18" fill="#1A1E23" stroke="#9AA2AA" stroke-width="4"/><path d="M375 818v30" stroke="#9AA2AA" stroke-width="10"/></g>
+        <path d="M80 880v30M936 880v30M1040 800v30" stroke="#5B636C" stroke-width="10"/>
+        <ellipse cx="544" cy="952" rx="560" ry="40" fill="#121519"/>
+      </svg>
+      <div class="ana"><div class="anabox"></div><div class="anat"><i></i><span id="anal">BELT · ANALYSIS</span><b></b></div><div class="anav" id="anav">BED MESH: —</div></div>
+      <div class="sjob hide" id="sjob">
+        <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="lab" id="joblab">PRINT</span><span id="jobpct"></span></div>
+          <span id="jobname">No active job</span>
+          <div class="prog"><i id="jobbar" style="width:0"></i></div><span class="sub" id="series" style="color:var(--warn)"></span>
+          <div class="jkv"><span>REMAINING <b id="left">–</b></span><span>ELAPSED <b id="dur">–</b></span><span>LAYER <b id="layer">–</b></span></div></div></div>
+        <div class="row"><button class="btn g din hide" id="b-pause">PAUSE</button><button class="btn din hide" id="b-resume">RESUME</button><button class="btn r din hide" id="b-cancel">CANCEL</button></div>
       </div>
-      <div class="card">
-        <span class="lab din">TEMPERATURY</span>
-        <div class="temps hx" id="hexy"><div><span class="t">DYSZA <span id="noz"></span></span><b id="te" class="din">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="cel °C"></div>
-          <div><span class="t" id="bedlbl">PAS</span><b id="tb" class="din">–</b><input class="tin" data-h="heater_bed" inputmode="numeric" placeholder="cel °C"></div>
-          <div><span class="t">KOMORA</span><b id="tc" class="din">–</b><span class="t">&nbsp;</span></div></div>
-        <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">WYŁĄCZ GRZANIE</button></div>
-        <div class="row"><button class="btn g din" id="b-light">OŚWIETLENIE</button></div>
-      </div>
-      <div class="card hide" id="sbanner" style="cursor:pointer;border-color:#E0A33A"><span class="lab din" style="color:#E0A33A" id="sbannert">PRZEGLĄD</span><span class="sub">Czas na przegląd okresowy. Dotknij, żeby zobaczyć szczegóły.</span></div>
-      <div class="card hide" id="tbanner" style="cursor:pointer;border-color:#E0A33A"><span class="lab din" style="color:#E0A33A">TEST MASZYNY W TOKU</span><span class="sub" id="tbannert">Przejdź do zakładki Serwis, żeby odpowiadać na pytania testu.</span></div>
-      <div class="card spoolcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="lab din">SZPULA FILAMENTU</span><span class="sub sz-mat"></span></div>
-        <span class="din" style="font-size:40px;line-height:1"><span class="sz-g">–</span></span>
-        <div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div class="sz-bar" style="height:100%;width:0;background:var(--accent)"></div></div>
-        <div class="row" style="flex-wrap:wrap"><button class="btn din sz-new">NOWA SZPULA</button><button class="btn g din sz-set">USTAW ILE ZOSTAŁO</button></div></div>
-      <div class="card"><span class="lab din">GODZINY PRACY</span>
-        <span class="din" style="font-size:56px;line-height:1"><span id="hours">–</span><span style="font-size:24px;color:var(--muted)"> h</span></span></div>
-      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="lab din">OSTATNIE KOMUNIKATY</span><button class="btn din hide" id="msgclr" style="padding:6px 12px;font-size:12px">WYCZYŚĆ</button></div><div id="msgs"><div class="empty">Brak komunikatów.</div></div></div>
+      <div class="temps hx" id="hexy"><div><span class="t">NOZZLE <span id="noz"></span></span><b id="te">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="target °C"></div>
+        <div><span class="t" id="bedlbl">BELT</span><b id="tb">–</b><input class="tin" data-h="heater_bed" inputmode="numeric" placeholder="target °C"></div>
+        <div><span class="t">CHAMBER</span><b id="tc">–</b><span class="tsub">PASSIVE</span></div></div>
+    </section>
+    <div class="rcol">
+      <section class="win" id="w-cam">
+        <div class="wt"><span><i>■</i> CAM 01 · CHAMBER</span><span class="live">● LIVE</span></div>
+        <div class="cam" id="cam">No camera</div>
+      </section>
+      <section class="win" id="w-tele">
+        <div class="wt"><span><i>■</i> TELEMETRY</span><span class="wr">R.03</span></div>
+        <div class="tele" id="tele"></div>
+        <div class="card hide" id="sbanner"><span class="lab" id="sbannert">MAINTENANCE</span><span class="sub">Periodic maintenance is due. Tap for details.</span></div>
+        <div class="card hide" id="tbanner"><span class="lab">MACHINE TEST IN PROGRESS</span><span class="sub" id="tbannert">Go to Service to answer the test questions.</span></div>
+        <div class="tbtn"><button class="btn din" id="b-files">START PRINT</button><button class="btn g din" id="b-light">LIGHTS</button></div>
+      </section>
     </div>
+    <span id="hours" class="hide">–</span>
   </section>
 
-  <section id="t-pliki" class="col hide">
-    <div id="drop">Przeciągnij tutaj plik G-code albo <label style="color:var(--accent);cursor:pointer;text-decoration:underline">wybierz z dysku<input type="file" id="up" accept=".gcode,.g,.gco" hidden></label><div class="sub" style="margin-top:6px">Tylko pliki z <b>[r]evo Slicer</b> i <b>Orca Slicer</b>.</div></div>
-    <div class="card hide" id="qcard"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="lab din">KOLEJKA WYDRUKÓW</span><span class="sub" id="qsum"></span></div>
-      <span class="sub" id="qinfo"></span>
-      <div class="files" id="qlist"></div>
-      <div class="row"><button class="btn din" id="qstart">DRUKUJ KOLEJKĘ</button><button class="btn r din" id="qclear">WYCZYŚĆ</button></div></div>
-    <div class="files" id="files"></div>
+  <section id="t-pliki" class="ofiles hide">
+    <section class="win"><div class="wt"><span><i>■</i> FILE LIBRARY</span><span class="wr" id="fcount"></span></div>
+      <div class="fhead"><span></span><span>NAME</span><span>SLICER</span><span>MATERIAL</span><span>NOZZLE</span><span>TIME</span><span>FILAMENT</span><span></span></div>
+      <div class="flist" id="files"></div></section>
+    <div class="rcol">
+      <section class="win"><div class="wt"><span><i>■</i> UPLINK</span><span class="wr">DRAG &amp; DROP</span></div>
+        <label id="drop"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5AA9E6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>DROP G-CODE HERE</b><span>[r]evo Slicer and Orca Slicer files only · or click to choose</span><input type="file" id="up" accept=".gcode,.g,.gco" hidden></label></section>
+      <section class="win hide" id="qcard"><div class="wt"><span><i>■</i> PRINT QUEUE</span><span class="wr" id="qsum"></span></div>
+        <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px"><span class="sub" id="qinfo"></span><div class="flist" id="qlist"></div>
+        <div class="row"><button class="btn din" id="qstart">PRINT QUEUE</button><button class="btn r din" id="qclear">CLEAR</button></div></div></section>
+      <section class="win" style="flex:1"><div class="wt"><span><i>■</i> PRE-FLIGHT CHECK</span><span class="wr" id="pfname">SELECT A FILE</span></div>
+        <div class="pfc" id="pfc"><div class="empty">Select a file from the library.</div></div>
+        <div class="tbtn" style="grid-template-columns:120px 1fr"><button class="btn g din" id="pfq" disabled>+ QUEUE</button><button class="btn din" id="pfgo" disabled>▸ LAUNCH PRINT</button></div></section>
+    </div>
   </section>
-
   <section id="t-historia" class="col hide">
+    <section class="win"><div class="wt"><span><i>■</i> MISSION LOG · LAST 24 H</span><span class="wr" id="mlnow"></span></div>
+      <div class="mlog"><div class="mlr"><span>PRINTING</span><span>HEATING</span><span>MAINTENANCE</span><span>ERRORS</span><span>UPLINK</span></div>
+        <div class="mlc" id="mlc"></div><div class="mlx" id="mlx"></div></div></section>
+    <div class="ohist">
+      <section class="win"><div class="wt"><span><i>■</i> 30-DAY STATISTICS</span><span class="wr">VERIFIED LOG</span></div><div class="st30" id="st30"></div></section>
+      <section class="win"><div class="wt"><span><i>■</i> RECENT JOBS</span><span class="wr" id="histsum"></span></div><div class="jobs" id="histlist"><div class="empty">Wczytuję…</div></div></section>
+    </div>
     <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="lab din">STATYSTYKI MASZYNY</span>
       <span class="row" style="gap:6px"><button class="btn din" data-sm="godz">GODZINY</button><button class="btn din" data-sm="fil">FILAMENT</button><button class="btn din" data-sm="ok">UDANE %</button></span></div>
       <div id="stkpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div>
@@ -193,8 +334,7 @@ nav.tabs svg{width:20px;height:20px}
       <div id="klist" class="sub"></div>
       <form id="kform" class="hide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px"></form>
       <span class="sub">Filament: zużycie × cena za kg. Prąd: zmierzona moc grzałek w trakcie druku + elektronika. Szacunek – do wyceny detali.</span></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="lab din">HISTORIA WYDRUKÓW</span><span class="sub" id="histsum"></span></div>
-      <div class="files" id="histlist"><div class="empty">Wczytuję…</div></div></div>
+    </div>
     <div class="card hide" id="camcard"><span class="lab din">KAMERA – OSTATNI WYDRUK</span>
       <span class="sub">Zdjęcie po pierwszej warstwie i – jeśli wystąpiła – nagła zmiana obrazu (np. oderwany wydruk).</span>
       <div id="camphotos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div></div>
@@ -204,32 +344,24 @@ nav.tabs svg{width:20px;height:20px}
       <div class="files" id="tllist"></div></div>
   </section>
 
-  <section id="t-ruch" class="grid hide">
-    <div class="col">
-      <div class="card"><span class="lab din">POZYCJA</span>
-        <div class="kv"><div><span class="lab din">X</span><b id="px" class="din">–</b></div><div><span class="lab din">Y</span><b id="py" class="din">–</b></div><div><span class="lab din">Z</span><b id="pz" class="din">–</b></div></div>
-        <span class="sub" id="homed">Osie nie są zbazowane.</span>
-        <div class="row"><button class="btn din" data-g="G28">BAZUJ WSZYSTKO</button><button class="btn g din" data-g="G28 X">X</button><button class="btn g din" data-g="G28 Y">Y</button><button class="btn g din" data-g="G28 Z">Z</button></div>
-        <div class="row"><button class="btn g din" data-g="CQGL">POZIOMOWANIE BRAMY</button><button class="btn g din" data-g="M84">ZWOLNIJ SILNIKI</button></div>
-      </div>
-      <div class="card"><span class="lab din">KROK</span>
-        <div class="row" id="steps"><button class="btn g din" data-s="0.1">0.1</button><button class="btn g din" data-s="1">1</button><button class="btn g din on" data-s="10">10</button><button class="btn g din" data-s="50">50</button><button class="btn g din" data-s="100">100 mm</button></div>
-        <div id="jog" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-          <button class="btn g din" data-a="X" data-d="-1">X −</button><button class="btn g din" data-a="Y" data-d="1">Y +</button><button class="btn g din" data-a="X" data-d="1">X +</button>
-          <button class="btn g din" data-a="Z" data-d="1">Z +</button><button class="btn g din" data-a="Y" data-d="-1">Y −</button><button class="btn g din" data-a="Z" data-d="-1">Z −</button>
-        </div>
-      </div>
-    </div>
-    <div class="col">
-      <div class="card belt-only"><span class="lab din">PAS</span>
-        <span class="sub">Przesuw pasa o wybrany krok (dodatni = do przodu).</span>
-        <div class="row"><button class="btn g din" data-belt="-1">◂ COFNIJ</button><button class="btn g din" data-belt="1">NAPRZÓD ▸</button></div>
-        <div class="row"><button class="btn g din" data-g="CLEAR_BELT">WYSUŃ WYDRUK (100 mm)</button><button class="btn g din" data-g="CLEAR_BELT_200">200 mm</button></div>
-      </div>
-      <div class="card"><span class="lab din" style="color:var(--err)">ZATRZYMANIE AWARYJNE</span>
-        <span class="sub">Przytrzymaj przycisk przez 1 sekundę. Maszyna natychmiast zatrzyma silniki i grzanie.</span>
-        <button class="btn din" id="estop" style="background:var(--err);color:#fff;height:64px;position:relative;overflow:hidden"><span id="estopfill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.35)"></span><span style="position:relative">E-STOP · PRZYTRZYMAJ</span></button>
-      </div>
+  <section id="t-ruch" class="omot hide">
+    <section class="win"><div class="wt"><span><i>■</i> MOTION CONTROL</span><span class="wr" id="homed">AXES NOT HOMED</span></div>
+      <div class="axt"><div><span id="pxl">X · LIMIT –</span><b id="px">–</b><s><i id="pxb"></i></s></div><div><span id="pyl">Y · LIMIT –</span><b id="py">–</b><s><i id="pyb"></i></s></div><div><span id="pzl">Z · LIMIT –</span><b id="pz">–</b><s><i id="pzb"></i></s></div></div>
+      <div class="jogw"><div class="cross" id="jog"><span></span><button data-a="Y" data-d="1">Y+</button><span></span><button data-a="X" data-d="-1">X−</button><button class="hm" data-g="G28">HOME</button><button data-a="X" data-d="1">X+</button><span></span><button data-a="Y" data-d="-1">Y−</button><span></span></div>
+        <div class="zcol" id="jogz"><button data-a="Z" data-d="1">Z+</button><button data-a="Z" data-d="-1">Z−</button></div></div>
+      <div class="row stp" id="steps"><button class="btn g din" data-s="0.1">0.1</button><button class="btn g din" data-s="1">1</button><button class="btn g din on" data-s="10">10</button><button class="btn g din" data-s="50">50</button><button class="btn g din" data-s="100">100</button></div>
+      <div class="tbtn" style="grid-template-columns:repeat(3,1fr)"><button class="btn g din belt-only" data-g="CLEAR_BELT">BELT ▸ EJECT</button><button class="btn g din" data-g="M84">MOTORS OFF</button><button class="btn g din" data-g="CQGL">QUAD LEVEL</button></div>
+    </section>
+    <div class="rcol">
+      <section class="win"><div class="wt"><span><i>■</i> HOMING</span><span class="wr">G28</span></div>
+        <div class="row" style="padding:14px"><button class="btn din" data-g="G28">HOME ALL</button><button class="btn g din" data-g="G28 X">X</button><button class="btn g din" data-g="G28 Y">Y</button><button class="btn g din" data-g="G28 Z">Z</button></div></section>
+      <section class="win belt-only"><div class="wt"><span><i>■</i> BELT</span><span class="wr">STEP = SELECTED</span></div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:8px"><span class="sub">Belt moves by the selected step (positive = forward).</span>
+        <div class="row"><button class="btn g din" data-belt="-1">◂ BACK</button><button class="btn g din" data-belt="1">FORWARD ▸</button></div>
+        <div class="row"><button class="btn g din" data-g="CLEAR_BELT">EJECT PRINT (100 mm)</button><button class="btn g din" data-g="CLEAR_BELT_200">200 mm</button></div></div></section>
+      <section class="win"><div class="wt"><span><i>■</i> EMERGENCY STOP</span><span class="wr" style="color:#FF3B3B">HOLD 1 S</span></div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:8px"><span class="sub">Hold the button for 1 second. The machine stops motors and heaters immediately.</span>
+        <button class="btn din" id="estop" style="background:var(--err);border-color:var(--err);color:#fff;height:64px;position:relative;overflow:hidden"><span id="estopfill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.35)"></span><span style="position:relative">E-STOP · HOLD</span></button></div></section>
     </div>
   </section>
 
@@ -239,7 +371,7 @@ nav.tabs svg{width:20px;height:20px}
         <span class="sub" id="fhint">Dysza musi być nagrzana (min. 180°C). Wybierz preset na Pulpicie albo wpisz temperaturę.</span>
         <div class="temps" style="grid-template-columns:1fr 1fr"><div><span class="t">DYSZA</span><b id="fe" class="din">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="cel °C"></div>
           <div><span class="t">ZAMONTOWANA</span><b id="fn" class="din">–</b><span class="t" id="fnt">&nbsp;</span></div></div>
-        <div class="row"><button class="btn din" data-g="LOAD_FILAMENT">ZAŁADUJ FILAMENT</button><button class="btn g din" data-g="UNLOAD_FILAMENT">WYŁADUJ FILAMENT</button></div>
+        <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">WYŁĄCZ GRZANIE</button></div><div class="row"><button class="btn din" data-g="LOAD_FILAMENT">ZAŁADUJ FILAMENT</button><button class="btn g din" data-g="UNLOAD_FILAMENT">WYŁADUJ FILAMENT</button></div>
       </div>
       <div class="card spoolcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="lab din">SZPULA FILAMENTU</span><span class="sub sz-mat"></span></div>
         <span class="din" style="font-size:40px;line-height:1"><span class="sz-g">–</span></span>
@@ -268,7 +400,7 @@ nav.tabs svg{width:20px;height:20px}
       <canvas id="mesh" style="width:100%;aspect-ratio:1.2;background:#0A0B0D;border-radius:12px"></canvas>
       <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)"><span id="mmin">–</span><span style="flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#5BA8FF,#3ED663,#F0A04B,#FF4D52)"></span><span id="mmax">–</span></div>
     </div></div>
-    <div class="col"><div class="card"><span class="lab din">WYNIK</span>
+    <div class="col"><div class="card"><span class="lab din">ANALYSIS</span>
       <div class="kv"><div><span class="lab din">ROZRZUT</span><b id="mrange" class="din">–</b></div><div><span class="lab din">MIN</span><b id="mlo" class="din">–</b></div><div><span class="lab din">MAX</span><b id="mhi" class="din">–</b></div></div>
       <span class="sub" id="mhint"></span></div>
       <div class="card"><span class="lab din">PROFILE</span><div class="row" id="mprof"></div>
@@ -280,49 +412,54 @@ nav.tabs svg{width:20px;height:20px}
 
   <section id="t-biblioteka" class="col hide"><div id="lib"></div></section>
 
-  <section id="t-konsola" class="col hide">
-    <div id="log"></div>
-    <form class="cmd" id="cmdf"><input id="cmd" placeholder="Wpisz polecenie G-code, np. G28 albo M115" autocomplete="off"><button class="btn din">WYŚLIJ</button></form>
+  <section id="t-konsola" class="okon hide">
+    <section class="win"><div class="wt"><span><i>■</i> CONSOLE</span><span class="wr">KLIPPER · LIVE</span></div>
+      <div id="log"></div>
+      <form class="cmd" id="cmdf" style="padding:10px"><input id="cmd" placeholder="Enter a G-code command, e.g. G28 or M115" autocomplete="off"><button class="btn din">SEND</button></form></section>
+    <section class="win"><div class="wt"><span><i>■</i> MACROS</span><span class="wr">ONE TAP</span></div>
+      <div class="mac"><button class="btn g din" data-g="G28">G28</button><button class="btn g din" data-g="CQGL">CQGL · GANTRY LEVEL</button><button class="btn g din" data-g="BED_MESH_CALIBRATE">BED_MESH_CALIBRATE</button><button class="btn g din belt-only" data-g="CLEAR_BELT">CLEAR_BELT</button><button class="btn g din" data-g="LOAD_FILAMENT">LOAD_FILAMENT</button><button class="btn g din" data-g="UNLOAD_FILAMENT">UNLOAD_FILAMENT</button><button class="btn g din" data-g="M115">M115</button><button class="btn g din" data-g="GET_POSITION">GET_POSITION</button></div></section>
   </section>
 
-  <section id="t-info" class="col hide">
-    <div class="card" id="tcard"><div style="display:flex;justify-content:space-between;gap:8px"><span class="lab din" id="tstep">TEST MASZYNY</span><span class="lab din" id="teta"></span></div>
-        <div class="prog"><i id="tbar" style="width:0"></i></div><span class="sub" id="tleft"></span>
-        <img id="timg" src="test/intro.png" alt="" style="width:100%;max-width:440px;align-self:center;background:#0E0F11;border:1px solid var(--line);border-radius:12px">
-        <b id="tname" class="din" style="font-size:20px;letter-spacing:.06em"></b><span id="tq" style="font-weight:600"></span><span id="tdesc" class="sub" style="white-space:pre-line"></span><span id="tnote" style="color:#E0A33A;white-space:pre-line"></span>
-        <div class="row" id="tbtn"></div></div>
-    <div class="card" style="border-color:#E0A33A"><span class="lab din" style="color:#E0A33A">MAM PROBLEM</span>
+  <section id="t-info" class="osvc hide">
+<div class="col">    <div class="card">
+      <span class="lab din">MISSION SUPPORT · REVOTECH SERVICE</span>
+      <span class="din" style="font-size:26px">+48 512 960 411</span>
+      <span style="font-size:14px;color:#C9CDD2">biuro@revo3d.pl · pon–pt 9:00–17:00</span>
+      <div class="row"><a class="btn din" id="contact" href="#">POPROŚ O KONTAKT</a></div>
+    </div>
+    <div class="card" style="border-color:#E0A33A"><span class="lab din" style="color:#E0A33A">REPORT ISSUE</span>
       <span class="sub">Wyślij zgłoszenie do serwisu Revotech prosto z panelu. Maszyna dołączy ostatni błąd, log i zdjęcie z kamery.</span>
       <div class="row" id="pkat" style="flex-wrap:wrap"></div>
       <textarea id="popis" class="tin" rows="3" placeholder="Opis (nieobowiązkowy)" style="width:100%;resize:vertical"></textarea>
       <input id="ptel" class="tin" type="tel" placeholder="Telefon do kontaktu (nieobowiązkowy)" style="width:100%">
       <div class="row"><button class="btn din" id="psend" disabled style="background:#E0A33A;color:#0E0F11">WYŚLIJ ZGŁOSZENIE</button></div></div>
-    <div class="card">
-      <span class="lab din">SERWIS REVOTECH</span>
-      <span class="din" style="font-size:26px">+48 512 960 411</span>
-      <span style="font-size:14px;color:#C9CDD2">biuro@revo3d.pl · pon–pt 9:00–17:00</span>
-      <div class="row"><a class="btn din" id="contact" href="#">POPROŚ O KONTAKT</a></div>
-    </div>
-    <div class="card"><span class="lab din">LICENCJA</span>
-      <div id="licbox" class="sub">…</div></div>
-    <div class="card"><span class="lab din">ORCA SLICER</span>
+    <div class="card"><span class="lab din">SLICER LINK</span>
       <span class="sub">Revo OS ściśle współpracuje z Orca Slicer: profile Revotech (drukarka, druk, filamenty, stół z logo) i wysyłanie wydruków prosto na maszynę. Klucz widzi tylko kierownik i serwis.</span>
       <div id="orcabox" class="sub">Zaloguj się jako kierownik, żeby zobaczyć komendy.</div><button class="btn g din" id="orcashow">POKAŻ KOMENDY POŁĄCZENIA</button></div>
-    <div class="card"><span class="lab din">OPERATORZY</span>
+</div>
+<div class="col">    <div class="card"><span class="lab din">CREW</span>
       <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Pierwszy dodany operator jest kierownikiem – tylko kierownik dodaje i usuwa operatorów.</span>
       <div id="oplist"></div>
       <form id="opform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">
         <input name="imie" placeholder="Imię i nazwisko" required><input name="login" placeholder="login (np. jan.k)" required pattern="[a-z0-9._-]{2,24}">
         <input name="pin" placeholder="PIN 4–8 cyfr" required inputmode="numeric" pattern="[0-9]{4,8}"><select name="rola"><option value="operator">operator</option><option value="kierownik">kierownik</option></select>
         <button class="btn din" style="background:var(--ok);color:#0E0F11">DODAJ</button></form></div>
+    <div class="card"><span class="lab din">LICENSE</span>
+      <div id="licbox" class="sub">…</div></div>
     <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
       <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
       <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
-    <div class="card"><span class="lab din">SYSTEM</span><div id="sysinfo" class="sub">Wczytuję…</div></div>
-    <div class="card"><span class="lab din">PRZEGLĄDY OKRESOWE</span>
+</div>
+<div class="col">    <div class="card"><span class="lab din">SYSTEM</span><div id="sysinfo" class="sub">Wczytuję…</div></div>
+    <div class="card" id="tcard"><div style="display:flex;justify-content:space-between;gap:8px"><span class="lab din" id="tstep">TEST MASZYNY</span><span class="lab din" id="teta"></span></div>
+        <div class="prog"><i id="tbar" style="width:0"></i></div><span class="sub" id="tleft"></span>
+        <img id="timg" src="test/intro.png" alt="" style="width:100%;max-width:440px;align-self:center;background:#0E0F11;border:1px solid var(--line);border-radius:12px">
+        <b id="tname" class="din" style="font-size:20px;letter-spacing:.06em"></b><span id="tq" style="font-weight:600"></span><span id="tdesc" class="sub" style="white-space:pre-line"></span><span id="tnote" style="color:#E0A33A;white-space:pre-line"></span>
+        <div class="row" id="tbtn"></div></div>
+    <div class="card"><span class="lab din">MAINTENANCE</span>
       <span class="sub">Liczone z godzin pracy maszyny. Po wykonaniu przeglądu kliknij ZROBIONE, licznik zacznie od zera.</span>
       <div id="serwis"><div class="empty">Wczytuję…</div></div></div>
-    <div class="card"><span class="lab din">NARZĘDZIA SERWISOWE</span>
+    <div class="card"><span class="lab din">SERVICE TOOLS</span>
       <span class="sub">Wszystkie ważne komendy jako przyciski. Zmiany w maszynie pytają o potwierdzenie, odczyty pokazują wynik od razu. Widać tylko komendy, które ta maszyna zna.</span>
       <div id="tools"><div class="empty">Wczytuję…</div></div>
       <pre id="toolout" class="hide" style="margin:0;background:#0A0B0D;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;color:#C9CDD2"></pre></div>
@@ -333,6 +470,8 @@ nav.tabs svg{width:20px;height:20px}
       <div class="row"><button class="btn r din" id="reboot">RESTART CAŁEGO SYSTEMU</button></div>
     </details>
     <button id="admin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z"/></svg>Panel administratora</button>
+  
+</div>
   </section>
 </main>
 
@@ -343,12 +482,12 @@ nav.tabs svg{width:20px;height:20px}
 </dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
-<dialog id="opdlg" style="max-width:440px"><h3 class="din" id="lgt" style="margin:0 0 6px;letter-spacing:.1em">ZALOGUJ SIĘ</h3>
+<dialog id="opdlg" style="max-width:520px"><div class="wt" style="margin:-22px -22px 18px"><span><i>■</i> CREW SIGN-IN</span><span class="wr">LOCAL NETWORK ONLY</span></div><h3 class="din" id="lgt" style="margin:0 0 6px;letter-spacing:.14em;font-size:30px">[r]evo PANEL</h3>
   <div class="sub" id="lgsub" style="margin-bottom:10px"></div>
   <div id="opbtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
   <form id="oppin" class="hide" style="margin-top:12px;display:flex;gap:8px"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" required style="flex:1"><button class="btn din" style="background:var(--ok);color:#0E0F11">ZALOGUJ</button></form>
   <form id="opfirst" class="hide" style="margin-top:12px;display:grid;gap:8px"><input name="imie" placeholder="Imię i nazwisko kierownika" required><input name="login" placeholder="login (np. jan.k)" required pattern="[a-z0-9._-]{2,24}"><input name="pin" type="password" inputmode="numeric" placeholder="PIN 4–8 cyfr" required pattern="[0-9]{4,8}"><button class="btn din" style="background:var(--ok);color:#0E0F11">UTWÓRZ KIEROWNIKA</button></form>
-  <div id="operr" class="sub" style="color:var(--err);margin-top:8px"></div></dialog>
+  <div id="operr" class="sub" style="color:var(--err);margin-top:8px"></div><div style="font-family:var(--mono);font-size:11px;color:#5E7586;text-align:center;margin-top:8px">LOCAL NETWORK ONLY · NO CLOUD ACCOUNT</div></dialog>
 <div id="toast"></div>
 
 <script>
@@ -480,7 +619,7 @@ function updFlow(){const lim=flowLimit();document.querySelectorAll("#elen button
 document.querySelectorAll("#elen button,#etime button").forEach(b=>b.addEventListener("click",()=>setTimeout(updFlow)));setInterval(updFlow,2000);
 const sel=box=>document.querySelector(box+" .on")?.dataset;
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=b.dataset.g.replace(/\\n/g,"\n");toast("Wysyłam: "+b.textContent.trim());gc(g)});
-document.querySelectorAll("#jog button").forEach(b=>b.onclick=()=>{const st=+sel("#steps").s,ax=b.dataset.a,f=ax==="Z"?600:6000;
+document.querySelectorAll("#jog button[data-a],#jogz button").forEach(b=>b.onclick=()=>{const st=+sel("#steps").s,ax=b.dataset.a,f=ax==="Z"?600:6000;
   gc(`G91\nG1 ${ax}${st*b.dataset.d} F${f}\nG90`)});
 document.querySelectorAll("[data-belt]").forEach(b=>b.onclick=()=>{const st=+sel("#steps").s*b.dataset.belt;gc(`MANUAL_STEPPER STEPPER=${cfg.belt_stepper||"belt_drives"} SET_POSITION=0 MOVE=${st} SPEED=50`)});
 document.querySelectorAll("[data-ext]").forEach(b=>b.onclick=()=>{
@@ -516,9 +655,9 @@ function drawMesh(pts,name,active,mn,mx){
   $("meshlab").textContent="MAPA WYSOKOŚCI"+(name?" · "+name.toUpperCase()+(active?" (aktywna)":" (zapisana)"):"");
   if(!pts.length||!pts[0].length){x.fillStyle="#6E747C";x.font="14px Inter,sans-serif";x.textAlign="center";x.fillText("Brak mapy – wykonaj nowy pomiar.",r.width/2,r.height/2);["mrange","mlo","mhi","mmin","mmax"].forEach(i=>$(i).textContent="–");return}
   const flat=pts.flat(),lo=Math.min(...flat),hi=Math.max(...flat),rg=hi-lo||1e-6,rows=pts.length,cols=pts[0].length,pad=8,w=(r.width-2*pad)/cols,h=(r.height-2*pad)/rows;
-  const stops=[[91,168,255],[62,214,99],[240,160,75],[255,77,82]];const col=v=>{const t=(v-lo)/rg*3,i=Math.min(2,Math.floor(t)),f=t-i,a=stops[i],b=stops[i+1];return`rgb(${a.map((q,k)=>Math.round(q+(b[k]-q)*f)).join(",")})`};
+  const stops=[[27,58,92],[90,169,230],[255,179,71],[255,90,60]];const col=v=>{const t=(v-lo)/rg*3,i=Math.min(2,Math.floor(t)),f=t-i,a=stops[i],b=stops[i+1];return`rgb(${a.map((q,k)=>Math.round(q+(b[k]-q)*f)).join(",")})`};
   for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){const v=pts[yy][xx],X=pad+xx*w,Y=pad+(rows-1-yy)*h;x.fillStyle=col(v);x.fillRect(X+1,Y+1,w-2,h-2);
-    if(w>34&&h>20){x.fillStyle="rgba(0,0,0,.75)";x.font="11px Inter,sans-serif";x.textAlign="center";x.fillText(v.toFixed(3),X+w/2,Y+h/2+4)}}
+    if(w>34&&h>20){x.fillStyle=(v-lo)/rg>.55?"#0A0E12":"#EAF2F8";x.font="12px 'Share Tech Mono',monospace";x.textAlign="center";x.fillText(v.toFixed(3),X+w/2,Y+h/2+4)}}
   $("mrange").textContent=(hi-lo).toFixed(3)+" mm";$("mlo").textContent=lo.toFixed(3);$("mhi").textContent=hi.toFixed(3);$("mmin").textContent=lo.toFixed(3);$("mmax").textContent=hi.toFixed(3);
   $("mhint").textContent=(hi-lo)<0.15?"Stół płaski – w normie.":(hi-lo)<0.3?"Akceptowalnie, siatka skompensuje.":"Duży rozrzut – sprawdź mocowanie taśmy/stołu albo zadzwoń do serwisu.";
 }
@@ -559,20 +698,35 @@ $("b-cancel").onclick=()=>ask("ANULOWAĆ DRUK?","Druk zostanie przerwany i nie d
 document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{const g=`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${b.dataset.e}\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${b.dataset.b}`;
   post("/printer/gcode/script?script="+encodeURIComponent(g)).then(()=>toast(+b.dataset.e?`Nagrzewanie: dysza ${b.dataset.e}°C, pas ${b.dataset.b}°C`:"Grzanie wyłączone")).catch(e=>toast(e.message))});
 $("b-light").onclick=()=>post("/printer/gcode/script?script="+encodeURIComponent(`SET_PIN PIN=${cfg.light_pin} VALUE=${lightOn?0:1}`)).catch(e=>toast(e.message));
+let FSEL=null;
+function askPrint(p){ask("DRUKOWAĆ?",esc(p)+`<br>Maszyna sprawdzi zgodność dyszy przed startem.${(()=>{const m=meta[p+"#m"],need=m&&m.filament_weight_total;return need&&SZ&&SZ.zostalo_g!=null&&need>SZ.zostalo_g?`<div style="color:#E0A33A;margin-top:10px">Może zabraknąć filamentu: plik potrzebuje ok. ${Math.round(need)} g, na szpuli ok. ${Math.round(SZ.zostalo_g)} g.</div>`:""})()}
+      <div class="${BELT?"":"hide"}" style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" inputmode="numeric" class="tin" style="width:90px"><span class="sub">przy kilku sztukach pas wysuwa wydruk między nimi</span></div>`,
+      ()=>startJob(p,Math.max(1,Math.min(99,parseInt($("ile").value)||1))))}
+function selFile(p){FSEL=p;document.querySelectorAll("#files .fr").forEach(r=>r.classList.toggle("on",r.dataset.f===p));const m=meta[p+"#m"]||{};
+  const ok="#3ED663",w="#FFB347",nz=m.nozzle_diameter,cur=nozzle?parseFloat(String(nozzle)):null,match=nz&&cur?Math.abs(nz-cur)<.01:null;
+  const need=m.filament_weight_total,left=SZ&&SZ.zostalo_g;
+  const rows=[["NOZZLE",nz?`Ø${nz}${match===false?" ≠ Ø"+cur:match?" · MATCH":""}`:"—",match===false?w:match?ok:"#DDE6EE"],
+    ["FILAMENT",need?(left!=null?`${Math.round(left)} g / ${Math.round(need)} g NEEDED`:`${Math.round(need)} g NEEDED`):"—",need&&left!=null&&need>left?w:ok],
+    ["MATERIAL",m.filament_type||"—","#DDE6EE"],["TIME",m.estimated_time?fmt(m.estimated_time):"—","#DDE6EE"],["SLICER",zrodlo(m)||"—","#DDE6EE"]];
+  $("pfname").textContent=p.replace(/\.gcode$/,"").toUpperCase().slice(0,28);
+  $("pfc").innerHTML=rows.map(([k,v,c])=>`<div><span>${k}</span><b style="color:${c}">${esc(String(v))}</b></div>`).join("");
+  $("pfgo").disabled=$("pfq").disabled=false}
+$("pfgo").onclick=()=>FSEL&&askPrint(FSEL);$("pfq").onclick=()=>FSEL&&qAdd([FSEL]);
 async function loadFiles(){
   const box=$("files");box.innerHTML='<div class="empty">Wczytuję…</div>';
   try{const l=(await j("/server/files/list?root=gcodes")).result.sort((a,b)=>b.modified-a.modified);
+    $("fcount").textContent=l.length+" FILES";
     if(!l.length){box.innerHTML='<div class="empty">Brak plików. Wyślij plik z Orca Slicer albo przeciągnij go tutaj.</div>';return}
-    box.innerHTML=l.map((f,i)=>`<div class="file"><img id="th${i}" src="logo.png" alt=""><div class="i"><span class="n">${esc(f.path.replace(/\.gcode$/,""))}</span><span class="sub" id="fi${i}">${new Date(f.modified*1000).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})}</span></div>
-      <div class="a"><button class="btn din" data-p="${esc(f.path)}">DRUKUJ</button><button class="btn din" data-q="${esc(f.path)}" title="Dodaj do kolejki">+ KOLEJKA</button><button class="btn r din" data-d="${esc(f.path)}" title="Usuń">✕</button></div></div>`).join("");
-    l.forEach(async(f,i)=>{const u=await thumbFor(f.path);if(u)$("th"+i).src=u;const m=meta[f.path+"#m"];
-      if(m){const bits=[zrodlo(m),m.estimated_time?fmt(m.estimated_time):"",m.filament_type||"",m.nozzle_diameter?"Ø"+m.nozzle_diameter:""].filter(Boolean);if(bits.length)$("fi"+i).textContent=bits.join(" · ")}});
-    box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ?",esc(b.dataset.p)+`<br>Maszyna sprawdzi zgodność dyszy przed startem.${(()=>{const m=meta[b.dataset.p+"#m"],need=m&&m.filament_weight_total;return need&&SZ&&SZ.zostalo_g!=null&&need>SZ.zostalo_g?`<div style="color:#E0A33A;margin-top:10px">Może zabraknąć filamentu: plik potrzebuje ok. ${Math.round(need)} g, na szpuli ok. ${Math.round(SZ.zostalo_g)} g.</div>`:""})()}
-      <div class="${BELT?"":"hide"}" style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" inputmode="numeric" class="tin" style="width:90px"><span class="sub">przy kilku sztukach pas wysuwa wydruk między nimi</span></div>`,
-      ()=>startJob(b.dataset.p,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
+    box.innerHTML=l.map((f,i)=>`<div class="fr" data-f="${esc(f.path)}"><em id="fk${i}"></em><b>${esc(f.path.replace(/\.gcode$/,""))}</b><span id="fs${i}">–</span><span id="fm${i}">–</span><span id="fn${i}">–</span><span id="ft${i}">–</span><span id="fg${i}">–</span>
+      <span class="fa"><button class="lnk" data-q="${esc(f.path)}" title="Dodaj do kolejki">+Q</button><button class="lnk" style="color:#FF6B6B" data-d="${esc(f.path)}" title="Usuń">✕</button></span></div>`).join("");
+    l.forEach(async(f,i)=>{await thumbFor(f.path);const m=meta[f.path+"#m"];if(!m)return;
+      $("fs"+i).textContent=zrodlo(m)||"–";$("fm"+i).textContent=m.filament_type||"–";$("ft"+i).textContent=m.estimated_time?fmt(m.estimated_time):"–";$("fg"+i).textContent=m.filament_weight_total?Math.round(m.filament_weight_total)+" g":"–";
+      const cur=nozzle?parseFloat(String(nozzle)):null,bad=m.nozzle_diameter&&cur&&Math.abs(m.nozzle_diameter-cur)>.01;
+      $("fn"+i).textContent=m.nozzle_diameter?"Ø"+m.nozzle_diameter+(bad?" ≠":""):"–";$("fn"+i).style.color=bad?"#FFB347":"";$("fk"+i).style.background=bad?"#FFB347":"#3ED663";if(i===0&&!FSEL)selFile(f.path)});
+    box.querySelectorAll(".fr").forEach(r=>{r.onclick=e=>{if(e.target.closest("button"))return;selFile(r.dataset.f)};r.ondblclick=()=>askPrint(r.dataset.f)});
     box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>qAdd([b.dataset.q]));
     box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>ask("USUNĄĆ PLIK?",esc(b.dataset.d),
-      ()=>j("/server/files/gcodes/"+enc(b.dataset.d),{method:"DELETE"}).then(()=>{toast("Usunięto");loadFiles()}).catch(e=>toast(e.message))));
+      ()=>j("/server/files/gcodes/"+enc(b.dataset.d),{method:"DELETE"}).then(()=>{toast("Usunięto");if(FSEL===b.dataset.d)FSEL=null;loadFiles()}).catch(e=>toast(e.message))));
   }catch(e){box.innerHTML='<div class="empty">Nie udało się wczytać plików.</div>'}
 }
 async function startJob(file,n){
@@ -617,17 +771,25 @@ function loadCamPhotos(){const z=agent&&agent.zdjecia;const items=[["pierwsza","
   $("camphotos").innerHTML=items.map(([k,t])=>{const x=z[k],u="/revo/zdjecie/"+encodeURIComponent(x.plik);
     return `<a href="${u}" target="_blank" style="display:grid;gap:6px;text-decoration:none;color:inherit"><img src="${u}" alt="" style="width:100%;border-radius:10px;border:1px solid ${k==="zmiana"?"#E0A33A":"var(--line)"}"><span class="lab din" style="${k==="zmiana"?"color:#E0A33A":""}">${t}</span><span class="sub">${esc(x.wydruk)} · ${new Date(x.at).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})}</span></a>`}).join("")}
 async function loadHist(){loadTL();loadCamPhotos();loadStats();const box=$("histlist");
-  try{const r=(await j("/server/history/list?limit=60&order=desc")).result,jobs=r.jobs||[];
-    const NAM={completed:["ZAKOŃCZONY","var(--ok)"],cancelled:["ANULOWANY","#E0A33A"],error:["BŁĄD","#FF4D52"],klippy_shutdown:["BŁĄD","#FF4D52"],klippy_disconnect:["PRZERWANY","#FF4D52"],interrupted:["PRZERWANY","#FF4D52"],in_progress:["TRWA","var(--accent)"]};
+  try{const r=(await j("/server/history/list?limit=200&order=desc")).result,jobs=r.jobs||[];
+    const NAM={completed:["COMPLETE","#3ED663"],cancelled:["ABORTED","#FF6B6B"],error:["ERROR","#FF6B6B"],klippy_shutdown:["ERROR","#FF6B6B"],klippy_disconnect:["INTERRUPTED","#FF6B6B"],interrupted:["INTERRUPTED","#FF6B6B"],in_progress:["IN PROGRESS","#5AA9E6"]};
+    const now=Date.now()/1000,d0=now-86400,pc=t=>Math.max(0,Math.min(100,(t-d0)/864));
+    $("mlnow").textContent="NOW "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    let bars=`<div class="mlb" style="top:${4*40+4}px;left:0;width:100%;background:rgba(62,214,99,.25)"></div>`;
+    for(const x of jobs){const st=x.start_time,en=x.end_time||(x.status==="in_progress"?now:st+(x.total_duration||0));if(en<d0)continue;
+      bars+=`<div class="mlb" style="top:4px;left:${pc(st)}%;width:${Math.max(.6,pc(en)-pc(st))}%;background:#5AA9E6"></div>`;
+      if(x.status!=="completed"&&x.status!=="in_progress")bars+=`<div class="mlb" style="top:${3*40+4}px;left:${pc(en)}%;width:1.2%;background:#FF3B3B"></div>`}
+    $("mlc").innerHTML=bars+'<div class="mlnowl"></div>';
+    $("mlx").innerHTML=Array.from({length:9},(_,i)=>`<span>${new Date((d0+i*10800)*1000).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span>`).join("");
+    const m30=jobs.filter(x=>x.start_time>now-30*86400&&x.status!=="in_progress"),ok=m30.filter(x=>x.status==="completed").length,
+      h=m30.reduce((a,x)=>a+(x.print_duration||0),0)/3600,fm=m30.reduce((a,x)=>a+(x.filament_used||0),0)/1000;
+    const T=[["PRINTS",m30.length],["SUCCESS RATE",m30.length?Math.round(ok/m30.length*100)+"%":"—"],["PRINT HOURS",Math.round(h)+" h"],["FILAMENT",Math.round(fm)+" m"],["FAILED",m30.length-ok],["AVG. PRINT",m30.length?fmt(h*3600/m30.length):"—"]];
+    $("st30").innerHTML=T.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("");
     if(!jobs.length){box.innerHTML='<div class="empty">Brak wydruków w historii.</div>';$("histsum").textContent="";return}
-    const ok=jobs.filter(x=>x.status==="completed").length,fil=jobs.reduce((a,x)=>a+(x.filament_used||0),0),tm=jobs.reduce((a,x)=>a+(x.print_duration||0),0);
-    $("histsum").textContent=`${jobs.length} ostatnich · ${ok} udanych · ${fmt(tm)} druku · ${(fil/1000).toFixed(0)} m filamentu`;
-    box.innerHTML=jobs.map((x,i)=>{const [n,c]=NAM[x.status]||[x.status.toUpperCase(),"var(--muted)"];const d=new Date(x.start_time*1000);
-      return `<div class="file"><img id="hth${i}" src="logo.png" alt=""><div class="i"><span class="n">${esc(x.filename.replace(/\.gcode$/,""))}</span>
-        <span class="sub">${d.toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})} · ${fmt(x.print_duration||0)} · ${((x.filament_used||0)/1000).toFixed(1)} m</span>
-        <span class="din" style="font-size:12px;letter-spacing:.1em;color:${c}">${n}</span></div>
-        <div class="a">${x.exists?`<button class="btn din" data-again="${esc(x.filename)}">DRUKUJ PONOWNIE</button>`:'<span class="sub">plik usunięty</span>'}</div></div>`}).join("");
-    jobs.forEach(async(x,i)=>{if(!x.exists)return;const u=await thumbFor(x.filename);if(u&&$("hth"+i))$("hth"+i).src=u});
+    const sh=jobs.slice(0,60);$("histsum").textContent=`J.${sh[sh.length-1].job_id.slice(-4).toUpperCase()} – J.${sh[0].job_id.slice(-4).toUpperCase()}`;
+    box.innerHTML=sh.map(x=>{const [n,c]=NAM[x.status]||[x.status.toUpperCase(),"#9FB1BF"];const bad=c==="#FF6B6B",g=x.metadata&&x.metadata.filament_weight_total;
+      return `<div class="jr${bad?" bad":""}"><span>J.${esc(x.job_id.slice(-4).toUpperCase())}</span><b>${esc(x.filename.replace(/\.gcode$/,""))}</b><span>${new Date(x.start_time*1000).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span><span>${fmt(x.print_duration||0)}</span><span>${g?Math.round(g)+" g":((x.filament_used||0)/1000).toFixed(1)+" m"}</span><span style="color:${c}">${n}</span>
+        <span>${x.exists?`<button class="lnk" data-again="${esc(x.filename)}">REPRINT</button>`:""}</span></div>`}).join("");
     box.querySelectorAll("[data-again]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ PONOWNIE?",esc(b.dataset.again)+`<div class="${BELT?"":"hide"}" style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" class="tin" style="width:90px"></div>`,
       ()=>startJob(b.dataset.again,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
   }catch(e){box.innerHTML='<div class="empty">Nie udało się wczytać historii.</div>'}}
@@ -822,6 +984,55 @@ document.querySelectorAll("#hexy>div").forEach(c=>{const w=c.clientWidth||150,h=
   let o='';for(let j=0;j<N;j++){let d=T*j/N,s=0;while(d>L[s]){d-=L[s];s++}const t=d/L[s];o+='<i style="left:'+((P[s][0]+(P[s+1][0]-P[s][0])*t)/w*100).toFixed(2)+'%;top:'+(P[s][1]+(P[s+1][1]-P[s][1])*t).toFixed(1)+'px"></i>'}
   c.insertAdjacentHTML("afterbegin",'<span class="hxd">'+o+'</span>')});
 window.orionHex=(i,temp,target,max)=>{const c=document.querySelectorAll("#hexy>div")[i];if(!c)return;const f=temp==null?0:Math.max(0,Math.min(1,temp/(target>0?target:max)));const on=Math.round(N*f);c.querySelectorAll(".hxd i").forEach((e,j)=>e.classList.toggle("on",j<on))};
+})();
+</script>
+<script>
+// ===== OrionUI – pulpit wg makiet: status systemu, schemat, telemetria =====
+(function(){
+const $=id=>document.getElementById(id),txt=id=>($(id)?.textContent||"").trim();
+const OK="#3ED663",W="#FFB347",E="#FF3B3B",N="#9FB1BF";
+let lic=null,mesh=null,vol=null;
+async function slow(){
+  try{const l=await (await fetch("/revo/licencja")).json();lic=l}catch(e){}
+  try{const t=(await (await fetch("/printer/objects/query?toolhead=axis_maximum")).json()).result.status.toolhead.axis_maximum;vol=t.slice(0,3).map(v=>Math.round(v))}catch(e){}
+  try{const r=await (await fetch("/printer/objects/query?bed_mesh")).json();const b=r.result.status.bed_mesh;const m=b.probed_matrix||[];
+    if(m.length&&m[0].length){const v=m.flat();mesh={n:b.profile_name||"default",mn:Math.min(...v),mx:Math.max(...v)}}else mesh=null}catch(e){}
+}
+function it(n,s,o,k,full){return `<div class="it"><div><b>${n}</b><em style="color:${k};background:${full?k:"transparent"}"></em></div><span>STATUS: <span style="display:inline;color:${k}">${s}</span> · ${o}</span></div>`}
+function row(n,v,u,al){return `<div class="${al?"al":""}"><span>${n}</span><b>${v}</b><i>${u}</i></div>`}
+function tick(){
+  const st=txt("state").replace(/…$/,"")||"—",col=$("state")?.style.color||OK;
+  $("bigst").textContent=st.toUpperCase();const d=new Date();$("clock").textContent=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  const bar=$("bar");if(bar){bar.style.background=col;bar.style.boxShadow="0 0 16px "+col}
+  $("machled").setAttribute("fill",col);
+  const belt=txt("bedlbl").toUpperCase()!=="BED"&&txt("bedlbl").toUpperCase()!=="STÓŁ";
+  $("m-belt").style.display=belt?"":"none";$("m-bed").style.display=belt?"none":"";
+  const mid=txt("mid"),ver=txt("osver"),op=txt("opchip");
+  $("bigsub").textContent=[ver||"REVO OS",op].filter(Boolean).join(" · ").toUpperCase();
+  $("schemid").textContent=("REVON "+(belt?"BELT":"")+(mid?" · "+mid:"")).replace(/\s+/g," ").toUpperCase();
+  if(vol)$("axes").innerHTML=`X - ${vol[0]}<br>Y - ${vol[1]}${belt?" · BELT FEED":""}<br>Z - ${vol[2]}`;
+  if(vol)["x","y","z"].forEach((a,i)=>{$("p"+a+"l").textContent=a.toUpperCase()+" · LIMIT "+vol[i];const v=parseFloat(txt("p"+a));$("p"+a+"b").style.width=isNaN(v)?"0":Math.max(0,Math.min(100,v/vol[i]*100))+"%"});
+  $("anal").textContent=(belt?"BELT":"BED")+" · ANALYSIS";
+  $("anav").textContent=mesh?`BED MESH: RANGE ${(mesh.mx-mesh.mn).toFixed(3)}\nMIN ${mesh.mn.toFixed(3)} · MAX ${mesh.mx.toFixed(3)}`:"BED MESH: NO DATA";
+  const pct=txt("jobpct"),busy=!$("b-pause").classList.contains("hide")||!$("b-resume").classList.contains("hide");
+  $("sjob").classList.toggle("hide",!busy);
+  const noz=txt("noz").replace(/^·\s*/,""),sp=(document.querySelector(".sz-g")?.textContent||"–").trim(),mat=(document.querySelector(".sz-mat")?.textContent||"").trim();
+  const offline=/BRAK|NO CONN|ŁĄCZ|CONNECT/i.test(st);
+  const sbOn=!$("sbanner").classList.contains("hide");
+  const L=[it("SYSTEMS",offline?"OFFLINE":/BŁĄD|ERROR/i.test(st)?"ERROR":"OK",st.toLowerCase(),offline?N:/BŁĄD|ERROR/i.test(st)?E:OK,!offline),
+    it("NOZZLE",noz?"SET":"UNKNOWN",noz||"set on the screen",noz?OK:W,!!noz),
+    it("PROBE",mesh?"OK":"NO MESH",mesh?"mesh "+mesh.n:"run a scan",mesh?OK:W,!!mesh),
+    it("FILAMENT",/^\d/.test(sp)?"OK":"UNKNOWN",(mat?mat+" · ":"")+sp,/^\d/.test(sp)?OK:W,/^\d/.test(sp)),
+    it("LICENSE",lic?(lic.stan==="ok"?"ACTIVE":lic.stan==="proba"?"TRIAL":"INACTIVE"):"—",lic?(lic.stan==="proba"?lic.dni+" days left":lic.stan==="ok"?"verified":"see Service"):"",lic?(lic.stan==="ok"?OK:lic.stan==="proba"?W:E):N,lic&&lic.stan==="ok"),
+    it("SERVICE",sbOn?"DUE":"OK",sbOn?"periodic maintenance":"periodic",sbOn?W:OK,!sbOn),
+    it("UPDATES","OK","Revotech servers only",OK,true)];
+  $("sysstat").innerHTML=L.join("");
+  const tv=s=>String(s).replace(/°C?/,"");
+  $("tele").innerHTML=[row("NOZZLE",noz?noz.replace(/\s.*/,""):"—","size"),row("NOZZLE TEMP",tv(txt("te")),"°C"),row(belt?"BELT":"BED",tv(txt("tb")),"°C"),row("CHAMBER",tv(txt("tc")),"°C"),
+    row("SPOOL",sp.replace(/\s*g$/,""),"g"),row("RUN HOURS",txt("hours"),"h"),row("PROGRESS",busy?pct||"0%":"—",""),row("SERVICE",sbOn?"DUE":"OK","",sbOn)].join("");
+}
+$("bigsub").onclick=()=>$("opchip").click();
+slow();setInterval(slow,60000);setInterval(tick,1000);setTimeout(tick,300);
 })();
 </script>
 </body>
