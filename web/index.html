@@ -327,7 +327,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const enc=p=>p.split("/").map(encodeURIComponent).join("/");
 const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
 // skąd plik: nagłówek G-code (Moonraker: slicer) – [r]evo Slicer, Orca Slicer albo inny
-const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":n?m.slicer:""};
+const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":m?"⛔ "+(m.slicer||"nieznany slicer")+" – nie wydrukuje":""};
 async function j(u,o){const r=await fetch(u,o);if(r.status===401&&!u.startsWith("/revo/sesja/")){showLogin();throw new Error("Zaloguj się")}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.message||r.status);return d}
 const post=u=>j(u,{method:"POST"});
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3500)}
