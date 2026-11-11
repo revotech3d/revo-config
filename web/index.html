@@ -320,8 +320,8 @@ function trNode(n){if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue
       .observe(document.body,{subtree:true,childList:true,characterData:true})}catch(e){}})();
 </script>
 <script>
-const COLORS={gotowa:"#3ED663",drukowanie:"#F2F3F5",nagrzewanie:"#F0A04B",pauza:"#F0A04B",blad:"#FF4D52",serwis:"#5BA8FF",offline:"#6E747C"};
-const LABEL={gotowa:"GOTOWA",drukowanie:"DRUKUJE",nagrzewanie:"NAGRZEWA",pauza:"PAUZA",blad:"BŁĄD",serwis:"SERWIS",offline:"BRAK POŁĄCZENIA"};
+const COLORS={kalibracja:"#F0A04B",gotowa:"#3ED663",drukowanie:"#F2F3F5",nagrzewanie:"#F0A04B",pauza:"#F0A04B",blad:"#FF4D52",serwis:"#5BA8FF",offline:"#6E747C"};
+const LABEL={kalibracja:"KALIBRACJA",gotowa:"GOTOWA",drukowanie:"DRUKUJE",nagrzewanie:"NAGRZEWA",pauza:"PAUZA",blad:"BŁĄD",serwis:"SERWIS",offline:"BRAK POŁĄCZENIA"};
 const KIND={blad:"#FF4D52",alarm:"#FF4D52",sukces:"#3ED663",komunikat:"#F0A04B",zalecenie:"#F0A04B",serwis:"#5BA8FF",info:"#E6E8EB"};
 const $=id=>document.getElementById(id),bar=$("bar");
 for(let i=0;i<60;i++)bar.appendChild(document.createElement("i"));
@@ -374,22 +374,24 @@ async function tick(){
   let state="offline",progress=0;
   try{
     const ch=encodeURIComponent(cfg.chamber),lp=cfg.light_pin?"&"+encodeURIComponent("output_pin "+cfg.light_pin):"";
-    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&${ch}${lp}`)).result.status;
+    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&${ch}${lp}`)).result.status;
     const pos=s.toolhead?.position||[],hm=s.toolhead?.homed_axes||"";["px","py","pz"].forEach((id,i)=>$(id).textContent=pos[i]!=null?pos[i].toFixed(2):"–");
     $("homed").textContent=hm?"Zbazowane osie: "+hm.toUpperCase().split("").join(", "):"Osie nie są zbazowane – najpierw BAZUJ.";
     $("fe").textContent=s.extruder?.temperature!=null?Math.round(s.extruder.temperature)+"°":"–";
     $("fn").textContent=nozzle?"Ø"+String(nozzle).split(" ")[0]:"–";$("fnt").textContent=nozzle?String(nozzle).split(" ")[1]||"":"";
     const ps=s.print_stats.state;progress=s.virtual_sdcard.progress||0;
     const heating=ps==="printing"&&[s.extruder,s.heater_bed].some(h=>h&&h.target>0&&h.temperature<h.target-5);
-    state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):"gotowa";
+    const kh=(s["gcode_macro _REVO_KALIB"]||{}).co||"",kal=kh&&(s[kh]?.target||0)>0;
+    LABEL.kalibracja=kh==="extruder"?"KALIBRACJA DYSZY":BELT?"KALIBRACJA PASA":"KALIBRACJA STOŁU";
+    state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):kal?"kalibracja":"gotowa";
     const t=v=>v==null?"–":Math.round(v)+"°";
     $("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
     $("tc").textContent=t(s[cfg.chamber]?.temperature);$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";watchJob(ps,f);
-    $("joblab").textContent=ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
-    $("jobname").textContent=f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
+    $("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
+    $("jobname").textContent=f&&active?f.replace(/\.gcode$/,""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
     const est=meta[f+"#m"]?.estimated_time;$("left").textContent=active?(progress>0.02&&dur?fmt(dur/progress-dur):est?fmt(est-dur):"–"):"–";
