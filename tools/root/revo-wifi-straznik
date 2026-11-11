@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Revo OS – strażnik Wi-Fi (root, co 60 s z revo-wifi-straznik.timer). Gdy maszyna traci połączenie z routerem,
+# naprawia je stopniowo: ponowne połączenie → wyłączenie i włączenie Wi-Fi → restart NetworkManagera.
+# Druk nie jest przerywany (Klipper i płytki działają bez sieci). Każdy krok trafia do dziennika (revo-wifi).
+set -u
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+F=/run/revo-wifi.fail
+log() { logger -t revo-wifi -- "$*"; }
+# kabel podłączony i używany – Wi-Fi nas nie obchodzi
+ip route show default 2>/dev/null | grep -q " dev eth0 " && { rm -f "$F"; exit 0; }
+nmcli -t -f DEVICE,TYPE dev 2>/dev/null | grep -q '^wlan0:wifi$' || exit 0
+gw=$(ip route show default dev wlan0 2>/dev/null | awk '{print $3; exit}')
+if [ -n "$gw" ] && ping -c 2 -W 2 "$gw" >/dev/null 2>&1; then
+  [ -f "$F" ] && log "połączenie wróciło (router $gw)"
+  rm -f "$F"; exit 0
+fi
+n=$(( $(cat "$F" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F"
+case "$n" in
+  3) log "brak połączenia od ~3 min – ponowne łączenie wlan0"; nmcli dev wifi rescan >/dev/null 2>&1; nmcli dev connect wlan0 >/dev/null 2>&1 ;;
+  5) log "nadal brak – wyłączam i włączam Wi-Fi"; nmcli radio wifi off; sleep 3; nmcli radio wifi on ;;
+  8) log "nadal brak – restart NetworkManagera"; systemctl restart NetworkManager ;;
+  15) log "brak sieci od ~15 min – próby od nowa"; echo 2 > "$F" ;;
+esac
+exit 0

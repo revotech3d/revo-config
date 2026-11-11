@@ -1,0 +1,7 @@
+[Unit]
+Description=Revo OS – strażnik Wi-Fi
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/revo-wifi-straznik
