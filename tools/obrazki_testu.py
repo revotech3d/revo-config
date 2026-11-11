@@ -58,8 +58,8 @@ ZM = {"z": (56, 236), "z1": (56, 44), "z2": (384, 44), "z3": (384, 236)}  # Z: P
 
 def base(hi=()):
     c = C()
-    c.text(220, 12, "TYŁ", DIM, 11)
-    c.text(220, 293, "PRZÓD", DIM, 11)
+    c.text(220, 12, "BACK", DIM, 11)
+    c.text(220, 293, "FRONT", DIM, 11)
     c.rect(*FR, col=DIM, w=3, r=6)
     bc = HI if "belt" in hi else (HEAT if "bedheat" in hi else LINE)
     if MODEL == "stol":   # sztywny stół w ramie
@@ -88,7 +88,7 @@ def base(hi=()):
 def endstop(c, ax):
     x, y = (FR[2] - 6, GY) if ax == "x" else (220, FR[1] + 6)
     c.circ(x, y, 9, HI, 3, fill=(62, 214, 99, 90))
-    c.text(x - (30 if ax == "x" else 0), y + (-18 if ax == "x" else 22), "KRAŃC. " + ax.upper(), HI, 11)
+    c.text(x - (30 if ax == "x" else 0), y + (-18 if ax == "x" else 22), "ENDSTOP " + ax.upper(), HI, 11)
 
 
 def fan(c, x, y, col=HI):
@@ -109,7 +109,7 @@ def build(key):
         c = base({"head"} if m == "e" else {f"m{m}"})
         if m == "e":
             c.circ(220, 120, 8, HI, 3, fill=HI)
-            c.text(220, 152, "EKSTRUDER", HI, 12)
+            c.text(220, 152, "EXTRUDER", HI, 12)
         elif m in ZM:
             x, y = ZM[m]
             c.circ(x, y, 22, HI, 2)
@@ -119,7 +119,7 @@ def build(key):
         return c
     if key == "intro":
         c = base({"head", "gantry", "allz", "mx", "my"})
-        c.text(220, 200, "PEŁNY TEST", HI, 16)
+        c.text(220, 200, "FULL TEST", HI, 16)
         return c
     if key == "conn":
         c = base({"head"})
@@ -138,7 +138,7 @@ def build(key):
     if key == "belt":
         c = base({"belt"})
         c.arrow(320, 120, 320, 230)
-        c.text(338, 175, "PAS", HI, 13, "lm")
+        c.text(338, 175, "BELT", HI, 13, "lm")
         return c
     if key.startswith("endstop_"):
         c = base()
@@ -148,7 +148,7 @@ def build(key):
         c = base({"head"})
         c.arrow(244, 112, 352, 112)
         c.arrow(220, 100, 220, 50)
-        c.text(220, 172, "BAZOWANIE", HI, 12)
+        c.text(220, 172, "HOMING", HI, 12)
         return c
     if key == "move_x":
         c = base({"head"})
@@ -162,19 +162,19 @@ def build(key):
         return c
     if key == "move_z":
         c = base({"gantry", "allz"})
-        c.text(220, 170, "BRAMA ↑ Z +20", HI, 15)
+        c.text(220, 170, "GANTRY ↑ Z +20", HI, 15)
         return c
     if key == "qgl":
         c = base({"gantry", "allz"})
         for x, y in ZM.values():
             c.circ(x, y, 20, HI, 2)
-        c.text(220, 170, "POZIOMOWANIE", HI, 13)
+        c.text(220, 170, "LEVELING", HI, 13)
         return c
     if key == "probe":
         c = base({"head"})
         for r in (10, 18, 26):
             c.circ(244, 140, r, HI, 2)
-        c.text(220, 182, "SONDA", HI, 13)
+        c.text(220, 182, "PROBE", HI, 13)
         return c
     if key == "heat_nozzle":
         c = base({"nozzleheat"})
@@ -189,7 +189,7 @@ def build(key):
     if key == "fan_part":
         c = base({"head"})
         fan(c, 272, 152)
-        c.text(272, 186, "NADMUCH", HI, 12)
+        c.text(272, 186, "PART FAN", HI, 12)
         return c
     if key == "fan_hotend":
         c = base({"head"})
@@ -206,7 +206,7 @@ def build(key):
         c = base()
         c.line([(220, 0), (220, 104)], HI, 3)
         c.rect(206, 50, 234, 74, HI, 3, fill=(62, 214, 99, 70))
-        c.text(244, 62, "CZUJNIK", HI, 12, "lm")
+        c.text(244, 62, "SENSOR", HI, 12, "lm")
         return c
     if key == "light":
         c = base()
@@ -222,7 +222,7 @@ def build(key):
         c.rect(150, 30, 290, 270, LINE, 3, r=10)
         for x, y in ((166, 46), (274, 46), (166, 254), (274, 254)):
             c.circ(x, y, 12, HI, 3, fill=(62, 214, 99, 80))
-        c.text(220, 150, "DOTKNIJ\n4 ROGI", HI, 16)
+        c.text(220, 150, "TOUCH\n4 CORNERS", HI, 16)
         return c
     raise KeyError(key)
 

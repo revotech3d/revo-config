@@ -427,6 +427,12 @@ E = {
 'Brak Biblioteki Revo na tej maszynie.\nZainstaluje się z aktualizacją Revo OS.': 'No Revo Library on this machine.\nIt installs with a Revo OS update.',
 'Brak plików.\nWyślij plik z Orca Slicer albo przez Panel Revo w przeglądarce.': 'No files.\nSend a file from Orca Slicer or through Panel Revo in a browser.',
 'Sprawdź naciąg pasów, prowadnice i luzy osi. Wyczyść i nasmaruj prowadnice.': 'Check belt tension, guides and axis play. Clean and lubricate the guides.',
+'Licencja': 'License',
+'Tryb ekranu': 'Screen mode',
+'ZASILANIE': 'POWER',
+'URUCHOM PONOWNIE': 'RESTART',
+'LICENCJA': 'LICENSE',
+'TRYB EKRANU': 'SCREEN MODE',
 }
 RE = [
  ['^(\\d+) wydruków$', '$1 prints'],
