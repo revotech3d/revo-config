@@ -2,9 +2,11 @@
 
 | Plik | Maszyna | Linia aktualizacji |
 |---|---|---|
+| `belt.cfg` | Revon Belt 350×350×300, pas, Kraken + EBB CAN + Cartographer, MPC: stół 500 W (230 V, SSR), hotend neXtG 88 W | `belt` |
 | `stol-600x600x600.cfg` | Revo 600×600, Z 600, CoreXY 4WD, Kraken + EBB CAN + Cartographer, stół 230 V przez SSR | `stol` |
 
-Revo Belt nie ma wzoru – jego `printer.cfg` jest na maszynie (jedna sztuka).
+Wzór Belta: wpisz `canbus_uuid` trzech płyt (UZUPELNIJ). Parametry MPC są szacunkowe – po montażu uruchom
+`MPC_CALIBRATE HEATER=extruder`, potem `MPC_CALIBRATE HEATER=heater_bed`, każde z `SAVE_CONFIG`.
 
 ## Nowa maszyna ze sztywnym stołem
 1. Skopiuj wzór jako `~/printer_data/config/printer.cfg`.
