@@ -252,6 +252,20 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
 @media(max-width:1300px){.co,.cln,.cod{display:none}}
 #pkat .btn{height:auto;min-height:44px;padding:6px 8px;line-height:1.2;flex:1 1 45%}
 #opform input,#opform select{height:40px;border:1px solid #33495A;background:#070B0F;color:var(--text);font-family:var(--mono);font-size:13px;padding:0 10px;border-radius:0}
+.fhead,.fr{grid-template-columns:64px minmax(0,2.4fr) 1.2fr .8fr .8fr .8fr .8fr 60px!important}.fr{height:72px!important}
+.fth{position:relative;width:64px;height:56px;background:#070B0F;border:1px solid var(--line);display:block}.fth img{width:100%;height:100%;object-fit:contain;display:block}
+.fth em{position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#33495A;box-shadow:0 0 0 2px #0B1219}
+.temps.hx{flex-wrap:nowrap;gap:clamp(4px,1.5vw,16px)}.temps.hx>div{width:clamp(150px,30%,220px)}.temps.hx b{font-size:clamp(28px,2.6vw,40px)}
+#adv .btn{height:auto;min-height:44px;padding:6px 10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}#t-historia{overflow-x:hidden}
+@media(max-width:1100px){.odash>*{min-height:0}#w-schem{min-height:700px}.mach{width:min(400px,80%)}}
+@media(max-width:1250px) and (min-width:701px){.odash{grid-template-columns:minmax(0,1fr) 340px!important;height:auto!important}#w-schem{min-height:720px}#w-status{grid-column:1/-1;order:3}.stl{flex-direction:row;flex-wrap:wrap}.stl .it{flex:1 1 200px}.okon{grid-template-columns:1fr!important;height:auto!important}.okon #log{height:60vh!important}}
+@media(max-width:700px){main{padding:12px 8px 96px}header{margin:-12px -8px 0}.odash,.ofiles,.ohist,.omot,.okon,.osvc,#t-mapa.grid,#t-filament.grid,#lib{grid-template-columns:minmax(0,1fr)!important;height:auto!important}
+ .ana,.axes,.ruler{display:none}.temps.hx{left:4px;right:4px;transform:scale(.62);transform-origin:bottom center}.bigst{right:10px}.bs{font-size:20px}
+ .mlog{padding-left:110px}.mlr{left:8px;font-size:11px}.ohist{min-height:0}.jr{grid-template-columns:52px minmax(0,1fr) 70px;font-size:11px}.jr>span:nth-child(3),.jr>span:nth-child(4),.jr>span:nth-child(5),.jr>span:nth-child(7){display:none}
+ .axt{grid-template-columns:1fr}.jogw{flex-wrap:wrap;gap:12px}.cross{grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px)}
+ .fhead{display:none}.fr{grid-template-columns:56px minmax(0,1fr) 60px!important}.fr>span:not(.fth):not(.fa){display:none}
+ nav.tabs{justify-content:flex-start}}
+.pfimg{width:100%;height:170px;object-fit:contain;background:#070B0F;border:1px solid var(--line);margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -335,7 +349,7 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
 
   <section id="t-pliki" class="ofiles hide">
     <section class="win"><div class="wt"><span><i>■</i> FILE LIBRARY</span><span class="wr" id="fcount"></span></div>
-      <div class="fhead"><span></span><span>NAME</span><span>SLICER</span><span>MATERIAL</span><span>NOZZLE</span><span>TIME</span><span>FILAMENT</span><span></span></div>
+      <div class="fhead"><span>PREVIEW</span><span>NAME</span><span>SLICER</span><span>MATERIAL</span><span>NOZZLE</span><span>TIME</span><span>FILAMENT</span><span></span></div>
       <div class="flist" id="files"></div></section>
     <div class="rcol">
       <section class="win"><div class="wt"><span><i>■</i> UPLINK</span><span class="wr">DRAG &amp; DROP</span></div>
@@ -741,17 +755,17 @@ function selFile(p){FSEL=p;document.querySelectorAll("#files .fr").forEach(r=>r.
     ["FILAMENT",need?(left!=null?`${Math.round(left)} g / ${Math.round(need)} g NEEDED`:`${Math.round(need)} g NEEDED`):"—",need&&left!=null&&need>left?w:ok],
     ["MATERIAL",m.filament_type||"—","#DDE6EE"],["TIME",m.estimated_time?fmt(m.estimated_time):"—","#DDE6EE"],["SLICER",zrodlo(m)||"—","#DDE6EE"]];
   $("pfname").textContent=p.replace(/\.gcode$/,"").toUpperCase().slice(0,28);
-  $("pfc").innerHTML=rows.map(([k,v,c])=>`<div><span>${k}</span><b style="color:${c}">${esc(String(v))}</b></div>`).join("");
-  $("pfgo").disabled=$("pfq").disabled=false}
+  $("pfc").innerHTML=`<img class="pfimg" id="pfimg" src="logo.png" alt="">`+rows.map(([k,v,c])=>`<div><span>${k}</span><b style="color:${c}">${esc(String(v))}</b></div>`).join("");
+  $("pfgo").disabled=$("pfq").disabled=false;thumbFor(p).then(u=>{if(u&&$("pfimg"))$("pfimg").src=u})}
 $("pfgo").onclick=()=>FSEL&&askPrint(FSEL);$("pfq").onclick=()=>FSEL&&qAdd([FSEL]);
 async function loadFiles(){
   const box=$("files");box.innerHTML='<div class="empty">Wczytuję…</div>';
   try{const l=(await j("/server/files/list?root=gcodes")).result.sort((a,b)=>b.modified-a.modified);
     $("fcount").textContent=l.length+" FILES";
     if(!l.length){box.innerHTML='<div class="empty">Brak plików. Wyślij plik z Orca Slicer albo przeciągnij go tutaj.</div>';return}
-    box.innerHTML=l.map((f,i)=>`<div class="fr" data-f="${esc(f.path)}"><em id="fk${i}"></em><b>${esc(f.path.replace(/\.gcode$/,""))}</b><span id="fs${i}">–</span><span id="fm${i}">–</span><span id="fn${i}">–</span><span id="ft${i}">–</span><span id="fg${i}">–</span>
+    box.innerHTML=l.map((f,i)=>`<div class="fr" data-f="${esc(f.path)}"><span class="fth"><img id="fth${i}" src="logo.png" alt=""><em id="fk${i}"></em></span><b>${esc(f.path.replace(/\.gcode$/,""))}</b><span id="fs${i}">–</span><span id="fm${i}">–</span><span id="fn${i}">–</span><span id="ft${i}">–</span><span id="fg${i}">–</span>
       <span class="fa"><button class="lnk" data-q="${esc(f.path)}" title="Dodaj do kolejki">+Q</button><button class="lnk" style="color:#FF6B6B" data-d="${esc(f.path)}" title="Usuń">✕</button></span></div>`).join("");
-    l.forEach(async(f,i)=>{await thumbFor(f.path);const m=meta[f.path+"#m"];if(!m)return;
+    l.forEach(async(f,i)=>{const u=await thumbFor(f.path);if(u&&$("fth"+i))$("fth"+i).src=u;const m=meta[f.path+"#m"];if(!m)return;
       $("fs"+i).textContent=zrodlo(m)||"–";$("fm"+i).textContent=m.filament_type||"–";$("ft"+i).textContent=m.estimated_time?fmt(m.estimated_time):"–";$("fg"+i).textContent=m.filament_weight_total?Math.round(m.filament_weight_total)+" g":"–";
       const cur=nozzle?parseFloat(String(nozzle)):null,bad=m.nozzle_diameter&&cur&&Math.abs(m.nozzle_diameter-cur)>.01;
       $("fn"+i).textContent=m.nozzle_diameter?"Ø"+m.nozzle_diameter+(bad?" ≠":""):"–";$("fn"+i).style.color=bad?"#FFB347":"";$("fk"+i).style.background=bad?"#FFB347":"#3ED663";if(i===0&&!FSEL)selFile(f.path)});
