@@ -247,9 +247,11 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
 .co{position:absolute;z-index:2;width:140px;font-family:var(--mono);font-size:12px;color:#C9D4DD;line-height:1.35;background:rgba(7,11,15,.8);padding:3px 6px}
 .co b{display:block;font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;color:var(--accent)}.co span{white-space:pre}
 .co-l{left:18px;border-left:2px solid var(--accent)}.co-r{right:18px;text-align:right;border-right:2px solid var(--accent)}
-.col{position:absolute;z-index:1;height:1px;background:rgba(90,169,230,.6)}.cod{position:absolute;z-index:2;width:8px;height:8px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.cln{position:absolute;z-index:1;height:1px;background:rgba(90,169,230,.6)}.cod{position:absolute;z-index:2;width:8px;height:8px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 .co.on b{color:var(--ok)}.co.off b{color:#5E7586}.anat2{top:450px!important;color:var(--accent)}.anav{font-size:13px!important;line-height:1.3!important}
-@media(max-width:1300px){.co,.col,.cod{display:none}}
+@media(max-width:1300px){.co,.cln,.cod{display:none}}
+#pkat .btn{height:auto;min-height:44px;padding:6px 8px;line-height:1.2;flex:1 1 45%}
+#opform input,#opform select{height:40px;border:1px solid #33495A;background:#070B0F;color:var(--text);font-family:var(--mono);font-size:13px;padding:0 10px;border-radius:0}
 </style>
 </head>
 <body>
@@ -297,10 +299,10 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
         <path d="M80 880v30M936 880v30M1040 800v30" stroke="#5B636C" stroke-width="10"/>
         <ellipse cx="544" cy="952" rx="560" ry="40" fill="#121519"/>
       </svg>
-      <div class="co co-l" style="top:166px"><b>LIGHT</b><span id="co-light">—</span></div><i class="col" style="top:179px;left:164px;width:calc(50% - 213px)"></i><i class="cod" style="top:175px;left:calc(50% - 53px)"></i>
-      <div class="co co-l" style="top:276px"><b>CHAMBER</b><span id="co-ch">—</span></div><i class="col" style="top:289px;left:164px;width:calc(50% - 254px)"></i><i class="cod" style="top:285px;left:calc(50% - 94px)"></i>
-      <div class="co co-r" style="top:216px"><b>NOZZLE</b><span id="co-noz">—</span></div><i class="col" style="top:238px;left:calc(50% + 19px);width:calc(50% - 193px)"></i><i class="cod" style="top:234px;left:calc(50% + 15px)"></i>
-      <div class="co co-r" style="top:300px"><b>PART FAN</b><span id="co-fan">—</span></div><i class="col" style="top:322px;left:calc(50% + 24px);width:calc(50% - 198px)"></i>
+      <div class="co co-l" style="top:166px"><b>LIGHT</b><span id="co-light">—</span></div><i class="cln" style="top:179px;left:164px;width:calc(50% - 213px)"></i><i class="cod" style="top:175px;left:calc(50% - 53px)"></i>
+      <div class="co co-l" style="top:276px"><b>CHAMBER</b><span id="co-ch">—</span></div><i class="cln" style="top:289px;left:164px;width:calc(50% - 254px)"></i><i class="cod" style="top:285px;left:calc(50% - 94px)"></i>
+      <div class="co co-r" style="top:216px"><b>NOZZLE</b><span id="co-noz">—</span></div><i class="cln" style="top:238px;left:calc(50% + 19px);width:calc(50% - 193px)"></i><i class="cod" style="top:234px;left:calc(50% + 15px)"></i>
+      <div class="co co-r" style="top:300px"><b>PART FAN</b><span id="co-fan">—</span></div><i class="cln" style="top:322px;left:calc(50% + 24px);width:calc(50% - 198px)"></i>
       <div class="co co-l hide" id="co-fsw" style="top:386px"><b>FILAMENT</b><span id="co-fs">—</span></div>
       <div class="ana"><div class="anabox"></div><div class="anat"><i></i><span id="anal">BELT · ANALYSIS</span><b></b></div><div class="anav" id="anav">BED MESH: —</div><div class="anav anat2" id="anbed">—</div></div>
       <div class="sjob hide" id="sjob">
