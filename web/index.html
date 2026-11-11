@@ -687,9 +687,9 @@ $("qstart").onclick=()=>qStart();$("qclear").onclick=()=>ask("WYCZYŚCIĆ KOLEJK
 setInterval(tickQueue,5000);tickQueue();
 $("tbanner").onclick=()=>tab("info");$("sbanner").onclick=()=>tab("info");
 // przeglądy okresowe – te same progi co na ekranie (ks_includes/revo_serwis_logic.py)
-const SERWIS=[["dysza","Dysza","Dysza",200,"Sprawdź dyszę: zużycie, wycieki, dokręcenie na gorąco. Wymień, jeśli otwór jest rozbity."],
- ["osie","Taśma, pasy i osie","Pasy i osie",500,"Sprawdź naciąg pasów, prowadnice i luzy osi. Wyczyść i nasmaruj prowadnice. Na Belcie sprawdź też taśmę i jej prowadzenie."],
- ["pelny","Pełny serwis","Pełny serwis",1000,"Pełny przegląd: elektronika, przewody, wentylatory, grzanie, kalibracja. Najlepiej z serwisem Revotech."]];
+const SERWIS=[["dysza","Nozzle","Nozzle",200,"Check the nozzle: wear, leaks, hot tightening. Replace it if the bore is worn out."],
+ ["osie","Belt, belts and axes","Belts and axes",500,"Check belt tension, guides and axis play. Clean and lubricate the guides. On the Belt also check the conveyor belt and its tracking."],
+ ["pelny","Full service","Full service",1000,"Full inspection: electronics, wiring, fans, heating, calibration. Best done with Revotech service."]];
 let svars={},svarsT=0;
 async function loadSerwis(){if(!agent||agent.hours==null)return;
   if(Date.now()-svarsT>15000){try{svars=(await j("/printer/objects/query?save_variables")).result.status.save_variables.variables||{};svarsT=Date.now()}catch(e){}}
@@ -700,7 +700,7 @@ async function loadSerwis(){if(!agent||agent.hours==null)return;
   $("serwis").querySelectorAll("[data-sk]").forEach(b=>b.onclick=async()=>{if(!confirm("Potwierdź wykonanie: "+b.dataset.sn+". Licznik zacznie od zera."))return;
     await gc(`SAVE_VARIABLE VARIABLE=revo_serwis_${b.dataset.sk} VALUE=${h.toFixed(1)}`);svarsT=0;toast("Zapisano przegląd");loadSerwis()});
   const due=it.filter(i=>i.st==="po terminie");$("sbanner").classList.toggle("hide",!due.length);
-  if(due.length)$("sbannert").textContent="PRZEGLĄD: "+due.map(i=>i.name).join(", ")}
+  if(due.length)$("sbannert").textContent="SERVICE DUE: "+due.map(i=>i.name).join(", ")}
 // plik upuszczony gdziekolwiek na stronie → wysyłka do maszyny
 document.addEventListener("dragover",e=>{if(e.dataTransfer?.types?.includes("Files"))e.preventDefault()});
 document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest("#drop"))return;const f=e.dataTransfer?.files?.[0];if(f){e.preventDefault();if(/\.(gcode|g|gco)$/i.test(f.name))upload(f).then(()=>tab("pliki"));else toast("To nie jest plik G-code: "+f.name)}});
