@@ -244,6 +244,12 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
 .libt:hover{border-color:var(--accent);background:rgba(90,169,230,.12)}.libt svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .libt b{display:block;font-weight:700;font-size:17px;letter-spacing:.5px}.libt em{display:block;font-style:normal;font-size:13px;color:#9FB1BF;margin-top:2px}
 .doc a{color:var(--accent)}
+.co{position:absolute;z-index:2;width:140px;font-family:var(--mono);font-size:12px;color:#C9D4DD;line-height:1.35;background:rgba(7,11,15,.8);padding:3px 6px}
+.co b{display:block;font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;color:var(--accent)}.co span{white-space:pre}
+.co-l{left:18px;border-left:2px solid var(--accent)}.co-r{right:18px;text-align:right;border-right:2px solid var(--accent)}
+.col{position:absolute;z-index:1;height:1px;background:rgba(90,169,230,.6)}.cod{position:absolute;z-index:2;width:8px;height:8px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.co.on b{color:var(--ok)}.co.off b{color:#5E7586}.anat2{top:450px!important;color:var(--accent)}.anav{font-size:13px!important;line-height:1.3!important}
+@media(max-width:1300px){.co,.col,.cod{display:none}}
 </style>
 </head>
 <body>
@@ -291,7 +297,12 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
         <path d="M80 880v30M936 880v30M1040 800v30" stroke="#5B636C" stroke-width="10"/>
         <ellipse cx="544" cy="952" rx="560" ry="40" fill="#121519"/>
       </svg>
-      <div class="ana"><div class="anabox"></div><div class="anat"><i></i><span id="anal">BELT · ANALYSIS</span><b></b></div><div class="anav" id="anav">BED MESH: —</div></div>
+      <div class="co co-l" style="top:166px"><b>LIGHT</b><span id="co-light">—</span></div><i class="col" style="top:179px;left:164px;width:calc(50% - 213px)"></i><i class="cod" style="top:175px;left:calc(50% - 53px)"></i>
+      <div class="co co-l" style="top:276px"><b>CHAMBER</b><span id="co-ch">—</span></div><i class="col" style="top:289px;left:164px;width:calc(50% - 254px)"></i><i class="cod" style="top:285px;left:calc(50% - 94px)"></i>
+      <div class="co co-r" style="top:216px"><b>NOZZLE</b><span id="co-noz">—</span></div><i class="col" style="top:238px;left:calc(50% + 19px);width:calc(50% - 193px)"></i><i class="cod" style="top:234px;left:calc(50% + 15px)"></i>
+      <div class="co co-r" style="top:300px"><b>PART FAN</b><span id="co-fan">—</span></div><i class="col" style="top:322px;left:calc(50% + 24px);width:calc(50% - 198px)"></i>
+      <div class="co co-l hide" id="co-fsw" style="top:386px"><b>FILAMENT</b><span id="co-fs">—</span></div>
+      <div class="ana"><div class="anabox"></div><div class="anat"><i></i><span id="anal">BELT · ANALYSIS</span><b></b></div><div class="anav" id="anav">BED MESH: —</div><div class="anav anat2" id="anbed">—</div></div>
       <div class="sjob hide" id="sjob">
         <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="lab" id="joblab">PRINT</span><span id="jobpct"></span></div>
@@ -1032,7 +1043,15 @@ function tick(){
   if(vol)$("axes").innerHTML=`X - ${vol[0]}<br>Y - ${vol[1]}${belt?" · BELT FEED":""}<br>Z - ${vol[2]}`;
   if(vol)["x","y","z"].forEach((a,i)=>{$("p"+a+"l").textContent=a.toUpperCase()+" · LIMIT "+vol[i];const v=parseFloat(txt("p"+a));$("p"+a+"b").style.width=isNaN(v)?"0":Math.max(0,Math.min(100,v/vol[i]*100))+"%"});
   $("anal").textContent=(belt?"BELT":"BED")+" · ANALYSIS";
-  $("anav").textContent=mesh?`BED MESH: RANGE ${(mesh.mx-mesh.mn).toFixed(3)}\nMIN ${mesh.mn.toFixed(3)} · MAX ${mesh.mx.toFixed(3)}`:"BED MESH: NO DATA";
+  const ex=fast.extruder||{},hb=fast.heater_bed||{},fn=fast.fan,dg=v=>v==null?"—":Math.round(v)+"°";
+  $("co-noz").textContent=`${txt("noz").replace(/^·\s*/,"")||"Ø ?"}\n${dg(ex.temperature)} → ${ex.target?dg(ex.target):"OFF"}`;
+  $("anbed").textContent=`${belt?"BELT":"BED"} TEMP ${dg(hb.temperature)} → ${hb.target?dg(hb.target):"OFF"}`;
+  $("co-ch").textContent=`${txt("tc")||"—"}\nPASSIVE`;
+  const lo=typeof lightOn!=="undefined"&&!$("b-light").classList.contains("hide")?lightOn:null;const cl=$("co-light").parentElement;cl.classList.toggle("on",lo===true);cl.classList.toggle("off",lo!==true);
+  $("co-light").textContent=lo===null?"NOT FITTED":lo?"ON":"OFF";
+  $("co-fan").textContent=fn?Math.round((fn.speed||0)*100)+" %":"—";
+  if(fsName&&fast[fsName]){$("co-fsw").classList.remove("hide");const f=fast[fsName];$("co-fs").textContent=f.enabled===false?"SENSOR OFF":f.filament_detected?"DETECTED":"NOT DETECTED"}
+  $("anav").textContent=mesh?`MESH ${(mesh.mx-mesh.mn).toFixed(3)} · MIN ${mesh.mn.toFixed(3)} · MAX ${mesh.mx.toFixed(3)}`:"BED MESH: NO DATA";
   const pct=txt("jobpct"),busy=!$("b-pause").classList.contains("hide")||!$("b-resume").classList.contains("hide");
   $("sjob").classList.toggle("hide",!busy);
   const noz=txt("noz").replace(/^·\s*/,""),sp=(document.querySelector(".sz-g")?.textContent||"–").trim(),mat=(document.querySelector(".sz-mat")?.textContent||"").trim();
@@ -1076,6 +1095,10 @@ function buildTele(){
     post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${x}\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${b}`)).then(()=>toast(+x?`Grzanie ${x}°/${b}°`:"Grzanie wyłączone")).catch(x=>toast(x.message))};
 }
 $("bigsub").onclick=()=>$("opchip").click();
+let fast={},fsName=null;
+async function quick(){try{if(fsName===null){const l=(await (await fetch('/printer/objects/list')).json()).result.objects;fsName=l.find(o=>/^filament_(switch|motion)_sensor /.test(o))||''}
+  const q=['extruder','heater_bed','fan'].concat(fsName?[fsName]:[]).map(encodeURIComponent).join('&');fast=(await (await fetch('/printer/objects/query?'+q)).json()).result.status}catch(e){}}
+quick();setInterval(quick,3000);
 slow();setInterval(slow,60000);setInterval(tick,1000);setTimeout(tick,300);
 })();
 </script>
