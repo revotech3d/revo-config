@@ -31,8 +31,11 @@ case "$a" in
     else rm -f /etc/ssh/sshd_config.d/10-revo.conf; systemctl reload ssh 2>/dev/null || systemctl reload sshd; echo "Błąd konfiguracji SSH – przywrócono domyślne"; exit 4; fi ;;
   dziennik)   # trwały dziennik systemu (do 50 MB) – po zawieszeniu widać, co się stało
     mkdir -p /etc/systemd/journald.conf.d /var/log/journal
-    printf "[Journal]\nStorage=persistent\nSystemMaxUse=50M\n" > /etc/systemd/journald.conf.d/10-revo.conf
-    systemd-tmpfiles --create --prefix /var/log/journal; systemctl restart systemd-journald; echo "Dziennik: trwały, maks. 50 MB" ;;
+    # 99- – musi być po 40-rpi-volatile-storage.conf z Raspberry Pi OS, które ustawia dziennik tylko w pamięci
+    rm -f /etc/systemd/journald.conf.d/10-revo.conf
+    printf "[Journal]\nStorage=persistent\nSystemMaxUse=50M\n" > /etc/systemd/journald.conf.d/99-revo.conf
+    systemd-tmpfiles --create --prefix /var/log/journal; systemctl restart systemd-journald; journalctl --flush
+    ls -d /var/log/journal/*/ >/dev/null 2>&1 && echo "Dziennik: trwały, maks. 50 MB" || { echo "Dziennik nadal w pamięci"; exit 5; } ;;
   czas)
     timedatectl ;;
   pomoc|*)
