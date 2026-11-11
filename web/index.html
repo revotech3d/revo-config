@@ -122,7 +122,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   </section>
 
   <section id="t-pliki" class="col hide">
-    <div id="drop">Przeciągnij tutaj plik G-code albo <label style="color:var(--accent);cursor:pointer;text-decoration:underline">wybierz z dysku<input type="file" id="up" accept=".gcode,.g,.gco" hidden></label></div>
+    <div id="drop">Przeciągnij tutaj plik G-code albo <label style="color:var(--accent);cursor:pointer;text-decoration:underline">wybierz z dysku<input type="file" id="up" accept=".gcode,.g,.gco" hidden></label><div class="sub" style="margin-top:6px">Tylko pliki z <b>[r]evo Slicer</b> lub <b>Orca Slicer</b> z profilami Revotech. Pliki z innych slicerów (PrusaSlicer, SuperSlicer, Cura…) są odrzucane.</div></div>
     <div class="card hide" id="qcard"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="lab din">KOLEJKA WYDRUKÓW</span><span class="sub" id="qsum"></span></div>
       <span class="sub" id="qinfo"></span>
       <div class="files" id="qlist"></div>
@@ -652,7 +652,8 @@ async function loadSerwis(){if(!agent||agent.hours==null)return;
 document.addEventListener("dragover",e=>{if(e.dataTransfer?.types?.includes("Files"))e.preventDefault()});
 document.addEventListener("drop",e=>{if(e.target.closest&&e.target.closest("#drop"))return;const f=e.dataTransfer?.files?.[0];if(f){e.preventDefault();if(/\.(gcode|g|gco)$/i.test(f.name))upload(f).then(()=>tab("pliki"));else toast("To nie jest plik G-code: "+f.name)}});
 async function upload(file){if(!file)return;const fd=new FormData();fd.append("file",file);fd.append("root","gcodes");toast("Wysyłam "+file.name+"…");
-  try{await j("/server/files/upload",{method:"POST",body:fd});toast("Wysłano "+file.name);loadFiles()}catch(e){toast("Błąd wysyłania: "+e.message)}}
+  try{await j("/server/files/upload",{method:"POST",body:fd});let sl="";try{sl=((await j("/server/files/metadata?filename="+encodeURIComponent(file.name))).result.slicer||"").toLowerCase()}catch(e){}
+    if(sl==="revoslicer"||sl==="orcaslicer")toast("Wysłano "+file.name);else toast("Odrzucono "+file.name+": tylko pliki z [r]evo Slicer lub Orca Slicer");setTimeout(loadFiles,6000);loadFiles()}catch(e){toast("Błąd wysyłania: "+e.message)}}
 $("up").onchange=e=>upload(e.target.files[0]);
 const dr=$("drop");dr.ondragover=e=>{e.preventDefault();dr.classList.add("over")};dr.ondragleave=()=>dr.classList.remove("over");
 dr.ondrop=e=>{e.preventDefault();dr.classList.remove("over");upload(e.dataTransfer.files[0])};
