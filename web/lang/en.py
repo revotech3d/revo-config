@@ -1,5 +1,7 @@
 # Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
 E = {
+"NOWY PIN (4–8 cyfr)": "NEW PIN (4–8 digits)", "PIN 4–8 cyfr": "PIN 4–8 digits", "login (np. jan.k)": "login (e.g. john.s)",
+"Nie udało się wczytać komend.": "Could not load the commands.",
 "BRAK SIECI": "NO NETWORK",
 "O systemie": "About system", "SYSTEM": "SYSTEM", "Makra i konfiguracja": "Macros and configuration", "Ekran": "Screen", "Agent Revo": "Revo agent", "Oprogramowanie sterujące": "Control software",
 "Biblioteka": "Library", "Adres w sieci": "Network address", "Maszyna": "Machine", "MASZYNA": "MACHINE", "MAKRA I KONFIGURACJA": "MACROS AND CONFIGURATION", "EKRAN": "SCREEN", "AGENT REVO": "REVO AGENT",
