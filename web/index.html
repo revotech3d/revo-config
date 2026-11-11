@@ -687,7 +687,7 @@ $("opfirst").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new Fo
 $("opchip").onclick=()=>SES?ask("WYLOGOWAĆ?",esc(SES.imie||SES.rodzaj),()=>jpost("/revo/sesja/wyloguj",{}).then(()=>location.reload())):showLogin();
 // Orca Slicer: komendy instalacji profili i połączenia z tą maszyną (adres + klucz API)
 async function licLoad(){try{const l=await j("/revo/licencja");const b=$("licbox");
-  b.innerHTML=l.stan==="ok"?'<b style="color:var(--ok)">Licencja aktywna.</b>':l.stan==="proba"?`<b style="color:#E0A33A">Okres próbny – zostało dni: ${l.dni}.</b> Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja (aktywuje też [r]evo Slicer).`:`<b style="color:#FF4D52">${l.powod}</b>`;}catch(e){}}
+  b.innerHTML=l.stan==="ok"?'<b style="color:var(--ok)">Licencja aktywna.</b>':l.stan==="proba"?`<b style="color:#E0A33A">Okres próbny – zostało dni: ${l.dni}.</b> Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja.`:`<b style="color:#FF4D52">${l.powod}</b>`;}catch(e){}}
 $("orcashow").onclick=async()=>{try{const k=(await j("/revo/klucz-api")).klucz;const th=(await j("/printer/objects/query?toolhead=axis_maximum")).result.status.toolhead.axis_maximum;
   const model=BELT?"belt":`${Math.round(th[0])}x${Math.round(th[1])}x${Math.round(th[2])}`.replace(/^(\d+)x(\d+)x(\d+)$/,(m,a,b,c)=>[a,b,c].map(v=>Math.round(v/50)*50).join("x"));
   const host=location.host,cmdM=`curl -fsSL https://revo3d.pl/orca/revo-sync.sh | bash && bash ~/.revo-sync/revo-sync.sh --polacz ${host} ${k} ${model}`,
