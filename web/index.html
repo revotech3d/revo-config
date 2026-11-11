@@ -326,6 +326,8 @@ for(let i=0;i<60;i++)bar.appendChild(document.createElement("i"));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const enc=p=>p.split("/").map(encodeURIComponent).join("/");
 const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
+// skąd plik: nagłówek G-code (Moonraker: slicer) – [r]evo Slicer, Orca Slicer albo inny
+const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":n?m.slicer:""};
 async function j(u,o){const r=await fetch(u,o);if(r.status===401&&!u.startsWith("/revo/sesja/")){showLogin();throw new Error("Zaloguj się")}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.message||r.status);return d}
 const post=u=>j(u,{method:"POST"});
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3500)}
@@ -389,7 +391,7 @@ async function tick(){
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";watchJob(ps,f);
     $("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
-    $("jobname").textContent=f&&active?f.replace(/\.gcode$/,""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
+    $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
     const est=meta[f+"#m"]?.estimated_time;$("left").textContent=active?(progress>0.02&&dur?fmt(dur/progress-dur):est?fmt(est-dur):"–"):"–";
@@ -511,7 +513,7 @@ async function loadFiles(){
     box.innerHTML=l.map((f,i)=>`<div class="file"><img id="th${i}" src="logo.png" alt=""><div class="i"><span class="n">${esc(f.path.replace(/\.gcode$/,""))}</span><span class="sub" id="fi${i}">${new Date(f.modified*1000).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})}</span></div>
       <div class="a"><button class="btn din" data-p="${esc(f.path)}">DRUKUJ</button><button class="btn din" data-q="${esc(f.path)}" title="Dodaj do kolejki">+ KOLEJKA</button><button class="btn r din" data-d="${esc(f.path)}" title="Usuń">✕</button></div></div>`).join("");
     l.forEach(async(f,i)=>{const u=await thumbFor(f.path);if(u)$("th"+i).src=u;const m=meta[f.path+"#m"];
-      if(m){const bits=[m.estimated_time?fmt(m.estimated_time):"",m.filament_type||"",m.nozzle_diameter?"Ø"+m.nozzle_diameter:""].filter(Boolean);if(bits.length)$("fi"+i).textContent=bits.join(" · ")}});
+      if(m){const bits=[zrodlo(m),m.estimated_time?fmt(m.estimated_time):"",m.filament_type||"",m.nozzle_diameter?"Ø"+m.nozzle_diameter:""].filter(Boolean);if(bits.length)$("fi"+i).textContent=bits.join(" · ")}});
     box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ?",esc(b.dataset.p)+`<br>Maszyna sprawdzi zgodność dyszy przed startem.${(()=>{const m=meta[b.dataset.p+"#m"],need=m&&m.filament_weight_total;return need&&SZ&&SZ.zostalo_g!=null&&need>SZ.zostalo_g?`<div style="color:#E0A33A;margin-top:10px">Może zabraknąć filamentu: plik potrzebuje ok. ${Math.round(need)} g, na szpuli ok. ${Math.round(SZ.zostalo_g)} g.</div>`:""})()}
       <div class="${BELT?"":"hide"}" style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" inputmode="numeric" class="tin" style="width:90px"><span class="sub">przy kilku sztukach pas wysuwa wydruk między nimi</span></div>`,
       ()=>startJob(b.dataset.p,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
@@ -687,7 +689,7 @@ $("opfirst").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new Fo
 $("opchip").onclick=()=>SES?ask("WYLOGOWAĆ?",esc(SES.imie||SES.rodzaj),()=>jpost("/revo/sesja/wyloguj",{}).then(()=>location.reload())):showLogin();
 // Orca Slicer: komendy instalacji profili i połączenia z tą maszyną (adres + klucz API)
 async function licLoad(){try{const l=await j("/revo/licencja");const b=$("licbox");
-  b.innerHTML=l.stan==="ok"?'<b style="color:var(--ok)">Licencja aktywna.</b>':l.stan==="proba"?`<b style="color:#E0A33A">Okres próbny – zostało dni: ${l.dni}.</b> Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja (aktywuje też [r]evo Slicer).`:`<b style="color:#FF4D52">${l.powod}</b>`;}catch(e){}}
+  b.innerHTML=l.stan==="ok"?'<b style="color:var(--ok)">Licencja aktywna.</b>':l.stan==="proba"?`<b style="color:#E0A33A">Okres próbny – zostało dni: ${l.dni}.</b> Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja.`:`<b style="color:#FF4D52">${l.powod}</b>`;}catch(e){}}
 $("orcashow").onclick=async()=>{try{const k=(await j("/revo/klucz-api")).klucz;const th=(await j("/printer/objects/query?toolhead=axis_maximum")).result.status.toolhead.axis_maximum;
   const model=BELT?"belt":`${Math.round(th[0])}x${Math.round(th[1])}x${Math.round(th[2])}`.replace(/^(\d+)x(\d+)x(\d+)$/,(m,a,b,c)=>[a,b,c].map(v=>Math.round(v/50)*50).join("x"));
   const host=location.host,cmdM=`curl -fsSL https://revo3d.pl/orca/revo-sync.sh | bash && bash ~/.revo-sync/revo-sync.sh --polacz ${host} ${k} ${model}`,
