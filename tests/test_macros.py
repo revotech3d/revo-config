@@ -63,7 +63,7 @@ def test_all_variables_are_python_literals():
 
 def test_komunikat():
     out = render("REVO_KOMUNIKAT", {"TYP": "alarm", "TYTUL": "Komora 71°", "TRESC": "Powyżej limitu."})
-    assert 'action:prompt_begin Komora 71°' in out and "OK|_REVO_ZAMKNIJ|error" in out and "prompt_show" in out
+    assert 'RESPOND TYPE=error MSG="Komora 71°: Powyżej limitu."' in out and 'prompt_' not in out
 
 
 def test_nozzle_check():
