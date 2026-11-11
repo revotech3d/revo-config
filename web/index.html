@@ -676,10 +676,10 @@ const opSave=b=>jpost("/revo/operatorzy/zapisz",b).then(r=>{OPS=r.operatorzy;dra
 $("opform").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));opSave({akcja:"dodaj",...d}).then(()=>ev.target.reset())};
 async function sesStan(){try{return await (await fetch("/revo/sesja/stan",{cache:"no-store"})).json()}catch(e){return null}}
 async function showLogin(){if(lgOpen)return;lgOpen=true;const st=await sesStan()||{operatorzy:[],parowanie:false};$("operr").textContent="";$("oppin").classList.add("hide");$("opfirst").classList.add("hide");
-  $("lgsub").textContent=st.parowanie?"Maszyna nie ma jeszcze operatorów. Wpisz kod z ekranu maszyny (Menu → Więcej → Operator), potem załóż kierownika.":"Wybierz siebie i wpisz PIN.";
-  const b=st.parowanie?[["KOD Z EKRANU","#par"]]:st.operatorzy.map(o=>[o.imie,o.login]);b.push(["SERWIS REVOTECH","#serwis"]);
+  $("lgsub").textContent=st.parowanie?"Maszyna nie ma jeszcze operatorów. Wpisz kod z ekranu maszyny (Menu → Więcej → Operator), potem załóż kierownika.":"Wybierz siebie i wpisz PIN – albo wspólne konto Operator (bez PIN-u).";
+  const wsp=st.operatorzy.filter(o=>o.bez_pinu).map(o=>[o.imie+" (bez PIN-u)",o.login]);const b=st.parowanie?[["KOD Z EKRANU","#par"],...wsp]:st.operatorzy.map(o=>[o.imie+(o.bez_pinu?" (bez PIN-u)":""),o.login]);b.push(["SERWIS REVOTECH","#serwis"]);const BEZ=new Set(st.operatorzy.filter(o=>o.bez_pinu).map(o=>o.login));
   $("opbtns").innerHTML=b.map(([l,v])=>`<button class="btn din" data-l="${esc(v)}">${esc(l)}</button>`).join("");
-  $("opbtns").querySelectorAll("button").forEach(x=>x.onclick=()=>{OPSEL=x.dataset.l;const f=$("oppin");f.dataset.nowy="";f.pin.placeholder=OPSEL==="#par"?"Kod z ekranu (6 cyfr)":OPSEL==="#serwis"?"PIN serwisowy":"PIN";f.classList.remove("hide");f.pin.focus()});
+  $("opbtns").querySelectorAll("button").forEach(x=>x.onclick=()=>{OPSEL=x.dataset.l;if(BEZ.has(OPSEL)){jpost("/revo/sesja/operator",{login:OPSEL,pin:""}).then(()=>location.reload()).catch(e=>$("operr").textContent=e.message);return}const f=$("oppin");f.dataset.nowy="";f.pin.placeholder=OPSEL==="#par"?"Kod z ekranu (6 cyfr)":OPSEL==="#serwis"?"PIN serwisowy":"PIN";f.classList.remove("hide");f.pin.focus()});
   $("opdlg").showModal()}
 $("opdlg").addEventListener("cancel",ev=>ev.preventDefault());
 $("oppin").onsubmit=ev=>{ev.preventDefault();const v=ev.target.pin.value,u=OPSEL==="#par"?["/revo/sesja/parowanie",{kod:v}]:OPSEL==="#serwis"?["/revo/sesja/serwis",{pin:v}]:["/revo/sesja/operator",{login:OPSEL,pin:v}];
