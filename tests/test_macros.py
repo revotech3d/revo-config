@@ -93,24 +93,24 @@ def full_plan(cfg=CFG_BELT):
 
 
 def test_selftest_blocked_during_print_or_running():
-    assert "nie może ruszyć" in MACROS["REVO_SELFTEST"].render(printer=tp(state="printing"), params={})
-    assert "już trwa" in MACROS["REVO_SELFTEST"].render(printer=tp(faza="ask"), params={})
+    assert "cannot start" in MACROS["REVO_SELFTEST"].render(printer=tp(state="printing"), params={})
+    assert "already running" in MACROS["REVO_SELFTEST"].render(printer=tp(faza="ask"), params={})
 
 
 def test_full_plan_structure():
     plan, out = full_plan()
     names = [s[0] for s in plan]
     for st in CFG_BELT["test_steppers"]:
-        assert f"Silnik {st}" in names
-    for n in ["Napęd pasa", "Krańcówka X", "Krańcówka Y", "Bazowanie X Y Z", "Ruch osi X", "Ruch osi Z",
-              "Przesuw pasa 100 mm", "Poziomowanie bramy", "Grzanie pasa 60°C", "Ekran dotykowy"]:
+        assert f"Motor {st}" in names
+    for n in ["Belt drive", "Endstop X", "Endstop Y", "Homing X Y Z", "Axis move X", "Axis move Z",
+              "Belt travel 100 mm", "Gantry leveling", "Belt heating 60°C", "Touchscreen"]:
         assert n in names
     assert all(len(s) == 8 and s[5] > 0 and s[7] for s in plan)
     imgs = {s[0]: s[4] for s in plan}
-    assert imgs["Silnik stepper_z1"] == "motor_z1" and imgs["Silnik stepper_z"] == "motor_z" and imgs["Krańcówka Y"] == "endstop_y"
+    assert imgs["Motor stepper_z1"] == "motor_z1" and imgs["Motor stepper_z"] == "motor_z" and imgs["Endstop Y"] == "endstop_y"
     crit = {s[0] for s in plan if s[6]}
-    assert {"Termistory", "Silnik stepper_x", "Krańcówka X", "Bazowanie X Y Z", "Grzanie dyszy 200°C"} <= crit
-    assert "Wentylator nadmuchu" not in crit
+    assert {"Thermistors", "Motor stepper_x", "Endstop X", "Homing X Y Z", "Nozzle heating 200°C"} <= crit
+    assert "Part cooling fan" not in crit
     assert "M140 S60" in out and values(out, "faza") == ["run"]  # pas grzeje się w tle
     assert 900 < sum(s[5] for s in plan) < 1800
 
@@ -118,39 +118,39 @@ def test_full_plan_structure():
 def test_each_step_kind():
     plan, _ = full_plan()
     out = {s[0]: MACROS["_REVO_TEST_STEP"].render(printer=tp(i, plan=plan, cfg=CFG_BELT), params={}) for i, s in enumerate(plan)}
-    assert "WYNIK=ok" in out["Połączenie z elektroniką"]
-    assert "STEPPER_BUZZ STEPPER=stepper_z1" in out["Silnik stepper_z1"] and "_REVO_TEST_ASK" in out["Silnik stepper_z1"]
-    assert "MANUAL_STEPPER STEPPER=belt_drives" in out["Napęd pasa"] and "MOVE=0" in out["Napęd pasa"]
-    assert "_REVO_TEST_ENDSTOP ES=x" in out["Krańcówka X"]
-    assert "G28" in out["Bazowanie X Y Z"] and "G1 Z20 F600" in out["Ruch osi Z"]
-    assert "CQGL" in out["Poziomowanie bramy"] and "PROBE_ACCURACY" in out["Sonda – powtarzalność"]
-    assert "TARGET=60" in out["Grzanie pasa 60°C"] and "_REVO_TEST_HEATWAIT" in out["Grzanie pasa 60°C"]
-    assert "TEMPERATURE_WAIT" not in out["Grzanie dyszy 200°C"]  # PRZERWIJ musi działać w trakcie grzania
-    assert "revo_selftest_live" in out["Termistory"]
-    assert "G1 E25.0 F150" in out["Wytłoczenie 50 mm"]
+    assert "WYNIK=ok" in out["Electronics link"]
+    assert "STEPPER_BUZZ STEPPER=stepper_z1" in out["Motor stepper_z1"] and "_REVO_TEST_ASK" in out["Motor stepper_z1"]
+    assert "MANUAL_STEPPER STEPPER=belt_drives" in out["Belt drive"] and "MOVE=0" in out["Belt drive"]
+    assert "_REVO_TEST_ENDSTOP ES=x" in out["Endstop X"]
+    assert "G28" in out["Homing X Y Z"] and "G1 Z20 F600" in out["Axis move Z"]
+    assert "CQGL" in out["Gantry leveling"] and "PROBE_ACCURACY" in out["Probe repeatability"]
+    assert "TARGET=60" in out["Belt heating 60°C"] and "_REVO_TEST_HEATWAIT" in out["Belt heating 60°C"]
+    assert "TEMPERATURE_WAIT" not in out["Nozzle heating 200°C"]  # PRZERWIJ musi działać w trakcie grzania
+    assert "revo_selftest_live" in out["Thermistors"]
+    assert "G1 E25.0 F150" in out["Extrude 50 mm"]
     assert "_REVO_TEST_FINISH" in MACROS["_REVO_TEST_STEP"].render(printer=tp(len(plan), plan=plan), params={})
 
 
 def test_ask_sets_phase_and_question():
     out = MACROS["_REVO_TEST_ASK"].render(printer=tp(), params={"TYTUL": "Czy działa?"})
-    assert values(out, "ask") == [{"t": "Czy działa?", "ok": "DZIAŁA", "cmd": "REVO_TEST_ODP WYNIK=ok"}]
+    assert values(out, "ask") == [{"t": "Czy działa?", "ok": "WORKS", "cmd": "REVO_TEST_ODP WYNIK=ok"}]
     assert values(out, "faza") == ["ask"]
 
 
 def test_ok_answer_records_and_schedules_next():
     plan, _ = full_plan()
-    p = tp(step=2, faza="ask", plan=plan, results={"Termistory": "ok"})
+    p = tp(step=2, faza="ask", plan=plan, results={"Thermistors": "ok"})
     out = MACROS["REVO_TEST_ODP"].render(printer=p, params={"WYNIK": "ok"})
     assert "_REVO_TEST_SAVE WYNIK=ok" in out
     out = MACROS["_REVO_TEST_SAVE"].render(printer=p, params={"WYNIK": "ok"})
-    assert values(out, "results") == [{"Termistory": "ok", "Silnik stepper_x": "ok"}]
+    assert values(out, "results") == [{"Thermistors": "ok", "Motor stepper_x": "ok"}]
     assert values(out, "step") == [3] and "UPDATE_DELAYED_GCODE ID=_REVO_TEST_NEXT" in out
     assert "_REVO_TEST_STEP" not in out  # bez rekurencji makr
 
 
 def test_problem_flow_reason_repeat_continue():
     plan, _ = full_plan()
-    fan = [s[0] for s in plan].index("Wentylator nadmuchu")
+    fan = [s[0] for s in plan].index("Part cooling fan")
     assert values(MACROS["REVO_TEST_ODP"].render(printer=tp(fan, "ask", plan), params={"WYNIK": "problem"}), "faza") == ["reason"]
     out = MACROS["REVO_TEST_PRZYCZYNA"].render(printer=tp(fan, "reason", plan), params={"P": "nie rusza"})
     assert values(out, "last") == ["nie rusza"] and values(out, "faza") == ["repeat"]
@@ -183,7 +183,7 @@ def test_heat_done_measures_time():
 def test_finish_saves_result():
     plan, _ = full_plan()
     res = {s[0]: "ok" for s in plan}
-    res["Oświetlenie"] = "problem · nie świeci"
+    res["Lights"] = "problem · not lit"
     out = MACROS["_REVO_TEST_FINISH"].render(printer=tp(len(plan), plan=plan, results=res), params={})
     saved = values(out, "revo_selftest")[0]
     assert saved["ok"] == len(plan) - 1 and saved["total"] == len(plan) and saved["results"] == res and saved["stopped"] == ""
@@ -197,18 +197,18 @@ def test_sensorless_axes_home_instead_of_finger():
     p["configfile"]["settings"]["stepper_x"]["endstop_pin"] = "tmc5160_stepper_x:virtual_endstop"
     plan = values(MACROS["REVO_SELFTEST"].render(printer=p, params={}), "plan")[0]
     names = [s[0] for s in plan]
-    assert "Bazowanie czujnikowe X" in names and "Krańcówka X" not in names and "Krańcówka Y" in names
-    i = names.index("Bazowanie czujnikowe X")
+    assert "Sensorless homing X" in names and "Endstop X" not in names and "Endstop Y" in names
+    i = names.index("Sensorless homing X")
     out = MACROS["_REVO_TEST_STEP"].render(printer=tp(i, plan=plan, cfg=CFG_BELT), params={})
     assert "G28 X" in out and "_REVO_TEST_ASK" in out
 
 
 def test_heat_check_polls_and_times_out():
     plan, _ = full_plan()
-    i = [s[0] for s in plan].index("Grzanie dyszy 200°C")
+    i = [s[0] for s in plan].index("Nozzle heating 200°C")
     p = tp(i, plan=plan); p["extruder"]["temperature"] = 120.0
     out = MACROS["_REVO_TEST_HEATCHK"].render(printer=p, params={})
-    assert "HEATWAIT DURATION=1" in out and values(out, "info") == ["Dysza 120° / 200° · 48 s"]
+    assert "HEATWAIT DURATION=1" in out and values(out, "info") == ["Nozzle 120° / 200° · 48 s"]
     p["extruder"]["temperature"] = 198.0
     assert "_REVO_TEST_HEAT_DONE H=extruder" in MACROS["_REVO_TEST_HEATCHK"].render(printer=p, params={})
     p["extruder"]["temperature"] = 22.0; p["toolhead"]["estimated_print_time"] = 400.0
@@ -219,10 +219,10 @@ def test_heat_check_polls_and_times_out():
 
 def test_recover_after_klipper_shutdown():
     p = tp(faza="idle")
-    p["save_variables"]["variables"]["revo_selftest_live"] = {"name": "Grzanie dyszy 200°C", "total": 27, "results": {"A": "ok", "B": "ok"}}
+    p["save_variables"]["variables"]["revo_selftest_live"] = {"name": "Nozzle heating 200°C", "total": 27, "results": {"A": "ok", "B": "ok"}}
     out = MACROS["_REVO_TEST_RECOVER"].render(printer=p, params={})
     sm = values(out, "revo_selftest")[0]
-    assert sm["ok"] == 2 and sm["done"] == 3 and "Grzanie dyszy" in sm["stopped"] and values(out, "faza") == ["stop"]
+    assert sm["ok"] == 2 and sm["done"] == 3 and "Nozzle heating" in sm["stopped"] and values(out, "faza") == ["stop"]
     assert MACROS["_REVO_TEST_RECOVER"].render(printer=tp(faza="idle"), params={}).strip() == ""
 
 
@@ -239,9 +239,9 @@ def test_rigid_bed_plan():
            "qgl_macro": "", "bed_heat_limit": 1500}
     plan, out = full_plan(cfg)
     names = [s[0] for s in plan]
-    assert "Grzanie stołu 60°C" in names and not any("pasa" in n or "Pas" in n for n in names)
-    assert "Limit: 25 min" in plan[names.index("Grzanie stołu 60°C")][7]
-    assert "Sonda zmierzy stół" in plan[names.index("Sonda – powtarzalność")][7]
+    assert "Bed heating 60°C" in names and not any("belt" in n.lower() for n in names)
+    assert "Limit: 25 min" in plan[names.index("Bed heating 60°C")][7]
+    assert "The probe measures the bed" in plan[names.index("Probe repeatability")][7]
 
 
 def _tl(state="printing", layer=None, dur=100.0, enable=True, me=None):
@@ -274,7 +274,7 @@ def test_queue_break_rigid_bed_stops_queue():
 
     def raise_error(msg):
         raise Stop(msg)
-    with pytest.raises(Stop, match="pusty stół"):
+    with pytest.raises(Stop, match="clear bed"):
         MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={}, action_raise_error=raise_error)
 
 
