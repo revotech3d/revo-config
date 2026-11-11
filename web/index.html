@@ -235,6 +235,15 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
 .tctl{width:100%;height:28px;border:1px solid var(--accent);background:rgba(90,169,230,.12);color:#fff;font-family:var(--mono);font-size:12px;padding:0 6px;border-radius:0}
 .tctl::placeholder{color:#9FB1BF}.tctl:focus{outline:2px solid var(--accent);background:rgba(90,169,230,.25)}select.tctl option{background:#0B1219;color:#DDE6EE}
 .rcol{min-width:0}.odash{grid-template-columns:300px minmax(0,1fr) 360px}
+.anat{left:50%!important;transform:translateX(-50%);top:398px!important;background:rgba(7,11,15,.85);padding:2px 8px}
+.anav{left:50%!important;transform:translateX(-50%);top:426px!important;text-align:center;background:rgba(7,11,15,.85);padding:2px 10px}
+.ana::after{content:"";position:absolute;left:calc(50% - 50px);top:336px;width:1px;height:60px;background:var(--accent)}
+#lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px;align-items:start}#lib>.row,#lib>section:only-of-type{grid-column:1/-1}
+.libg{padding:10px;display:flex;flex-direction:column;gap:6px}
+.libt{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:12px 14px;background:rgba(20,40,58,.45);border:1px solid transparent;color:var(--text)}
+.libt:hover{border-color:var(--accent);background:rgba(90,169,230,.12)}.libt svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.libt b{display:block;font-weight:700;font-size:17px;letter-spacing:.5px}.libt em{display:block;font-style:normal;font-size:13px;color:#9FB1BF;margin-top:2px}
+.doc a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -672,7 +681,7 @@ function drawMesh(pts,name,active,mn,mx){
 }
 $("mcal").onclick=()=>ask("NOWY POMIAR STOŁU?","Maszyna zbazuje osie i zmierzy stół. Trwa kilka minut.",()=>{toast("Pomiar w toku…");gc("G28\nBED_MESH_CALIBRATE").then(()=>{meshProf=null;loadMesh()})});
 // biblioteka
-function md(t){const L=t.split("\n"),o=[];let tb=null,ul=false;const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
+function md(t){const L=t.split("\n"),o=[];let tb=null,ul=false;const inl=x=>esc(x).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
   const flush=()=>{if(tb){o.push("<table>"+tb.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join("")+"</tr>").join("")+"</table>");tb=null}if(ul){o.push("</ul>");ul=false}};
   for(const r of L){const s=r.trim();if(s.startsWith("|")){if(/^\|[\s:|-]+\|$/.test(s))continue;(tb=tb||[]).push(s.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));continue}
     if(/^[-*] /.test(s)){if(tb)flush();if(!ul){o.push("<ul>");ul=true}o.push("<li>"+inl(s.slice(2))+"</li>");continue}flush();
@@ -680,10 +689,11 @@ function md(t){const L=t.split("\n"),o=[];let tb=null,ul=false;const inl=x=>esc(
   flush();return o.join("")}
 async function loadLib(item){const box=$("lib");
   try{if(item){const t=await (await fetch("biblioteka/"+item.plik)).text();
-      box.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn g din" id="libback" style="flex:none">‹ BIBLIOTEKA</button></div><div class="card doc">${md(t)}</div>`;$("libback").onclick=()=>loadLib();return}
+      box.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn g din" id="libback" style="flex:none">‹ LIBRARY</button></div><section class="win"><div class="wt"><span><i>■</i> ${esc((item.tytul||"").toUpperCase())}</span><span class="wr">REVO LIBRARY</span></div><div class="doc" style="padding:16px 22px">${md(t)}</div></section>`;$("libback").onclick=()=>loadLib();return}
     const lib=await j("biblioteka/biblioteka.json");
-    box.innerHTML=lib.kategorie.map(k=>{const it=lib.pozycje.filter(p=>p.kategoria===k.id);if(!it.length)return"";
-      return `<div class="lab din" style="margin:14px 0 8px">${esc(k.nazwa.toUpperCase())}</div><div class="files">`+it.map(p=>`<button class="card" style="text-align:left" data-f="${esc(p.plik)}"><b>${esc(p.tytul)}</b><span class="sub">${esc(p.opis||"")}</span></button>`).join("")+"</div>"}).join("");
+    const IC={"instrukcje": "M4 4h12l4 4v12H4zM8 10h8M8 14h8", "poradniki": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8v5M12 16v.5", "artykuly": "M4 5h16M4 10h16M4 15h10M4 20h7", "wazne": "M12 3l9 16H3zM12 10v4M12 17v.5", "modele": "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"};
+    box.innerHTML=lib.kategorie.map((k,ki)=>{const it=lib.pozycje.filter(p=>p.kategoria===k.id);if(!it.length)return"";
+      return `<section class="win libw"><div class="wt"><span><i>■</i> ${esc(k.nazwa.toUpperCase())}</span><span class="wr">${String(ki+1).padStart(2,"0")} · ${it.length}</span></div><div class="libg">`+it.map(p=>`<button class="libt" data-f="${esc(p.plik)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k.id]||IC.poradniki}"/></svg><span><b>${esc(p.tytul)}</b><em>${esc(p.opis||"")}</em></span></button>`).join("")+"</div></section>"}).join("");
     box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>loadLib(lib.pozycje.find(p=>p.plik===b.dataset.f)));
   }catch(e){box.innerHTML='<div class="empty">Biblioteka niedostępna.</div>'}}
 // cele temperatur: wpis + Enter
