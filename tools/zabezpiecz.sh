@@ -11,4 +11,7 @@ bash ~/revo-config/tools/zainstaluj-serwis-root.sh
 
 echo "== 3/3 SSH: z sieci lokalnej hasło lub klucz, z internetu tylko klucz"
 sudo /usr/local/sbin/revo-serwis ssh
+
+echo "== Dziennik systemu zapisywany na karcie (do 50 MB)"
+sudo /usr/local/sbin/revo-serwis dziennik
 echo "== Gotowe. Panel Revo: http://$(hostname -I | awk '{print $1}')/ – logowanie operatora albo kod z ekranu (Menu → Więcej → Operator)."
