@@ -173,7 +173,7 @@ header{position:absolute;width:0;height:0;overflow:visible;padding:0;margin:0;bo
 #w-cam .cam{height:200px;aspect-ratio:auto;max-height:none;background:#000}
 .live{color:#FF3B3B;animation:opuls 4s ease-in-out infinite}
 #w-tele{flex:1}.tele{padding:8px;display:flex;flex-direction:column;gap:4px;overflow:auto}
-.tele div{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;align-items:center;height:34px;padding:0 10px;background:rgba(20,40,58,.55);font-family:var(--mono);font-size:14px}
+.tele div{display:grid;grid-template-columns:104px minmax(0,1fr) 112px;gap:6px;align-items:center;height:34px;padding:0 10px;background:rgba(20,40,58,.55);font-family:var(--mono);font-size:14px}
 .tele div.al{background:rgba(160,20,30,.35)}.tele div.al b{color:#FF6B6B}
 .tele span{color:#9FB1BF;font-family:Rajdhani,sans-serif;font-weight:600;letter-spacing:1px}.tele b{font-weight:400;font-size:18px}.tele i{font-style:normal;text-align:right;color:#5E7586}
 #w-tele .card{margin:4px 8px 0;padding:8px 10px;cursor:pointer;border-color:var(--warn)}
@@ -232,6 +232,9 @@ header .l{display:flex;align-items:center;gap:18px}header .l img{height:24px;fil
 header #mid{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.2em;color:#5E7586!important}header #osver{font-family:var(--mono);font-weight:400;font-size:11px;color:#4E6272!important}
 header #state,header #lang{display:none!important}header #opchip{font-size:11px;color:#9FB1BF!important}
 .odash,.ofiles,.okon{height:calc(100vh - 156px)}
+.tctl{width:100%;height:28px;border:1px solid var(--accent);background:rgba(90,169,230,.12);color:#fff;font-family:var(--mono);font-size:12px;padding:0 6px;border-radius:0}
+.tctl::placeholder{color:#9FB1BF}.tctl:focus{outline:2px solid var(--accent);background:rgba(90,169,230,.25)}select.tctl option{background:#0B1219;color:#DDE6EE}
+.rcol{min-width:0}.odash{grid-template-columns:300px minmax(0,1fr) 360px}
 </style>
 </head>
 <body>
@@ -1034,8 +1037,33 @@ function tick(){
     it("UPDATES","OK","Revotech servers only",OK,true)];
   $("sysstat").innerHTML=L.join("");
   const tv=s=>String(s).replace(/°C?/,"");
-  $("tele").innerHTML=[row("NOZZLE",noz?noz.replace(/\s.*/,""):"—","size"),row("NOZZLE TEMP",tv(txt("te")),"°C"),row(belt?"BELT":"BED",tv(txt("tb")),"°C"),row("CHAMBER",tv(txt("tc")),"°C"),
-    row("SPOOL",sp.replace(/\s*g$/,""),"g"),row("RUN HOURS",txt("hours"),"h"),row("PROGRESS",busy?pct||"0%":"—",""),row("SERVICE",sbOn?"DUE":"OK","",sbOn)].join("");
+  if(!$("tv-noz"))buildTele();
+  const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v};
+  set("tv-noz",noz?noz.replace(/\s.*/,""):"—");set("tv-te",tv(txt("te")));set("tv-tb",tv(txt("tb")));set("tv-tc",tv(txt("tc")));
+  set("tv-sp",sp.replace(/\s*g$/,""));set("tv-mat",/not set|nieustaw/i.test(mat)||!mat?"—":mat);set("tv-h",txt("hours"));set("tv-pr",busy?pct||"0%":"—");set("tv-sv",sbOn?"DUE":"OK");
+  $("tn-tb").textContent=belt?"BELT":"BED";$("tr-sv").classList.toggle("al",sbOn);
+  const ns=$("tc-noz");if(document.activeElement!==ns&&window.nozzle){const v=String(nozzle).trim().replace(/\s+/," ");if([...ns.options].some(o=>o.value===v))ns.value=v}
+}
+function buildTele(){
+  const D=["0.25","0.4","0.6","0.8","1.0","1.2"],T=[["mosiadz","Brass"],["stal","Hardened steel"],["wolfram","Tungsten"]];
+  const nopt='<option value="">set…</option>'+D.flatMap(d=>T.map(([t,n])=>`<option value="${d} ${t}">Ø${d} ${n}</option>`)).join("");
+  const mopt='<option value="">preset…</option>'+[["PLA",210,60],["PETG",240,80],["ABS/ASA",250,100],["TPU",225,50],["OFF",0,0]].map(([m,e,b])=>`<option value="${e},${b}">${m}${e?` ${e}°/${b}°`:""}</option>`).join("");
+  const r=(id,n,c)=>`<div id="tr-${id}"><span id="tn-${id}">${n}</span><b id="tv-${id}">—</b>${c||"<i></i>"}</div>`;
+  $("tele").innerHTML=r("noz","NOZZLE",`<select class="tctl" id="tc-noz" aria-label="Installed nozzle">${nopt}</select>`)+
+    r("te","NOZZLE TEMP",'<input class="tctl" id="tc-te" inputmode="numeric" placeholder="target °C" aria-label="Nozzle target">')+
+    r("tb","BED",'<input class="tctl" id="tc-tb" inputmode="numeric" placeholder="target °C" aria-label="Bed target">')+
+    r("tc","CHAMBER",'<i>°C</i>')+
+    r("mat","MATERIAL",`<select class="tctl" id="tc-mat" aria-label="Heat preset">${mopt}</select>`)+
+    r("sp","SPOOL",'<input class="tctl" id="tc-sp" inputmode="numeric" placeholder="set g" aria-label="Filament left in grams">')+
+    r("h","RUN HOURS","<i>h</i>")+r("pr","PROGRESS")+r("sv","SERVICE");
+  const heat=(h,v,max)=>{const n=parseInt(v,10);if(isNaN(n)||n<0||n>max){toast("Poza zakresem");return}
+    post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=${h} TARGET=${n}`)).then(()=>toast(n?`Cel ${n}°`:"Grzanie wyłączone")).catch(x=>toast(x.message))};
+  const enter=(id,f)=>$(id).onkeydown=e=>{if(e.key==="Enter"){f(e.target.value);e.target.value="";e.target.blur()}};
+  enter("tc-te",v=>heat("extruder",v,320));enter("tc-tb",v=>heat("heater_bed",v,130));
+  enter("tc-sp",v=>{const g=parseFloat(v);if(isNaN(g)||g<0||g>20000){toast("Poza zakresem");return}szSave({mat:(SZ&&SZ.mat)||"PLA",zostalo_g:g})});
+  $("tc-noz").onchange=e=>{const v=e.target.value;if(!v)return;const [d,t]=v.split(" ");ask("ZAPISAĆ DYSZĘ?",`Ø${d} · ${e.target.selectedOptions[0].text.replace(/^Ø\S+\s/,"")}`,()=>gc(`REVO_SET_NOZZLE DIAMETER=${d} TYPE=${t}`).then(()=>{nozzle=v;toast(`Zapisano dyszę Ø${d}`)}))};
+  $("tc-mat").onchange=e=>{const v=e.target.value;if(!v)return;const [x,b]=v.split(",");e.target.value="";
+    post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${x}\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${b}`)).then(()=>toast(+x?`Grzanie ${x}°/${b}°`:"Grzanie wyłączone")).catch(x=>toast(x.message))};
 }
 $("bigsub").onclick=()=>$("opchip").click();
 slow();setInterval(slow,60000);setInterval(tick,1000);setTimeout(tick,300);
