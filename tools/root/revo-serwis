@@ -25,10 +25,10 @@ case "$a" in
   usb-dfu)   # reguła udev: pi może flashować płytki STM32 przez DFU (dfu-util bez sudo)
     echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="0483", ATTR{idProduct}=="df11", MODE="0660", GROUP="plugdev"' > /etc/udev/rules.d/50-revo-dfu.rules
     udevadm control --reload-rules && udevadm trigger; usermod -aG plugdev,dialout pi; echo "OK" ;;
-  ssh-tylko-klucz)
-    [ -s /home/pi/.ssh/authorized_keys ] || { echo "Brak klucza – bez zmian"; exit 3; }
-    printf "PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n" > /etc/ssh/sshd_config.d/10-revo.conf
-    sshd -t && (systemctl reload ssh 2>/dev/null || systemctl reload sshd) ;;
+  ssh-tylko-klucz|ssh)   # z internetu tylko klucz; z sieci lokalnej także hasło pi (serwis nigdy się nie zablokuje)
+    printf "PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n# serwis na miejscu: hasło pi działa zawsze z sieci lokalnej, z internetu tylko klucz\nMatch Address 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,fe80::/10,127.0.0.0/8\n    PasswordAuthentication yes\n" > /etc/ssh/sshd_config.d/10-revo.conf
+    if sshd -t; then systemctl reload ssh 2>/dev/null || systemctl reload sshd; echo "SSH: sieć lokalna – hasło lub klucz, internet – tylko klucz"
+    else rm -f /etc/ssh/sshd_config.d/10-revo.conf; systemctl reload ssh 2>/dev/null || systemctl reload sshd; echo "Błąd konfiguracji SSH – przywrócono domyślne"; exit 4; fi ;;
   czas)
     timedatectl ;;
   pomoc|*)
@@ -38,7 +38,7 @@ sudo revo-serwis restart <usługa>       $USLUGI
 sudo revo-serwis logi <usługa> [linie]  dziennik usługi
 sudo revo-serwis nginx-reload           sprawdź i przeładuj nginx
 sudo revo-serwis usb-dfu                flashowanie płytek przez USB (DFU) bez sudo
-sudo revo-serwis ssh-tylko-klucz        SSH tylko z kluczem
+sudo revo-serwis ssh                    SSH: sieć lokalna hasło lub klucz, internet tylko klucz
 sudo revo-serwis czas                   czas i strefa
 sudo revo-serwis restart-systemu        restart Raspberry Pi
 H
