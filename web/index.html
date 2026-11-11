@@ -496,6 +496,10 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
         <button class="btn din" style="background:var(--ok);color:#0E0F11">DODAJ</button></form></div>
     <div class="card"><span class="lab din">LICENSE</span>
       <div id="licbox" class="sub">…</div></div>
+    <div class="card"><span class="lab din">BACKUP</span>
+      <span class="sub">One file with calibrations (bed mesh, input shaper, MPC), machine settings, part counters, crew and costs. Keep it on your computer – after an SD card or Raspberry Pi replacement, restore it here. Manager only. The license and machine ID are never copied.</span>
+      <div class="row"><a class="btn din" id="bkdl" href="/revo/kopia" download>DOWNLOAD BACKUP</a><button class="btn g din" id="bkup">RESTORE…</button><input type="file" id="bkfile" accept=".gz,.tgz,application/gzip" hidden></div>
+      <span class="sub" id="bkmsg"></span></div>
     <div class="card hide" id="svccard" style="border-color:#24425F"><span class="lab din" style="color:var(--svc)">TRYB SERWISOWY AKTYWNY</span>
       <span class="sub">Dane maszyny są wysyłane do Revotech co minutę.</span>
       <div class="row"><button class="btn din" id="svcend" style="background:var(--svc)">ZAKOŃCZ TRYB SERWISOWY</button></div></div>
@@ -954,6 +958,16 @@ $("oppin").onsubmit=ev=>{ev.preventDefault();const v=ev.target.pin.value,u=OPSEL
 $("opfirst").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));jpost("/revo/operatorzy/zapisz",{akcja:"dodaj",...d})
   .then(()=>jpost("/revo/sesja/operator",{login:d.login,pin:d.pin})).then(()=>location.reload()).catch(e=>$("operr").textContent=e.message)};
 $("opchip").onclick=()=>SES?ask("WYLOGOWAĆ?",esc(SES.imie||SES.rodzaj),()=>jpost("/revo/sesja/wyloguj",{}).then(()=>location.reload())):showLogin();
+// Kopia ustawień: pobranie (link) i przywrócenie z pliku – podgląd zawartości, potwierdzenie, restart Klippera
+$("bkup").onclick=()=>$("bkfile").click();
+$("bkfile").onchange=async()=>{const f=$("bkfile").files[0];$("bkfile").value="";if(!f)return;
+  const post=u=>fetch(u,{method:"POST",headers:{"Content-Type":"application/gzip"},body:f}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||"Error "+r.status);return d});
+  try{const m=await post("/revo/kopia/sprawdz");
+    ask("RESTORE BACKUP?",`Backup from <b>${esc(m.machine_id)}</b>, ${esc((m.utworzono||"").replace("T"," "))}.<br>Files: ${m.pliki.length} · settings: ${esc(m.ustawienia.join(", "))}.`+
+      (m.inna_maszyna?`<div style="color:#E0A33A;margin-top:10px">This backup comes from another machine. Its calibrations will replace this machine's ones.</div>`:"")+
+      `<div style="margin-top:10px">The current state is saved first. Klipper restarts and everyone signs in again.</div>`,
+      async()=>{try{const w=await post("/revo/kopia/przywroc");$("bkmsg").textContent=`Restored ${w.pliki.length} files. Safety copy: ${w.kopia_przed}.`;toast("Backup restored – Klipper restarting");setTimeout(()=>location.reload(),4000)}catch(e){toast(e.message)}})
+  }catch(e){toast(e.message)}};
 // Orca Slicer: komendy instalacji profili i połączenia z tą maszyną (adres + klucz API)
 async function licLoad(){try{const l=await j("/revo/licencja");const b=$("licbox");
   b.innerHTML=l.stan==="ok"?'<b style="color:var(--ok)">Licencja aktywna.</b>':l.stan==="proba"?`<b style="color:#E0A33A">Okres próbny – zostało dni: ${l.dni}.</b> Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja.`:`<b style="color:#FF4D52">${l.powod}</b>`;}catch(e){}}
