@@ -25,6 +25,7 @@
 "Aktualizacje przychodzą wyłącznie z serwerów Revotech. Pomoc: biuro@revo3d.pl · +48 512 960 411": "Updates come only from Revotech servers. Help: biuro@revo3d.pl · +48 512 960 411",
 "DOTKNIJ, ABY ODBLOKOWAĆ": "TOUCH TO UNLOCK",
 "ŁĄCZENIE…": "CONNECTING…",
+"Zapisano ceny": "Prices saved",
 "REVOTECH WIDZI KAMERĘ I EKRAN · ZAKOŃCZ": "REVOTECH SEES CAMERA AND SCREEN · END",
 "Zdalny podgląd włączony": "Remote view on",
 "Zdalny podgląd zakończony": "Remote view ended",
@@ -690,6 +691,18 @@
 "TRYB EKRANU": "SCREEN MODE"
 },
 "re": [
+[
+"^Odrzucono (.*): tylko pliki z \\[r\\]evo Slicer lub Orca Slicer$",
+"Rejected $1: only files from [r]evo Slicer or Orca Slicer"
+],
+[
+"^Wytłaczam (.*) mm³ \\((.*) mm\\) z przepływem (.*) mm³/s$",
+"Extruding $1 mm³ ($2 mm) at $3 mm³/s"
+],
+[
+"^Zapisano dyszę Ø ?(.*)$",
+"Nozzle saved: Ø $1"
+],
 [
 "^(\\d+) wydruków$",
 "$1 prints"

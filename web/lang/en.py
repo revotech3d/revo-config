@@ -7,7 +7,7 @@ E = {
 "Biblioteka": "Library", "Adres w sieci": "Network address", "Maszyna": "Machine", "MASZYNA": "MACHINE", "MAKRA I KONFIGURACJA": "MACROS AND CONFIGURATION", "EKRAN": "SCREEN", "AGENT REVO": "REVO AGENT",
 "OPROGRAMOWANIE STERUJĄCE": "CONTROL SOFTWARE", "BIBLIOTEKA": "LIBRARY", "ADRES W SIECI": "NETWORK ADDRESS", "Aktualizacje wyłącznie z serwerów Revotech.": "Updates only from Revotech servers.",
 "Aktualizacje przychodzą wyłącznie z serwerów Revotech. Pomoc: biuro@revo3d.pl · +48 512 960 411": "Updates come only from Revotech servers. Help: biuro@revo3d.pl · +48 512 960 411",
-"DOTKNIJ, ABY ODBLOKOWAĆ": "TOUCH TO UNLOCK", "ŁĄCZENIE…": "CONNECTING…",
+"DOTKNIJ, ABY ODBLOKOWAĆ": "TOUCH TO UNLOCK", "ŁĄCZENIE…": "CONNECTING…", "Zapisano ceny": "Prices saved",
 "REVOTECH WIDZI KAMERĘ I EKRAN · ZAKOŃCZ": "REVOTECH SEES CAMERA AND SCREEN · END", "Zdalny podgląd włączony": "Remote view on", "Zdalny podgląd zakończony": "Remote view ended",
 "Prośba Revotech o podgląd": "Revotech requests a view", "ZGODA": "ALLOW", "ODMOWA": "DENY",
 "KAMERA – OSTATNI WYDRUK": "CAMERA – LAST PRINT", "Pierwsza warstwa": "First layer", "Nagła zmiana obrazu": "Sudden image change", "Zdjęcie pierwszej warstwy": "First layer photo",
@@ -437,6 +437,9 @@ E = {
 'TRYB EKRANU': 'SCREEN MODE',
 }
 RE = [
+    (r"^Odrzucono (.*): tylko pliki z \[r\]evo Slicer lub Orca Slicer$", "Rejected $1: only files from [r]evo Slicer or Orca Slicer"),
+    (r"^Wytłaczam (.*) mm³ \((.*) mm\) z przepływem (.*) mm³/s$", "Extruding $1 mm³ ($2 mm) at $3 mm³/s"),
+    (r"^Zapisano dyszę Ø ?(.*)$", "Nozzle saved: Ø $1"),
  ['^(\\d+) wydruków$', '$1 prints'],
  ['^(\\d+) wydruk$', '$1 print'],
  ['^(\\d+) wydruki$', '$1 prints'],
