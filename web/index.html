@@ -488,13 +488,6 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
       <span class="sub">Revo OS ściśle współpracuje z Orca Slicer: profile Revotech (drukarka, druk, filamenty, stół z logo) i wysyłanie wydruków prosto na maszynę. Klucz widzi tylko kierownik i serwis.</span>
       <div id="orcabox" class="sub">Zaloguj się jako kierownik, żeby zobaczyć komendy.</div><button class="btn g din" id="orcashow">POKAŻ KOMENDY POŁĄCZENIA</button>
       <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="slog"> Require the manager login to connect [r]evo Slicer (off: any computer in this network can connect, like Orca Slicer)</label></div>
-    <div class="card"><span class="lab din">PHONE NOTIFICATIONS</span>
-      <span class="sub">Push notifications through the free ntfy app (Android, iOS) – no account needed. Install ntfy, tap “+” and subscribe to the topic below. Only the manager can change this.</span>
-      <div class="row" style="flex-wrap:wrap;align-items:center"><code id="pshtem" class="sub" style="user-select:all">off</code></div>
-      <label class="sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="pshz" data-z="koniec"> Print finished</label>
-      <label class="sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="pshz" data-z="blad"> Errors (REVO codes)</label>
-      <label class="sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="pshz" data-z="szpula"> Filament running out</label>
-      <div class="row" style="flex-wrap:wrap"><button class="btn din" id="pshon">TURN ON</button><button class="btn g din" id="pshtest">SEND TEST</button><button class="btn g din" id="pshoff">TURN OFF</button></div></div>
 </div>
 <div class="col">    <div class="card"><span class="lab din">CREW</span>
       <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Pierwszy dodany operator jest kierownikiem – tylko kierownik dodaje i usuwa operatorów.</span>
@@ -666,7 +659,7 @@ async function tick(){
     $("b-cancel").classList.toggle("hide",!active);$("b-files").classList.toggle("hide",active);
     if(f!==curFile){curFile=f;const u=await thumbFor(f);$("jobimg").src=u||"logo.png"}
   }catch(e){}
-  try{agent=await j("/revo/status");$("slog").checked=!!agent.slicer_logowanie;pushShow(agent.push);if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
+  try{agent=await j("/revo/status");$("slog").checked=!!agent.slicer_logowanie;if(agent.service&&state==="gotowa")state="serwis";$("svccard").classList.toggle("hide",!agent.service);
     if(agent.szpula){SZ=agent.szpula;drawSpool()}
     if(agent.koszty){KO=agent.koszty;KU=agent.koszt_ust;drawKoszt()}
     OPS=agent.operatorzy||[];OPCUR=agent.operator||null;drawOps();
@@ -991,16 +984,6 @@ $("bkfile").onchange=async()=>{const f=$("bkfile").files[0];$("bkfile").value=""
 // Orca Slicer: komendy instalacji profili i połączenia z tą maszyną (adres + klucz API)
 async function licLoad(){try{const l=await j("/revo/licencja");const b=$("licbox");
   b.innerHTML=l.stan==="ok"?'<b style="color:var(--ok)">Licencja aktywna.</b>':l.stan==="proba"?`<b style="color:#E0A33A">Okres próbny – zostało dni: ${l.dni}.</b> Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja.`:`<b style="color:#FF4D52">${l.powod}</b>`;}catch(e){}}
-
-let PUSH=null;
-function pushShow(p){PUSH=p&&p.temat?p:null;$("pshtem").textContent=PUSH?("Topic: "+PUSH.temat+(PUSH.serwer!=="https://ntfy.sh"?" · "+PUSH.serwer:"")):"Off";
-  document.querySelectorAll(".pshz").forEach(c=>{c.checked=PUSH?!!PUSH.zdarzenia[c.dataset.z]:true;c.disabled=!PUSH});$("pshon").textContent=PUSH?"NEW TOPIC":"TURN ON";$("pshtest").disabled=$("pshoff").disabled=!PUSH}
-async function pushSave(b){try{const r=await j("/revo/ustawienia/push",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});pushShow(r.push);return r.push}catch(x){toast(x.message)}}
-function pushZd(){const z={};document.querySelectorAll(".pshz").forEach(c=>z[c.dataset.z]=c.checked);return z}
-$("pshon").onclick=async()=>{const p=await pushSave({nowy:true,serwer:PUSH?PUSH.serwer:"",zdarzenia:pushZd()});if(p)toast("Notifications on – subscribe to "+p.temat+" in the ntfy app")};
-$("pshoff").onclick=async()=>{if(await pushSave({temat:""}))toast("Phone notifications off")};
-document.querySelectorAll(".pshz").forEach(c=>c.onchange=()=>PUSH&&pushSave({...PUSH,zdarzenia:pushZd()}));
-$("pshtest").onclick=async()=>{try{await j("/revo/ustawienia/push/test",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});toast("Test sent – check your phone")}catch(x){toast(x.message)}};
 $("slog").onchange=async e=>{try{await j("/revo/ustawienia/slicer",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({logowanie:e.target.checked})});toast(e.target.checked?"[r]evo Slicer: login required":"[r]evo Slicer: connects without login")}catch(x){e.target.checked=!e.target.checked;toast(x.message)}};
 $("orcashow").onclick=async()=>{try{const k=(await j("/revo/klucz-api")).klucz;const th=(await j("/printer/objects/query?toolhead=axis_maximum")).result.status.toolhead.axis_maximum;
   const model=BELT?"belt":`${Math.round(th[0])}x${Math.round(th[1])}x${Math.round(th[2])}`.replace(/^(\d+)x(\d+)x(\d+)$/,(m,a,b,c)=>[a,b,c].map(v=>Math.round(v/50)*50).join("x"));
