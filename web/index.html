@@ -583,6 +583,8 @@ setInterval(()=>{if(document.hidden||typeof SES==="undefined"||!SES){LAST_OK=Dat
   const down=Date.now()-LAST_OK>8000,b=$("connbar");if(!b)return;
   if(down&&!CONN_DOWN){CONN_DOWN=true;b.textContent="Brak połączenia z maszyną – łączę ponownie…";b.classList.remove("hide")}
   else if(!down&&CONN_DOWN){b.textContent="Połączono – odświeżam…";setTimeout(()=>location.reload(),800)}},2000);
+// Kody błędów Revo (REVO-0101…): kod jako link do instrukcji naprawy, tytuł osobno (tłumaczy się słownikiem)
+const kodLink=t=>{const m=/^(REVO-\d{4}) · ([\s\S]*)$/.exec(t||"");return m?`<a class="din" href="https://revo3d.pl/kody-bledow/#${m[1]}" target="_blank" rel="noopener" style="color:#5BA8FF">${m[1]}</a> · <span>${esc(m[2])}</span>`:esc(t)};
 async function j(u,o){let r;try{r=await fetch(u,{...(o||{}),signal:o?.signal||(o?.method&&o.method!=="GET"?undefined:AbortSignal.timeout(10000))})}
   catch(e){throw new Error(e.name==="TimeoutError"?"Maszyna nie odpowiada":"Brak połączenia z maszyną")}
   if(r.status<500)LAST_OK=Date.now();if(r.status===401&&!u.startsWith("/revo/sesja/")){showLogin();throw new Error("Zaloguj się")}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.message||r.status);return d}
@@ -667,7 +669,7 @@ async function tick(){
         .map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line2)"><span>${k}</span><span>${v}</span></div>`).join("")+`<div style="margin-top:8px">Aktualizacje wyłącznie z serwerów Revotech.</div>`+diagHtml(agent.diagnostyka)}$("hours").textContent=Math.round(agent.hours||0).toLocaleString("pl-PL");loadSerwis();
     const m=agent.komunikaty||[];$("msgclr").classList.toggle("hide",!m.length);$("msgs").innerHTML=m.length?m.slice(0,6).map(k=>{const d=new Date(k.at);
       const ds=isNaN(d)?"":d.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
-      return `<div class="msg"><span class="d" style="background:${KIND[k.kind]||KIND.info}"></span><span class="t"><b>${esc(k.title)}</b><span>${esc(k.text)}</span></span><time class="din">${ds}</time></div>`}).join(""):'<div class="empty">Brak komunikatów.</div>';
+      return `<div class="msg"><span class="d" style="background:${KIND[k.kind]||KIND.info}"></span><span class="t"><b>${kodLink(k.title)}</b><span>${esc(k.text)}</span></span><time class="din">${ds}</time></div>`}).join(""):'<div class="empty">Brak komunikatów.</div>';
     $("contact").href="mailto:biuro@revo3d.pl?subject="+encodeURIComponent("Prośba o kontakt – "+(agent.machine_id||"maszyna Revo"));
   }catch(e){}
   paint(state,progress);

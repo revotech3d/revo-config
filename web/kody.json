@@ -1,0 +1,300 @@
+{
+ "wersja": 1,
+ "pomoc": "https://revo3d.pl/kody-bledow/",
+ "kody": [
+  {
+   "kod": "REVO-0101",
+   "kategoria": "Plik i slicer",
+   "tytul_en": "File prepared for nozzle …",
+   "tytul_pl": "File prepared for nozzle … (plik dla innej dyszy)",
+   "rozwiazanie_pl": "Załóż dyszę z pliku albo potnij plik na zamontowaną dyszę. Print drukuje mimo to, Cancel anuluje.",
+   "rozwiazanie_en": "Install the nozzle from the file or slice the file for the installed nozzle. Print prints anyway, Cancel cancels.",
+   "wzorzec": "File prepared for nozzle|plik dla innej dyszy"
+  },
+  {
+   "kod": "REVO-0102",
+   "kategoria": "Plik i slicer",
+   "tytul_en": "File from another slicer removed",
+   "tytul_pl": "File from another slicer removed (usunięto plik z innego slicera)",
+   "rozwiazanie_pl": "Potnij plik w [r]evo Slicer albo Orca Slicer.",
+   "rozwiazanie_en": "Slice the file in [r]evo Slicer or Orca Slicer.",
+   "wzorzec": "another slicer|innego slicera"
+  },
+  {
+   "kod": "REVO-0201",
+   "kategoria": "Filament",
+   "tytul_en": "Filament may run out",
+   "tytul_pl": "Filament may run out (może zabraknąć filamentu)",
+   "rozwiazanie_pl": "Przygotuj nową szpulę albo ustaw prawidłowy stan szpuli.",
+   "rozwiazanie_en": "Prepare a new spool or set the correct spool level.",
+   "wzorzec": "Filament may run out|zabraknąć filamentu"
+  },
+  {
+   "kod": "REVO-0301",
+   "kategoria": "Ruch",
+   "tytul_en": "Axes are not homed",
+   "tytul_pl": "Axes are not homed (osie niezbazowane)",
+   "rozwiazanie_pl": "Dotknij HOME ALL (bazuj wszystko).",
+   "rozwiazanie_en": "Tap HOME ALL.",
+   "wzorzec": "not homed|niezbazowane"
+  },
+  {
+   "kod": "REVO-0202",
+   "kategoria": "Filament",
+   "tytul_en": "Heat the nozzle to at least 180°C…",
+   "tytul_pl": "Heat the nozzle to at least 180°C… (nagrzej dyszę)",
+   "rozwiazanie_pl": "Ładowanie i wyładowanie wymaga gorącej dyszy – wybierz preset materiału.",
+   "rozwiazanie_en": "Loading and unloading need a hot nozzle – choose a material preset.",
+   "wzorzec": "Heat the nozzle|Nagrzej dyszę"
+  },
+  {
+   "kod": "REVO-0501",
+   "kategoria": "Komora i kamera",
+   "tytul_en": "Chamber door is open",
+   "tytul_pl": "Chamber door is open (drzwi komory otwarte)",
+   "rozwiazanie_pl": "Zamknij drzwi i uruchom druk ponownie.",
+   "rozwiazanie_en": "Close the door and start the print again.",
+   "wzorzec": "door is open|drzwi komory otwarte"
+  },
+  {
+   "kod": "REVO-0502",
+   "kategoria": "Komora i kamera",
+   "tytul_en": "Chamber too hot",
+   "tytul_pl": "Chamber too hot (komora za gorąca)",
+   "rozwiazanie_pl": "Otwórz drzwi komory; przy PLA i PETG drzwi otwarte.",
+   "rozwiazanie_en": "Open the chamber door; keep it open for PLA and PETG.",
+   "wzorzec": "Chamber too hot|Komora za gorąca|^Komora \\d+°"
+  },
+  {
+   "kod": "REVO-0401",
+   "kategoria": "Grzanie",
+   "tytul_en": "Bed heats by itself / Bed too hot",
+   "tytul_pl": "Bed heats by itself / Bed too hot (stół grzeje się sam / za gorący)",
+   "rozwiazanie_pl": "Wyłącz maszynę głównym wyłącznikiem i zadzwoń do serwisu.",
+   "rozwiazanie_en": "Switch the machine off with the main switch and call service.",
+   "wzorzec": "heats by itself|Bed too hot|grzeje się sam"
+  },
+  {
+   "kod": "REVO-0402",
+   "kategoria": "Grzanie",
+   "tytul_en": "Bed not reaching temperature",
+   "tytul_pl": "Bed not reaching temperature (stół nie dogrzewa)",
+   "rozwiazanie_pl": "Zamknij drzwi; jeśli wraca – Report a problem.",
+   "rozwiazanie_en": "Close the door; if it happens again – Report a problem.",
+   "wzorzec": "not reaching|nie dogrzewa"
+  },
+  {
+   "kod": "REVO-0403",
+   "kategoria": "Grzanie",
+   "tytul_en": "Heating error / Heater … not heating at expected rate",
+   "tytul_pl": "Heating error / Heater … not heating at expected rate (błąd grzania)",
+   "rozwiazanie_pl": "Sprawdź przewód grzałki i termistora; Report a problem. Restart: ⏻ na dolnym pasku.",
+   "rozwiazanie_en": "Check the heater and thermistor cables; Report a problem. Restart: ⏻ on the bottom bar.",
+   "wzorzec": "Heating error|not heating at expected rate|Błąd grzania"
+  },
+  {
+   "kod": "REVO-0503",
+   "kategoria": "Komora i kamera",
+   "tytul_en": "Camera: sudden image change",
+   "tytul_pl": "Camera: sudden image change (nagła zmiana obrazu)",
+   "rozwiazanie_pl": "Sprawdź, czy wydruk się nie oderwał ani nie przesunął.",
+   "rozwiazanie_en": "Check whether the print has detached or shifted.",
+   "wzorzec": "sudden image change|Nagła zmiana obrazu"
+  },
+  {
+   "kod": "REVO-0601",
+   "kategoria": "System",
+   "tytul_en": "Self-diagnostics: worth checking",
+   "tytul_pl": "Self-diagnostics: worth checking (autodiagnostyka: warto sprawdzić)",
+   "rozwiazanie_pl": "Wynik trafił do Revotech – skontaktujemy się. Możesz wysłać Report a problem.",
+   "rozwiazanie_en": "The result went to Revotech – we will contact you. You can send Report a problem.",
+   "wzorzec": "Self-diagnostics|Autodiagnostyka"
+  },
+  {
+   "kod": "REVO-0602",
+   "kategoria": "System",
+   "tytul_en": "The PIN was reset",
+   "tytul_pl": "The PIN was reset (PIN zresetowany)",
+   "rozwiazanie_pl": "Zaloguj się PIN-em 0000 i ustaw nowy.",
+   "rozwiazanie_en": "Sign in with PIN 0000 and set a new one.",
+   "wzorzec": "PIN was reset|PIN zresetowany"
+  },
+  {
+   "kod": "REVO-0603",
+   "kategoria": "System",
+   "tytul_en": "License locked / Trial – days left",
+   "tytul_pl": "License locked / Trial – days left (licencja zablokowana / okres próbny)",
+   "rozwiazanie_pl": "Wpisz numer licencji w Menu → More → License albo skontaktuj się z Revotech.",
+   "rozwiazanie_en": "Enter the license number in Menu → More → License or contact Revotech.",
+   "wzorzec": "License|Trial|Maszyna zablokowana|Licencja"
+  },
+  {
+   "kod": "REVO-0604",
+   "kategoria": "System",
+   "tytul_en": "The screen does not respond or looks wrong",
+   "tytul_pl": "Ekran nie reaguje lub wygląda źle",
+   "rozwiazanie_pl": "Menu → More → Screen mode → SWITCH TO KLIPPERSCREEN (ekran awaryjny), potem zadzwoń do serwisu.",
+   "rozwiazanie_en": "Menu → More → Screen mode → SWITCH TO KLIPPERSCREEN (emergency screen), then call service."
+  },
+  {
+   "kod": "REVO-0701",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "First layer too thin, transparent, the nozzle scratches the bed",
+   "tytul_pl": "Pierwsza warstwa za cienka, przezroczysta, dysza „rysuje” stół",
+   "przyczyna_pl": "dysza za nisko (Z offset)",
+   "rozwiazanie_pl": "W trakcie pierwszej warstwy Fine Tuning (dostrajanie) → podnieś Z o 0,02–0,05 mm; zapisz wartość.",
+   "przyczyna_en": "nozzle too low (Z offset)",
+   "rozwiazanie_en": "During the first layer use Fine Tuning → raise Z by 0.02–0.05 mm; save the value."
+  },
+  {
+   "kod": "REVO-0702",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "First layer round “spaghetti”, does not stick",
+   "tytul_pl": "Pierwsza warstwa okrągłe „makarony”, nie przykleja się",
+   "przyczyna_pl": "dysza za wysoko albo brudny stół",
+   "rozwiazanie_pl": "Obniż Z o 0,02–0,05 mm w Fine Tuning; umyj stół (bez tłuszczu z palców).",
+   "przyczyna_en": "nozzle too high or a dirty bed",
+   "rozwiazanie_en": "Lower Z by 0.02–0.05 mm in Fine Tuning; clean the bed (no fingerprints)."
+  },
+  {
+   "kod": "REVO-0703",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "Good layer only on part of the bed",
+   "tytul_pl": "Warstwa dobra tylko w części stołu",
+   "przyczyna_pl": "stara mapa stołu albo krzywa brama",
+   "rozwiazanie_pl": "Panel Revo → Bed mesh → NEW MEASUREMENT (nowy pomiar); Move → GANTRY LEVELING (poziomowanie bramy).",
+   "przyczyna_en": "old bed mesh or a skewed gantry",
+   "rozwiazanie_en": "Revo Panel → Bed mesh → NEW MEASUREMENT; Move → GANTRY LEVELING."
+  },
+  {
+   "kod": "REVO-0704",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "Print corners lift (warping)",
+   "tytul_pl": "Rogi wydruku się odklejają (warping)",
+   "przyczyna_pl": "za zimny stół albo otwarta komora przy ABS/ASA",
+   "rozwiazanie_pl": "Podnieś temperaturę stołu o 5–10°C, zamknij drzwi przy ABS/ASA/PA, użyj kleju lub środka rozdzielającego.",
+   "przyczyna_en": "bed too cold or open chamber with ABS/ASA",
+   "rozwiazanie_en": "Raise the bed temperature by 5–10°C, close the door for ABS/ASA/PA, use glue or a release agent."
+  },
+  {
+   "kod": "REVO-0705",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "PETG tears pieces out of the plate",
+   "tytul_pl": "PETG wyrywa kawałki płyty",
+   "przyczyna_pl": "za mocna przyczepność",
+   "rozwiazanie_pl": "Klej w sztyfcie jako separator, stół 70–75°C.",
+   "przyczyna_en": "adhesion too strong",
+   "rozwiazanie_en": "Glue stick as a separator, bed 70–75°C."
+  },
+  {
+   "kod": "REVO-0706",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "Strings and “hairs” between features",
+   "tytul_pl": "Nitki i „włosy” między elementami",
+   "przyczyna_pl": "wilgotny filament, za gorąco",
+   "rozwiazanie_pl": "Wysusz filament, obniż temperaturę o 5°C, sprawdź retrakcję.",
+   "przyczyna_en": "damp filament, too hot",
+   "rozwiazanie_en": "Dry the filament, lower the temperature by 5°C, check retraction."
+  },
+  {
+   "kod": "REVO-0707",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "PLA clogs the nozzle mid-print",
+   "tytul_pl": "PLA zapycha dyszę w połowie druku",
+   "przyczyna_pl": "za ciepła komora",
+   "rozwiazanie_pl": "Drukuj PLA przy otwartych drzwiach komory.",
+   "przyczyna_en": "chamber too warm",
+   "rozwiazanie_en": "Print PLA with the chamber door open."
+  },
+  {
+   "kod": "REVO-0708",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "The machine asks about the nozzle before every print",
+   "tytul_pl": "Maszyna pyta o dyszę przed każdym drukiem",
+   "przyczyna_pl": "plik pocięty pod inną dyszę niż ustawiona",
+   "rozwiazanie_pl": "Ustaw w Nozzle dyszę, która jest zamontowana, albo potnij plik na właściwą dyszę.",
+   "przyczyna_en": "file sliced for a different nozzle than set",
+   "rozwiazanie_en": "Set the installed nozzle in Nozzle or slice the file for the right nozzle."
+  },
+  {
+   "kod": "REVO-0709",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "The file disappears right after upload",
+   "tytul_pl": "Plik znika zaraz po wgraniu",
+   "przyczyna_pl": "plik z innego slicera",
+   "rozwiazanie_pl": "Tnij w [r]evo Slicer albo Orca Slicer.",
+   "przyczyna_en": "file from another slicer",
+   "rozwiazanie_en": "Slice in [r]evo Slicer or Orca Slicer."
+  },
+  {
+   "kod": "REVO-0710",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "Orca does not see the printer / does not send",
+   "tytul_pl": "Orca nie widzi drukarki / nie wysyła",
+   "przyczyna_pl": "brak połączenia albo inna sieć",
+   "rozwiazanie_pl": "Komputer w tej samej sieci co maszyna; ponownie uruchom komendę z Panelu Revo → Service → SHOW CONNECT COMMANDS.",
+   "przyczyna_en": "no connection or a different network",
+   "rozwiazanie_en": "Computer on the same network as the machine; run the command from Revo Panel → Service → SHOW CONNECT COMMANDS again."
+  },
+  {
+   "kod": "REVO-0711",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "No Revon printers in Orca",
+   "tytul_pl": "Brak drukarek Revon w Orce",
+   "przyczyna_pl": "Orka była otwarta przy instalacji Revo Sync",
+   "rozwiazanie_pl": "Zamknij Orkę całkiem i uruchom ponownie.",
+   "przyczyna_en": "Orca was open during the Revo Sync install",
+   "rozwiazanie_en": "Close Orca completely and start it again."
+  },
+  {
+   "kod": "REVO-0712",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "Wi-Fi does not connect",
+   "tytul_pl": "Wi-Fi nie łączy",
+   "przyczyna_pl": "złe hasło albo sieć firmowa (802.1X)",
+   "rozwiazanie_pl": "FORGET NETWORK i połącz ponownie; sieć firmowa – podłącz kabel LAN.",
+   "przyczyna_en": "wrong password or a corporate network (802.1X)",
+   "rozwiazanie_en": "FORGET NETWORK and connect again; on a corporate network use a LAN cable."
+  },
+  {
+   "kod": "REVO-0713",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "Revo Panel does not open in the browser",
+   "tytul_pl": "Panel Revo nie otwiera się w przeglądarce",
+   "przyczyna_pl": "zły adres albo inna sieć",
+   "rozwiazanie_pl": "Adres jest na ekranie obok zegara; telefon/komputer w tej samej sieci; kod QR: Panel on phone.",
+   "przyczyna_en": "wrong address or a different network",
+   "rozwiazanie_en": "The address is on the screen next to the clock; phone/computer on the same network; QR code: Panel on phone."
+  },
+  {
+   "kod": "REVO-0714",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "Filament does not go into the toolhead",
+   "tytul_pl": "Filament nie wchodzi do głowicy",
+   "przyczyna_pl": "zimna dysza, zgnieciony koniec",
+   "rozwiazanie_pl": "Dysza min. 180°C, utnij koniec ukośnie, wsuwaj do oporu kół.",
+   "przyczyna_en": "cold nozzle, squashed end",
+   "rozwiazanie_en": "Nozzle at least 180°C, cut the end at an angle, push until the gears grip."
+  },
+  {
+   "kod": "REVO-0715",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "Belt: the print does not slide off the belt",
+   "tytul_pl": "Belt: wydruk nie zsuwa się z pasa",
+   "przyczyna_pl": "za mocna przyczepność, pas jeszcze ciepły",
+   "rozwiazanie_pl": "Poczekaj, aż pas ostygnie, potem przytrzymaj EJECT.",
+   "przyczyna_en": "adhesion too strong, belt still warm",
+   "rozwiazanie_en": "Wait until the belt cools, then hold EJECT."
+  },
+  {
+   "kod": "REVO-0716",
+   "kategoria": "Jakość wydruku i ustawienia",
+   "tytul_en": "The extruder clicks, weak layers",
+   "tytul_pl": "Ekstruder klika, słabe warstwy",
+   "przyczyna_pl": "za niska temperatura albo za duży przepływ",
+   "rozwiazanie_pl": "Podnieś temperaturę o 5–10°C albo zwolnij druk; sprawdź limit przepływu dyszy.",
+   "przyczyna_en": "temperature too low or flow too high",
+   "rozwiazanie_en": "Raise the temperature by 5–10°C or slow the print down; check the nozzle flow limit."
+  }
+ ]
+}
