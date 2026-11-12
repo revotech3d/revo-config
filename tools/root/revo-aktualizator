@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Revo OS – automatyczne aktualizacje części systemowych (root), bez hasła i bez terminala.
+# Uruchamia się po każdej aktualizacji revo-config (zmiana ~/revo-config/.git/logs/HEAD) i co godzinę.
+# Instaluje tylko pliki, których skróty są w tools/root/MANIFEST podpisanym kluczem Revotech
+# (klucz publiczny: /etc/revo/allowed_signers, własność root – zmiana repozytorium go nie podmieni).
+set -uo pipefail
+R=/home/pi/revo-config
+S=/var/lib/revo; mkdir -p $S
+log(){ logger -t revo-aktualizator "$*"; echo "$*"; }
+M=$R/tools/root/MANIFEST
+[ -f $M ] && [ -f $M.sig ] || { log "brak MANIFEST – pomijam"; exit 0; }
+if ! ssh-keygen -Y verify -f /etc/revo/allowed_signers -I revotech -n revo-root -s $M.sig < $M >/dev/null 2>&1; then
+  log "PODPIS NIEPRAWIDŁOWY – nic nie instaluję"; exit 3; fi
+( cd $R && sha256sum --quiet -c $M ) || { log "pliki niezgodne z podpisanym MANIFEST – nic nie instaluję"; exit 4; }
+H=$(sha256sum $M | cut -c1-16)
+[ "$(cat $S/manifest 2>/dev/null)" = "$H" ] && exit 0
+log "nowa wersja części systemowych ($H) – instaluję"
+install -o root -g root -m 0755 $R/tools/root/revo-serwis /usr/local/sbin/revo-serwis
+install -o root -g root -m 0755 $R/tools/root/revo-wifi-straznik /usr/local/sbin/revo-wifi-straznik
+install -o root -g root -m 0755 $R/tools/root/revo-aktualizator /usr/local/sbin/revo-aktualizator
+install -o root -g root -m 0644 $R/tools/root/*.service $R/tools/root/*.timer $R/tools/root/*.path /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now revo-wifi-straznik.timer revo-aktualizator.timer revo-aktualizator.path >/dev/null 2>&1
+# Panel Revo (nginx) – tylko gdy konfiguracja przechodzi test
+if [ -f /etc/nginx/sites-available/revo-panel ]; then
+  cp /etc/nginx/sites-available/revo-panel $S/revo-panel.kopia
+  cp $R/nginx/revo-panel /etc/nginx/sites-available/revo-panel
+  if nginx -t >/dev/null 2>&1; then systemctl reload nginx; else cp $S/revo-panel.kopia /etc/nginx/sites-available/revo-panel; log "nginx: błąd konfiguracji – przywrócono"; fi
+fi
+# kroki systemowe (idempotentne) z listy tools/root/kroki
+while read -r k; do [ -n "$k" ] && [ "${k#\#}" = "$k" ] || continue
+  /usr/local/sbin/revo-serwis $k >/dev/null 2>&1 && log "krok $k: OK" || log "krok $k: BŁĄD"
+done < $R/tools/root/kroki
+echo "$H" > $S/manifest
+log "części systemowe zaktualizowane ($H)"
