@@ -58,6 +58,8 @@ U
     echo "config.txt: $(grep -A1 '^\[pi4\]' $CFG | tail -1), $(grep '^dtparam=audio' $CFG) – działa po restarcie maszyny (kopia: $CFG.revo-kopia)" ;;
   czas)
     timedatectl ;;
+  wersja)   # które pliki systemowe są zainstalowane (zapis aktualizatora)
+    cat /var/lib/revo/manifest 2>/dev/null | head -20 || echo "brak zapisu aktualizatora" ;;
   pomoc|*)
     cat <<H
 sudo revo-serwis status                 stan usług, zasilanie, dysk
@@ -69,6 +71,7 @@ sudo revo-serwis usb-dfu                flashowanie płytek przez USB (DFU) bez 
 sudo revo-serwis ssh                    SSH: sieć lokalna hasło lub klucz, internet tylko klucz
 sudo revo-serwis dziennik               trwały dziennik systemu (do 50 MB)
 sudo revo-serwis czas                   czas i strefa
+sudo revo-serwis wersja                 zainstalowane pliki systemowe Revo OS
 sudo revo-serwis restart-systemu        restart Raspberry Pi
 H
     ;;
