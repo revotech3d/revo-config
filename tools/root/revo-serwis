@@ -36,11 +36,32 @@ case "$a" in
     printf "[Journal]\nStorage=persistent\nSystemMaxUse=50M\n" > /etc/systemd/journald.conf.d/99-revo.conf
     systemd-tmpfiles --create --prefix /var/log/journal; systemctl restart systemd-journald; journalctl --flush
     ls -d /var/log/journal/*/ >/dev/null 2>&1 && echo "Dziennik: trwały, maks. 50 MB" || { echo "Dziennik nadal w pamięci"; exit 5; } ;;
+  optymalizuj)   # Klipper z priorytetem, stały takt procesora, mniej RAM-u dla grafiki, bez dźwięku (zmiany w config.txt po restarcie)
+    mkdir -p /etc/systemd/system/klipper.service.d
+    printf "[Service]\nNice=-10\n" > /etc/systemd/system/klipper.service.d/10-revo.conf
+    cat > /etc/systemd/system/revo-wydajnosc.service <<'U'
+[Unit]
+Description=Revo OS: staly takt procesora (Klipper)
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > $$f; done'
+[Install]
+WantedBy=multi-user.target
+U
+    systemctl daemon-reload; systemctl enable --now revo-wydajnosc.service >/dev/null 2>&1
+    CFG=/boot/firmware/config.txt; [ -f $CFG ] || CFG=/boot/config.txt
+    [ -f $CFG.revo-kopia ] || cp $CFG $CFG.revo-kopia
+    # [pi4] gpu_mem=256 → 64 (ekran KMS i kamera USB nie korzystają z tej rezerwy); dźwięk wyłączony
+    sed -i '/^\[pi4\]/,/^\[/{s/^gpu_mem=.*/gpu_mem=64/}' $CFG
+    sed -i 's/^dtparam=audio=on/dtparam=audio=off/' $CFG
+    echo "Klipper: Nice=-10 (po restarcie usługi), procesor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor)"
+    echo "config.txt: $(grep -A1 '^\[pi4\]' $CFG | tail -1), $(grep '^dtparam=audio' $CFG) – działa po restarcie maszyny (kopia: $CFG.revo-kopia)" ;;
   czas)
     timedatectl ;;
   pomoc|*)
     cat <<H
 sudo revo-serwis status                 stan usług, zasilanie, dysk
+sudo revo-serwis optymalizuj            priorytet Klippera, takt procesora, RAM grafiki (restart)
 sudo revo-serwis restart <usługa>       $USLUGI
 sudo revo-serwis logi <usługa> [linie]  dziennik usługi
 sudo revo-serwis nginx-reload           sprawdź i przeładuj nginx
