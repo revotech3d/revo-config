@@ -14,4 +14,6 @@ sudo /usr/local/sbin/revo-serwis ssh
 
 echo "== Dziennik systemu zapisywany na karcie (do 50 MB)"
 sudo /usr/local/sbin/revo-serwis dziennik
+echo "== Optymalizacja: priorytet Klippera, stały takt procesora, +RAM (działa w pełni po restarcie maszyny)"
+sudo /usr/local/sbin/revo-serwis optymalizuj
 echo "== Gotowe. Panel Revo: http://$(hostname -I | awk '{print $1}')/ – logowanie operatora albo kod z ekranu (Menu → Więcej → Operator)."
