@@ -1,0 +1,4 @@
+# Kroki systemowe wykonywane przez revo-aktualizator po każdej nowej wersji (muszą być idempotentne)
+ssh
+dziennik
+optymalizuj

@@ -1,0 +1,7 @@
+[Unit]
+Description=Revo OS: aktualizacja części systemowych po aktualizacji revo-config
+[Path]
+PathModified=/home/pi/revo-config/.git/logs/HEAD
+Unit=revo-aktualizator.service
+[Install]
+WantedBy=multi-user.target
