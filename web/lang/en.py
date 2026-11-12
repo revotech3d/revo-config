@@ -7,7 +7,7 @@ E = {
 "Biblioteka": "Library", "Adres w sieci": "Network address", "Maszyna": "Machine", "MASZYNA": "MACHINE", "MAKRA I KONFIGURACJA": "MACROS AND CONFIGURATION", "EKRAN": "SCREEN", "AGENT REVO": "REVO AGENT",
 "OPROGRAMOWANIE STERUJĄCE": "CONTROL SOFTWARE", "BIBLIOTEKA": "LIBRARY", "ADRES W SIECI": "NETWORK ADDRESS", "Aktualizacje wyłącznie z serwerów Revotech.": "Updates only from Revotech servers.",
 "Aktualizacje przychodzą wyłącznie z serwerów Revotech. Pomoc: biuro@revo3d.pl · +48 512 960 411": "Updates come only from Revotech servers. Help: biuro@revo3d.pl · +48 512 960 411",
-"DOTKNIJ, ABY ODBLOKOWAĆ": "TOUCH TO UNLOCK", "ŁĄCZENIE…": "CONNECTING…", "Zapisano ceny": "Prices saved",
+"DOTKNIJ, ABY ODBLOKOWAĆ": "TOUCH TO UNLOCK", "ŁĄCZENIE…": "CONNECTING…", "Brak połączenia z maszyną – łączę ponownie…": "No connection with the machine – reconnecting…", "Połączono – odświeżam…": "Connected – refreshing…", "Nie udało się wczytać plików – ponawiam…": "Could not load files – retrying…", "Maszyna nie odpowiada": "The machine is not responding", "Brak połączenia z maszyną": "No connection with the machine", "Zapisano ceny": "Prices saved",
 "REVOTECH WIDZI KAMERĘ I EKRAN · ZAKOŃCZ": "REVOTECH SEES CAMERA AND SCREEN · END", "Zdalny podgląd włączony": "Remote view on", "Zdalny podgląd zakończony": "Remote view ended",
 "Prośba Revotech o podgląd": "Revotech requests a view", "ZGODA": "ALLOW", "ODMOWA": "DENY",
 "KAMERA – OSTATNI WYDRUK": "CAMERA – LAST PRINT", "Pierwsza warstwa": "First layer", "Nagła zmiana obrazu": "Sudden image change", "Zdjęcie pierwszej warstwy": "First layer photo",
