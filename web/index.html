@@ -81,7 +81,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 @font-face{font-family:Rajdhani;font-weight:700;src:url(fonts/rajdhani-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-21FF,U+2212,U+25A0-25FF}
 @font-face{font-family:Rajdhani;font-weight:700;src:url(fonts/rajdhani-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
 @font-face{font-family:"Share Tech Mono";src:url(fonts/share-tech-mono-latin-400-normal.woff2) format("woff2")}
-/* ===== OrionUI – jedyny wygląd Panelu Revo ===== */
+/* ===== OrionUI – jedyny wygląd Revo Panel ===== */
 :root{--bg:#040608;--panel:#0B1219;--panel2:#070B0F;--line:#22303C;--line2:#1A2631;--text:#DDE6EE;--muted:#9FB1BF;--dim:#5E7586;
 --accent:#5AA9E6;--ok:#3ED663;--err:#FF3B3B;--warn:#FFB347;--svc:#5AA9E6;--white:#DDE6EE;--mono:"Share Tech Mono",ui-monospace,Menlo,monospace}
 body{font-family:Rajdhani,"Arial Narrow",system-ui,sans-serif;font-weight:500;background:radial-gradient(60% 45% at 50% 30%,#0C1722 0%,#040608 70%) fixed}
@@ -359,7 +359,7 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
       <div class="flist" id="files"></div></section>
     <div class="rcol">
       <section class="win"><div class="wt"><span><i>■</i> UPLINK</span><span class="wr">DRAG &amp; DROP</span></div>
-        <label id="drop"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5AA9E6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>DROP G-CODE HERE</b><span>[r]evo Slicer and Orca Slicer files only · or click to choose</span><input type="file" id="up" accept=".gcode,.g,.gco" hidden></label></section>
+        <label id="drop"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5AA9E6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>DROP G-CODE HERE</b><span>[r]evo Slicer and [r]evo Slicer or Orca Slicer files only · or click to choose</span><input type="file" id="up" accept=".gcode,.g,.gco" hidden></label></section>
       <section class="win hide" id="qcard"><div class="wt"><span><i>■</i> PRINT QUEUE</span><span class="wr" id="qsum"></span></div>
         <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px"><span class="sub" id="qinfo"></span><div class="flist" id="qlist"></div>
         <div class="row"><button class="btn din" id="qstart">PRINT QUEUE</button><button class="btn r din" id="qclear">CLEAR</button></div></div></section>
@@ -1014,7 +1014,7 @@ document.querySelectorAll(".sz-new").forEach(b=>b.onclick=()=>ask("NOWA SZPULA",
   ()=>szSave({mat:$("szmat").value,pelna_g:+document.querySelector("[name=szw]:checked").value,nowa:true})));
 document.querySelectorAll(".sz-set").forEach(b=>b.onclick=()=>ask("ILE FILAMENTU ZOSTAŁO?",`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="szg" type="number" min="0" max="20000" class="tin" style="width:120px" value="${SZ&&SZ.zostalo_g!=null?Math.round(SZ.zostalo_g):""}"><span class="sub">g (zważ szpulę i odejmij wagę pustej)</span></div>`+matSel(),
   ()=>{const g=parseFloat($("szg").value);szSave(isNaN(g)?{mat:$("szmat").value,nieznana:true}:{mat:$("szmat").value,zostalo_g:g})}));
-$("msgclr").onclick=()=>ask("WYCZYŚCIĆ KOMUNIKATY?","Lista zniknie z ekranu i z Panelu Revo. Historia maszyny i statystyki zostają bez zmian.",
+$("msgclr").onclick=()=>ask("WYCZYŚCIĆ KOMUNIKATY?","Lista zniknie z ekranu i z Revo Panel. Historia maszyny i statystyki zostają bez zmian.",
   ()=>jpost("/revo/komunikaty/wyczysc",{}).then(()=>{toast("Wyczyszczono");tick()}).catch(e=>toast(e.message)));
 $("svcend").onclick=()=>j("/revo/serwis/koniec",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www"})}).then(()=>{toast("Tryb serwisowy zakończony");tick()}).catch(e=>toast(e.message));
 $("admin").onclick=()=>$("dlg").showModal();

@@ -1,4 +1,4 @@
-# Źródło słownika PL→EN dla Revo OS (ekran + Panel Revo). Generuje en.json.
+# Źródło słownika PL→EN dla Revo OS (ekran + Revo Panel). Generuje en.json.
 E = {
 "NOWY PIN (4–8 cyfr)": "NEW PIN (4–8 digits)", "PIN 4–8 cyfr": "PIN 4–8 digits", "login (np. jan.k)": "login (e.g. john.s)",
 "Nie udało się wczytać komend.": "Could not load the commands.",
@@ -29,7 +29,7 @@ E = {
 "Głowica przesunie się w wygodne miejsce i nagrzeje do 250°. Potem wyładuj filament przyciskiem poniżej (albo pomiń, jeśli głowica jest pusta).": "The head moves to a convenient spot and heats to 250°. Then unload the filament with the button below (or skip if the head is empty).",
 "1. Załóż rękawice – dysza ma 250°.\n2. Odkręć dyszę kluczem 7 mm (w lewo) i odłóż ją na niepalną podkładkę.": "1. Put on gloves – the nozzle is 250°.\n2. Unscrew the nozzle with a 7 mm wrench (counter-clockwise) and put it on a heat-proof surface.",
 "WYCZYŚCIĆ KOMUNIKATY?": "CLEAR MESSAGES?", "Wyczyszczono": "Cleared",
-"Lista zniknie z ekranu i z Panelu Revo. Historia maszyny i statystyki zostają bez zmian.": "The list disappears from the screen and the Revo Panel. Machine history and statistics stay unchanged.",
+"Lista zniknie z ekranu i z Revo Panel. Historia maszyny i statystyki zostają bez zmian.": "The list disappears from the screen and the Revo Panel. Machine history and statistics stay unchanged.",
 # --- statystyki ---
 "STATYSTYKI MASZYNY": "MACHINE STATISTICS", "GODZINY": "HOURS", "FILAMENT": "FILAMENT", "UDANE %": "SUCCESS %", "TEN MIESIĄC": "THIS MONTH", "12 MIESIĘCY": "12 MONTHS",
 "UDANE": "SUCCESSFUL", "12 miesięcy": "12 months", "Ostatnie 12 miesięcy, z historii wydruków tej maszyny.": "Last 12 months, from this machine's print history.",
@@ -76,7 +76,7 @@ E = {
 "Brak licznika godzin (agent Revo nie odpowiada).": "No hour counter (Revo agent not responding).",
 # --- kreator i QR ---
 "Pierwsze uruchomienie": "First start", "WITAJ W REVO OS": "WELCOME TO REVO OS", "ZACZYNAMY": "LET'S START", "DALEJ": "NEXT", "WSTECZ": "BACK",
-"JĘZYK · LANGUAGE": "LANGUAGE", "Wybierz język ekranu i Panelu Revo. Choose the screen language.": "Choose the language of the screen and the Revo Panel.",
+"JĘZYK · LANGUAGE": "LANGUAGE", "Wybierz język ekranu i Revo Panel. Choose the screen language.": "Choose the language of the screen and the Revo Panel.",
 "SIEĆ": "NETWORK", "USTAW WI‑FI": "SET UP WI‑FI", "ZGODY": "CONSENTS", "Alerty o błędach": "Error alerts", "Statystyki (dobrowolnie)": "Statistics (optional)",
 "ZAMONTOWANA DYSZA": "INSTALLED NOZZLE", "WYBIERZ DYSZĘ": "CHOOSE NOZZLE", "TEST MASZYNY": "MACHINE TEST", "PÓŹNIEJ": "LATER", "ROZPOCZNIJ TEST": "START TEST",
 "Kilka krótkich kroków przygotuje maszynę do pracy: język, sieć, zgody, zamontowana dysza i na końcu test maszyny. Zajmie to kilka minut, a test ok. 15–25 min.": "A few short steps get the machine ready: language, network, consents, installed nozzle and finally the machine test. It takes a few minutes, the test about 15–25 min.",
@@ -85,7 +85,7 @@ E = {
 "Przebieg oraz liczba udanych i nieudanych wydruków tej maszyny – pomagają nam ulepszać maszyny.": "Running hours and the number of successful and failed prints – they help us improve the machines.",
 "Na koniec maszyna sprawdzi po kolei elektronikę, silniki, osie, grzanie, wentylatory i oświetlenie. Przy każdym kroku potwierdzasz, czy działa. Zdejmij wydruki ze stołu i załaduj filament. Test możesz też zrobić później: Menu → Więcej → Test maszyny.": "Finally the machine checks electronics, motors, axes, heating, fans and lights one by one. You confirm each step. Remove prints from the bed and load filament. You can also run the test later: Menu → More → Machine test.",
 "Panel na telefonie": "Panel on phone", "ZESKANUJ TELEFONEM": "SCAN WITH YOUR PHONE", "Maszyna nie jest w sieci. Podłącz kabel albo ustaw Wi‑Fi.": "The machine is offline. Plug in a cable or set up Wi‑Fi.",
-"Telefon musi być w tej samej sieci co maszyna. Otworzy się Panel Revo: podgląd druku, wysyłanie plików, historia i test maszyny.": "The phone must be on the same network as the machine. The Revo Panel opens: print preview, file upload, history and machine test.",
+"Telefon musi być w tej samej sieci co maszyna. Otworzy się Revo Panel: podgląd druku, wysyłanie plików, historia i test maszyny.": "The phone must be on the same network as the machine. The Revo Panel opens: print preview, file upload, history and machine test.",
 # --- stany, ogólne ---
 "WSTRZYMAJ": "PAUSE", "GOTOWA": "READY", "DRUKUJE": "PRINTING", "PAUZA": "PAUSED", "NAGRZEWA": "HEATING", "BŁĄD": "ERROR", "SERWIS": "SERVICE",
 "BRAK POŁĄCZENIA": "OFFLINE", "ŁĄCZENIE…": "CONNECTING…", "ZATRZYMANO": "STOPPED", "System OK": "System OK", "Sprawdź komunikat": "Check message",
@@ -120,7 +120,7 @@ E = {
 "przy kilku sztukach pas wysuwa wydruk między nimi": "with several copies the belt ejects each part between prints",
 "Przeciągnij tutaj plik G-code albo": "Drop a G-code file here or", "wybierz z dysku": "choose from disk",
 "Brak plików. Wyślij plik z Orca Slicer albo przeciągnij go tutaj.": "No files. Send a file from Orca Slicer or drop it here.",
-"Brak plików.\nWyślij plik z Orca Slicer albo przez Panel Revo w przeglądarce.": "No files.\nSend a file from Orca Slicer or via Revo Panel in a browser.",
+"Brak plików.\nWyślij plik z Orca Slicer albo przez Revo Panel w przeglądarce.": "No files.\nSend a file from Orca Slicer or via Revo Panel in a browser.",
 "Nie udało się wczytać plików.": "Could not load files.", "Nie udało się otworzyć pliku.": "Could not open the file.",
 "Czas": "Time", "Dysza": "Nozzle", "Wysokość": "Height",
 "DRUK ZAKOŃCZONY": "PRINT FINISHED", "DRUK ANULOWANY": "PRINT CANCELLED", "DRUK PRZERWANY – BŁĄD": "PRINT STOPPED – ERROR",
@@ -414,7 +414,7 @@ E = {
 'Sieć jest potrzebna do aktualizacji i kontaktu z serwisem Revotech.': 'A network is needed for updates and contact with Revotech service.',
 'Ta maszyna nie ma Wi-Fi – podłącz kabel sieciowy (LAN).': 'This machine has no Wi-Fi – plug in a network (LAN) cable.',
 'Ta sieć wymaga logowania firmowego (802.1X). Podłącz maszynę kablem LAN albo poproś serwis Revotech.': 'This network needs enterprise sign-in (802.1X). Connect the machine by LAN cable or ask Revotech service.',
-'Telefon musi być w tej samej sieci co maszyna. Otworzy się Panel Revo:': 'The phone must be on the same network as the machine. Panel Revo opens:',
+'Telefon musi być w tej samej sieci co maszyna. Otworzy się Revo Panel:': 'The phone must be on the same network as the machine. Revo Panel opens:',
 'Test możesz też zrobić później: Menu → Więcej → Test maszyny.': 'You can also run the test later: Menu → More → Machine test.',
 'Trwa wydruk – najpierw go zakończ albo przerwij.': 'A print is running – finish or stop it first.',
 'WRÓĆ DO EKRANU REVO': 'BACK TO REVO SCREEN',
@@ -427,7 +427,7 @@ E = {
 'Zdejmij wydruki z pasa i załaduj filament.': 'Remove prints from the belt and load filament.',
 'dzień': 'day',
 'Brak Biblioteki Revo na tej maszynie.\nZainstaluje się z aktualizacją Revo OS.': 'No Revo Library on this machine.\nIt installs with a Revo OS update.',
-'Brak plików.\nWyślij plik z Orca Slicer albo przez Panel Revo w przeglądarce.': 'No files.\nSend a file from Orca Slicer or through Panel Revo in a browser.',
+'Brak plików.\nWyślij plik z Orca Slicer albo przez Revo Panel w przeglądarce.': 'No files.\nSend a file from Orca Slicer or through Revo Panel in a browser.',
 'Sprawdź naciąg pasów, prowadnice i luzy osi. Wyczyść i nasmaruj prowadnice.': 'Check belt tension, guides and axis play. Clean and lubricate the guides.',
 'Licencja': 'License',
 'Tryb ekranu': 'Screen mode',
@@ -450,7 +450,7 @@ E.update({
 "[r]evo Slicer: Main Launch Control → Dock – adres i klucz uzupełni sam.": "[r]evo Slicer: Main Launch Control → Dock – fills in the address and key by itself.",
 "Orca Slicer: Drukarka → Połączenie → typ Octo/Klipper, wpisz adres i klucz.": "Orca Slicer: Printer → Connection → host type Octo/Klipper, enter the address and key.",
 "Brak plików. Wyślij plik z [r]evo Slicer albo przeciągnij go tutaj.": "No files. Send a file from [r]evo Slicer or drop it here.",
-"Brak plików.\nWyślij plik z [r]evo Slicer albo przez Panel Revo w przeglądarce.": "No files.\nSend a file from [r]evo Slicer or through Revo Panel in a browser.",
+"Brak plików.\nWyślij plik z [r]evo Slicer albo przez Revo Panel w przeglądarce.": "No files.\nSend a file from [r]evo Slicer or through Revo Panel in a browser.",
 "Koszt pojawi się po pierwszym wydruku.": "The cost appears after the first print.",
 "PIN został zresetowany. Ustaw nowy PIN.": "The PIN was reset. Set a new PIN.",
 "Sparowano. Załóż konto kierownika – on dodaje kolejnych operatorów.": "Paired. Create the manager account – the manager adds further operators.",
@@ -483,7 +483,7 @@ RE = [
  [r"^Dysza (\d+)° / (\d+)° · (\d+) s$", "Nozzle $1° / $2° · $3 s"], [r"^Pas (\d+)° / (\d+)° · (\d+) s$", "Belt $1° / $2° · $3 s"],
  [r"^Silnik (stepper_\w+|extruder)$", "Motor $1"], [r"^Krańcówka ([XYZ])$", "Endstop $1"], [r"^Bazowanie czujnikowe ([XYZ])$", "Sensorless homing $1"],
  [r"^KROK (\d+) / (\d+)$", "STEP $1 / $2"], [r"^Teraz: (.+)\. Maszyna porówna dyszę z plikiem przy każdym starcie druku i zatrzyma druk, gdy plik był przygotowany pod inną dyszę\.$", "Now: $1. The machine compares the nozzle with the file at every print start and stops if the file was sliced for another nozzle."],
- [r"^Maszyna jest w sieci: ([\d.]+)\. Zeskanuj kod telefonem, żeby otworzyć Panel Revo \((.+)\) Sieć jest potrzebna do aktualizacji i kontaktu z serwisem Revotech\.$", "Machine is online: $1. Scan the code with your phone to open the Revo Panel ($2). Network is needed for updates and Revotech service."],
+ [r"^Maszyna jest w sieci: ([\d.]+)\. Zeskanuj kod telefonem, żeby otworzyć Revo Panel \((.+)\) Sieć jest potrzebna do aktualizacji i kontaktu z serwisem Revotech\.$", "Machine is online: $1. Scan the code with your phone to open the Revo Panel ($2). Network is needed for updates and Revotech service."],
  [r"^Ruch osi ([XYZ])$", "Axis $1 move"], [r"^Czy oś ([XYZ]) ruszyła o (\d+) mm we właściwą stronę\?$", "Did axis $1 move $2 mm in the right direction?"],
  [r"^Czy oś ([XYZ]) zatrzymała się czysto na końcu\?$", "Did axis $1 stop cleanly at the end?"], [r"^Trzymasz krańcówkę ([XYZ])\?$", "Are you holding endstop $1?"],
  [r"^Przytrzymaj palcem krańcówkę osi ([XYZ]) i naciśnij SPRAWDŹ\.$", "Hold the $1 endstop with your finger and press CHECK."],
@@ -508,7 +508,7 @@ RE = [
 if __name__ == "__main__":
     import json, os
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "en.json")
-    # nazwa produktu po angielsku: zawsze „Revo Panel” (po polsku zostaje „Panel Revo”)
-    E = {k: v.replace("Panel Revo", "Revo Panel") for k, v in E.items()}
+    # nazwa produktu po angielsku: zawsze „Revo Panel” (po polsku zostaje „Revo Panel”)
+    E = {k: v.replace("Revo Panel", "Revo Panel") for k, v in E.items()}
     json.dump({"exact": E, "re": RE}, open(out, "w"), ensure_ascii=False, indent=0)
     print(len(E), "tłumaczeń,", len(RE), "wzorców")
