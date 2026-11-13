@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.55
+
+### Changes
+- One product name everywhere, also in Polish texts: **Revo Panel**.
+- The panel upload hint lists **[r]evo Slicer and Orca Slicer**.
+- Revo agent 1.9.30 (Revo Panel naming, correct version number).
+
 ## Revo OS 1.4.54
 
 ### Changes
