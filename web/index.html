@@ -485,8 +485,8 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
       <input id="ptel" class="tin" type="tel" placeholder="Telefon do kontaktu (nieobowiązkowy)" style="width:100%">
       <div class="row"><button class="btn din" id="psend" disabled style="background:#E0A33A;color:#0E0F11">WYŚLIJ ZGŁOSZENIE</button></div></div>
     <div class="card"><span class="lab din">SLICER LINK</span>
-      <span class="sub">Revo OS ściśle współpracuje z Orca Slicer: profile Revotech (drukarka, druk, filamenty, stół z logo) i wysyłanie wydruków prosto na maszynę. Klucz widzi tylko kierownik i serwis.</span>
-      <div id="orcabox" class="sub">Zaloguj się jako kierownik, żeby zobaczyć komendy.</div><button class="btn g din" id="orcashow">POKAŻ KOMENDY POŁĄCZENIA</button>
+      <span class="sub">[r]evo Slicer sam znajduje tę maszynę w sieci: Main Launch Control → Dock. Orca Slicer (opcjonalnie) łączy się adresem i kluczem API. Klucz widzi tylko kierownik i serwis.</span>
+      <div id="orcabox" class="sub">Zaloguj się jako kierownik, żeby zobaczyć adres i klucz.</div><button class="btn g din" id="orcashow">POKAŻ ADRES I KLUCZ</button>
       <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="slog"> Require the manager login to connect [r]evo Slicer (off: any computer in this network can connect, like Orca Slicer)</label></div>
 </div>
 <div class="col">    <div class="card"><span class="lab din">CREW</span>
@@ -784,7 +784,7 @@ async function loadFiles(){
   const box=$("files");box.innerHTML='<div class="empty">Wczytuję…</div>';
   try{const l=(await j("/server/files/list?root=gcodes")).result.sort((a,b)=>b.modified-a.modified);
     $("fcount").textContent=l.length+" FILES";
-    if(!l.length){box.innerHTML='<div class="empty">Brak plików. Wyślij plik z Orca Slicer albo przeciągnij go tutaj.</div>';return}
+    if(!l.length){box.innerHTML='<div class="empty">Brak plików. Wyślij plik z [r]evo Slicer albo przeciągnij go tutaj.</div>';return}
     box.innerHTML=l.map((f,i)=>`<div class="fr" data-f="${esc(f.path)}"><span class="fth"><img id="fth${i}" src="logo.png" alt=""><em id="fk${i}"></em></span><b>${esc(f.path.replace(/\.gcode$/,""))}</b><span id="fs${i}">–</span><span id="fm${i}">–</span><span id="fn${i}">–</span><span id="ft${i}">–</span><span id="fg${i}">–</span>
       <span class="fa"><button class="lnk" data-q="${esc(f.path)}" title="Dodaj do kolejki">+Q</button><button class="lnk" style="color:#FF6B6B" data-d="${esc(f.path)}" title="Usuń">✕</button></span></div>`).join("");
     l.forEach(async(f,i)=>{const u=await thumbFor(f.path);if(u&&$("fth"+i))$("fth"+i).src=u;const m=meta[f.path+"#m"];if(!m)return;
@@ -981,17 +981,13 @@ $("bkfile").onchange=async()=>{const f=$("bkfile").files[0];$("bkfile").value=""
       `<div style="margin-top:10px">The current state is saved first. Klipper restarts and everyone signs in again.</div>`,
       async()=>{try{const w=await post("/revo/kopia/przywroc");$("bkmsg").textContent=`Restored ${w.pliki.length} files. Safety copy: ${w.kopia_przed}.`;toast("Backup restored – Klipper restarting");setTimeout(()=>location.reload(),4000)}catch(e){toast(e.message)}})
   }catch(e){toast(e.message)}};
-// Orca Slicer: komendy instalacji profili i połączenia z tą maszyną (adres + klucz API)
+// połączenie slicera: adres i klucz API tej maszyny (Orca Slicer opcjonalnie; [r]evo Slicer dokuje sam)
 async function licLoad(){try{const l=await j("/revo/licencja");const b=$("licbox");
   b.innerHTML=l.stan==="ok"?'<b style="color:var(--ok)">Licencja aktywna.</b>':l.stan==="proba"?`<b style="color:#E0A33A">Okres próbny – zostało dni: ${l.dni}.</b> Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja.`:`<b style="color:#FF4D52">${l.powod}</b>`;}catch(e){}}
 $("slog").onchange=async e=>{try{await j("/revo/ustawienia/slicer",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({logowanie:e.target.checked})});toast(e.target.checked?"[r]evo Slicer: login required":"[r]evo Slicer: connects without login")}catch(x){e.target.checked=!e.target.checked;toast(x.message)}};
-$("orcashow").onclick=async()=>{try{const k=(await j("/revo/klucz-api")).klucz;const th=(await j("/printer/objects/query?toolhead=axis_maximum")).result.status.toolhead.axis_maximum;
-  const model=BELT?"belt":`${Math.round(th[0])}x${Math.round(th[1])}x${Math.round(th[2])}`.replace(/^(\d+)x(\d+)x(\d+)$/,(m,a,b,c)=>[a,b,c].map(v=>Math.round(v/50)*50).join("x"));
-  const host=location.host,cmdM=`curl -fsSL https://revo3d.pl/orca/revo-sync.sh | bash && bash ~/.revo-sync/revo-sync.sh --polacz ${host} ${k} ${model}`,
-    cmdW=`irm https://revo3d.pl/orca/revo-sync.ps1 | iex; & "$env:LOCALAPPDATA\\RevoSync\\revo-sync.ps1" -Polacz ${host} -Klucz ${k} -Model ${model}`;
-  $("orcabox").innerHTML=`<div style="margin:8px 0">Windows (PowerShell):</div><code style="display:block;white-space:pre-wrap;word-break:break-all;background:#0A0B0D;padding:8px;border-radius:8px">${esc(cmdW)}</code>
-    <div style="margin:8px 0">macOS / Linux (Terminal):</div><code style="display:block;white-space:pre-wrap;word-break:break-all;background:#0A0B0D;padding:8px;border-radius:8px">${esc(cmdM)}</code>
-    <div style="margin-top:8px">Po komendzie uruchom Orkę ponownie i wybierz drukarkę „Moja … @ ${esc(host)}”. Klucz API: <code>${esc(k)}</code></div>`}catch(e){toast(e.message)}};
+$("orcashow").onclick=async()=>{try{const k=(await j("/revo/klucz-api")).klucz,host=location.host,c=v=>`<code style="display:block;white-space:pre-wrap;word-break:break-all;background:#0A0B0D;padding:8px;border-radius:8px">${esc(v)}</code>`;
+  $("orcabox").innerHTML=`<div style="margin:8px 0">Adres maszyny:</div>${c(host)}<div style="margin:8px 0">Klucz API:</div>${c(k)}
+    <div style="margin-top:8px">[r]evo Slicer: Main Launch Control → Dock – adres i klucz uzupełni sam.<br>Orca Slicer: Drukarka → Połączenie → typ Octo/Klipper, wpisz adres i klucz.</div>`}catch(e){toast(e.message)}};
 // koszt wydruków – liczy agent Revo (filament + prąd)
 let KO=[],KU=null;const zl=v=>(+v||0).toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2})+" zł";
 function drawKoszt(){const m30=KO.filter(k=>Date.now()-new Date(k.at)<30*864e5),sum=(a,f)=>a.reduce((x,k)=>x+(+k[f]||0),0);
