@@ -37,7 +37,7 @@ nav.tabs button.on{background:#1C1F23;border-color:#3A3F46;color:var(--text);fon
 .btn{height:44px;border-radius:12px;border:none;background:var(--accent);color:#131518;font-size:14px;letter-spacing:.12em;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;text-decoration:none}
 .btn.g{background:transparent;border:1px solid #2C3036;color:var(--text)}.btn.r{background:transparent;border:1px solid #5A2427;color:var(--err)}
 .cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:calc(100vh - 170px);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
-.cam img{width:100%;height:100%;object-fit:contain;display:block}
+.cam img{width:100%;height:100%;object-fit:contain;display:block;filter:grayscale(1) contrast(1.1)}
 .job{display:flex;gap:16px;align-items:center}.job img{width:96px;height:96px;border-radius:12px;background:var(--panel2);object-fit:contain;flex:none}
 .prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--text);transition:width .5s}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -175,7 +175,7 @@ header{position:absolute;width:0;height:0;overflow:visible;padding:0;margin:0;bo
 #w-tele{flex:1}.tele{padding:8px;display:flex;flex-direction:column;gap:4px;overflow:auto}
 .tele div{display:grid;grid-template-columns:104px minmax(0,1fr) 112px;gap:6px;align-items:center;height:34px;padding:0 10px;background:rgba(20,40,58,.55);font-family:var(--mono);font-size:14px}
 .tele div.al{background:rgba(160,20,30,.35)}.tele div.al b{color:#FF6B6B}
-.tele span{color:#9FB1BF;font-family:Rajdhani,sans-serif;font-weight:600;letter-spacing:1px}.tele b{font-weight:400;font-size:18px}.tele i{font-style:normal;text-align:right;color:#5E7586}
+.tele span{color:#9FB1BF;font-family:Rajdhani,sans-serif;font-weight:600;letter-spacing:1px}.tele b{font-weight:400;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tele i{font-style:normal;text-align:right;color:#5E7586}
 #w-tele .card{margin:4px 8px 0;padding:8px 10px;cursor:pointer;border-color:var(--warn)}
 .tbtn{margin:auto 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.tbtn .btn{height:52px;font-size:15px}
 .temps.hx .tin{width:110px;height:30px;margin-top:8px;border:1px solid var(--accent)!important;background:rgba(90,169,230,.12)!important;color:#fff;font-size:15px;letter-spacing:1px}.temps.hx .tin::placeholder{color:#9FB1BF}.temps.hx .tin:focus{background:rgba(90,169,230,.25)!important;outline:2px solid var(--accent)}
@@ -424,7 +424,7 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
           <div><span class="t">ZAMONTOWANA</span><b id="fn" class="din">–</b><span class="t" id="fnt">&nbsp;</span></div></div>
         <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">WYŁĄCZ GRZANIE</button></div><div class="row"><button class="btn din" data-g="LOAD_FILAMENT">ZAŁADUJ FILAMENT</button><button class="btn g din" data-g="UNLOAD_FILAMENT">WYŁADUJ FILAMENT</button></div>
       </div>
-      <div class="card spoolcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="lab din">SZPULA FILAMENTU</span><span class="sub sz-mat"></span></div>
+      <div class="card spoolcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="lab din">FILAMENT SPOOL</span><span class="sub sz-mat"></span></div>
         <span class="din" style="font-size:40px;line-height:1"><span class="sz-g">–</span></span>
         <div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div class="sz-bar" style="height:100%;width:0;background:var(--accent)"></div></div>
         <div class="row" style="flex-wrap:wrap"><button class="btn din sz-new">NOWA SZPULA</button><button class="btn g din sz-set">USTAW ILE ZOSTAŁO</button></div></div>
@@ -575,7 +575,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const enc=p=>p.split("/").map(encodeURIComponent).join("/");
 const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
 // skąd plik: nagłówek G-code (Moonraker: slicer) – [r]evo Slicer, Orca Slicer albo inny
-const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":m?"⛔ "+(m.slicer||"nieznany slicer")+" – nie wydrukuje":""};
+const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":m?"⛔ "+(m.slicer||"unknown slicer")+" – will not print":""};
 // Kontrola połączenia: każde zapytanie ma limit czasu; gdy maszyna nie odpowiada >8 s – pasek „łączę ponownie”,
 // a po powrocie strona sama się odświeża (np. po restarcie maszyny), żeby nikt nie czekał na nieaktualny obraz.
 let LAST_OK=Date.now(),CONN_DOWN=false;
@@ -1005,14 +1005,15 @@ $("kset").onclick=()=>{const f=$("kform");if(!f.classList.toggle("hide")&&KU){f.
   f.onsubmit=ev=>{ev.preventDefault();const d=new FormData(f),b={ceny:{}};for(const[k,v]of d){if(k.startsWith("c_"))b.ceny[k.slice(2)]=+v;else b[k]=+v}
     jpost("/revo/koszty/ustawienia",b).then(r=>{KU=r.koszt_ust;f.classList.add("hide");drawKoszt();toast("Zapisano ceny")}).catch(e=>toast(e.message))}}};
 // szpula filamentu – stan trzyma agent Revo (odejmuje zużycie w czasie druku)
+const matLbl=m=>m==="INNY"?"OTHER":m;
 const MATS=[["PLA",215],["PETG",240],["ABS",255],["ASA",260],["TPU",230],["PA",270],["PC",280],["PETG-CF",250],["PA-CF",280],["INNY",240]];
 let SZ=null;
 function drawSpool(){if(!SZ)return;const l=SZ.zostalo_g,f=l==null||!SZ.pelna_g?null:Math.max(0,Math.min(1,l/SZ.pelna_g));
-  document.querySelectorAll(".spoolcard").forEach(c=>{c.querySelector(".sz-g").textContent=l==null?"nieznany":Math.round(l)+" g";
-    c.querySelector(".sz-mat").textContent=(SZ.mat||"materiał nieustawiony")+(f!=null?` · ${Math.round(f*100)}% z ${SZ.pelna_g/1000} kg`:"");
+  document.querySelectorAll(".spoolcard").forEach(c=>{c.querySelector(".sz-g").textContent=l==null?"unknown":Math.round(l)+" g";
+    c.querySelector(".sz-mat").textContent=(matLbl(SZ.mat)||"material not set")+(f!=null?` · ${Math.round(f*100)}% of ${SZ.pelna_g/1000} kg`:"");
     const b=c.querySelector(".sz-bar");b.style.width=(f==null?0:f*100)+"%";b.style.background=f!=null&&f<.1?"#E0A33A":"var(--accent)"})}
 const szSave=b=>jpost("/revo/szpula",b).then(r=>{SZ=r.szpula;drawSpool();toast("Zapisano szpulę")}).catch(e=>toast(e.message));
-const matSel=()=>`<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><span class="lab din">MATERIAŁ</span><select id="szmat" class="tin">${MATS.map(([m])=>`<option ${SZ&&SZ.mat===m?"selected":""}>${m}</option>`).join("")}</select></div>`;
+const matSel=()=>`<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><span class="lab din">MATERIAŁ</span><select id="szmat" class="tin">${MATS.map(([m])=>`<option value="${m}" ${SZ&&SZ.mat===m?"selected":""}>${matLbl(m)}</option>`).join("")}</select></div>`;
 document.querySelectorAll(".sz-new").forEach(b=>b.onclick=()=>ask("NOWA SZPULA",`Waga filamentu netto:<div class="row" style="margin-top:10px;flex-wrap:wrap">${[250,500,750,1000,2000,3000].map(w=>`<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="szw" value="${w}" ${w===(SZ&&SZ.pelna_g||1000)?"checked":""}>${w/1000} kg</label>`).join("")}</div>`+matSel(),
   ()=>szSave({mat:$("szmat").value,pelna_g:+document.querySelector("[name=szw]:checked").value,nowa:true})));
 document.querySelectorAll(".sz-set").forEach(b=>b.onclick=()=>ask("ILE FILAMENTU ZOSTAŁO?",`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="szg" type="number" min="0" max="20000" class="tin" style="width:120px" value="${SZ&&SZ.zostalo_g!=null?Math.round(SZ.zostalo_g):""}"><span class="sub">g (zważ szpulę i odejmij wagę pustej)</span></div>`+matSel(),
@@ -1118,7 +1119,7 @@ function tick(){
   if(!$("tv-noz"))buildTele();
   const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v};
   set("tv-noz",noz?noz.replace(/\s.*/,""):"—");set("tv-te",tv(txt("te")));set("tv-tb",tv(txt("tb")));set("tv-tc",tv(txt("tc")));
-  set("tv-sp",sp.replace(/\s*g$/,""));set("tv-mat",/not set|nieustaw/i.test(mat)||!mat?"—":mat);set("tv-h",txt("hours"));set("tv-pr",busy?pct||"0%":"—");set("tv-sv",sbOn?"DUE":"OK");
+  set("tv-sp",sp.replace(/\s*g$/,""));set("tv-mat",/not set|nieustaw/i.test(mat)||!mat?"—":mat.split(" · ")[0]);set("tv-h",txt("hours"));set("tv-pr",busy?pct||"0%":"—");set("tv-sv",sbOn?"DUE":"OK");
   $("tn-tb").textContent=belt?"BELT":"BED";$("tr-sv").classList.toggle("al",sbOn);
   const ns=$("tc-noz");if(document.activeElement!==ns&&window.nozzle){const v=String(nozzle).trim().replace(/\s+/," ");if([...ns.options].some(o=>o.value===v))ns.value=v}
 }
