@@ -162,7 +162,7 @@
    "tytul_en": "Good layer only on part of the bed",
    "tytul_pl": "Warstwa dobra tylko w części stołu",
    "przyczyna_pl": "stara mapa stołu albo krzywa brama",
-   "rozwiazanie_pl": "Panel Revo → Bed mesh → NEW MEASUREMENT (nowy pomiar); Move → GANTRY LEVELING (poziomowanie bramy).",
+   "rozwiazanie_pl": "Revo Panel → Bed mesh → NEW MEASUREMENT (nowy pomiar); Move → GANTRY LEVELING (poziomowanie bramy).",
    "przyczyna_en": "old bed mesh or a skewed gantry",
    "rozwiazanie_en": "Revo Panel → Bed mesh → NEW MEASUREMENT; Move → GANTRY LEVELING."
   },
@@ -232,7 +232,7 @@
    "tytul_en": "Orca does not see the printer / does not send",
    "tytul_pl": "Orca nie widzi drukarki / nie wysyła",
    "przyczyna_pl": "brak połączenia albo inna sieć",
-   "rozwiazanie_pl": "Komputer w tej samej sieci co maszyna; ponownie uruchom komendę z Panelu Revo → Service → SHOW CONNECT COMMANDS.",
+   "rozwiazanie_pl": "Komputer w tej samej sieci co maszyna; ponownie uruchom komendę z Revo Panel → Service → SHOW CONNECT COMMANDS.",
    "przyczyna_en": "no connection or a different network",
    "rozwiazanie_en": "Computer on the same network as the machine; run the command from Revo Panel → Service → SHOW CONNECT COMMANDS again."
   },
@@ -260,7 +260,7 @@
    "kod": "REVO-0713",
    "kategoria": "Jakość wydruku i ustawienia",
    "tytul_en": "Revo Panel does not open in the browser",
-   "tytul_pl": "Panel Revo nie otwiera się w przeglądarce",
+   "tytul_pl": "Revo Panel nie otwiera się w przeglądarce",
    "przyczyna_pl": "zły adres albo inna sieć",
    "rozwiazanie_pl": "Adres jest na ekranie obok zegara; telefon/komputer w tej samej sieci; kod QR: Panel on phone.",
    "przyczyna_en": "wrong address or a different network",
