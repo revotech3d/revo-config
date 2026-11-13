@@ -424,7 +424,7 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
           <div><span class="t">ZAMONTOWANA</span><b id="fn" class="din">–</b><span class="t" id="fnt">&nbsp;</span></div></div>
         <div class="row" id="presets"><button class="btn g din" data-e="210" data-b="60">PLA</button><button class="btn g din" data-e="240" data-b="80">PETG</button><button class="btn g din" data-e="250" data-b="100">ABS/ASA</button><button class="btn g din" data-e="0" data-b="0">WYŁĄCZ GRZANIE</button></div><div class="row"><button class="btn din" data-g="LOAD_FILAMENT">ZAŁADUJ FILAMENT</button><button class="btn g din" data-g="UNLOAD_FILAMENT">WYŁADUJ FILAMENT</button></div>
       </div>
-      <div class="card spoolcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="lab din">SZPULA FILAMENTU</span><span class="sub sz-mat"></span></div>
+      <div class="card spoolcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="lab din">FILAMENT SPOOL</span><span class="sub sz-mat"></span></div>
         <span class="din" style="font-size:40px;line-height:1"><span class="sz-g">–</span></span>
         <div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden"><div class="sz-bar" style="height:100%;width:0;background:var(--accent)"></div></div>
         <div class="row" style="flex-wrap:wrap"><button class="btn din sz-new">NOWA SZPULA</button><button class="btn g din sz-set">USTAW ILE ZOSTAŁO</button></div></div>
@@ -575,7 +575,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const enc=p=>p.split("/").map(encodeURIComponent).join("/");
 const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
 // skąd plik: nagłówek G-code (Moonraker: slicer) – [r]evo Slicer, Orca Slicer albo inny
-const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":m?"⛔ "+(m.slicer||"nieznany slicer")+" – nie wydrukuje":""};
+const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":m?"⛔ "+(m.slicer||"unknown slicer")+" – will not print":""};
 // Kontrola połączenia: każde zapytanie ma limit czasu; gdy maszyna nie odpowiada >8 s – pasek „łączę ponownie”,
 // a po powrocie strona sama się odświeża (np. po restarcie maszyny), żeby nikt nie czekał na nieaktualny obraz.
 let LAST_OK=Date.now(),CONN_DOWN=false;
@@ -1008,8 +1008,8 @@ $("kset").onclick=()=>{const f=$("kform");if(!f.classList.toggle("hide")&&KU){f.
 const MATS=[["PLA",215],["PETG",240],["ABS",255],["ASA",260],["TPU",230],["PA",270],["PC",280],["PETG-CF",250],["PA-CF",280],["INNY",240]];
 let SZ=null;
 function drawSpool(){if(!SZ)return;const l=SZ.zostalo_g,f=l==null||!SZ.pelna_g?null:Math.max(0,Math.min(1,l/SZ.pelna_g));
-  document.querySelectorAll(".spoolcard").forEach(c=>{c.querySelector(".sz-g").textContent=l==null?"nieznany":Math.round(l)+" g";
-    c.querySelector(".sz-mat").textContent=(SZ.mat||"materiał nieustawiony")+(f!=null?` · ${Math.round(f*100)}% z ${SZ.pelna_g/1000} kg`:"");
+  document.querySelectorAll(".spoolcard").forEach(c=>{c.querySelector(".sz-g").textContent=l==null?"unknown":Math.round(l)+" g";
+    c.querySelector(".sz-mat").textContent=(SZ.mat||"material not set")+(f!=null?` · ${Math.round(f*100)}% of ${SZ.pelna_g/1000} kg`:"");
     const b=c.querySelector(".sz-bar");b.style.width=(f==null?0:f*100)+"%";b.style.background=f!=null&&f<.1?"#E0A33A":"var(--accent)"})}
 const szSave=b=>jpost("/revo/szpula",b).then(r=>{SZ=r.szpula;drawSpool();toast("Zapisano szpulę")}).catch(e=>toast(e.message));
 const matSel=()=>`<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><span class="lab din">MATERIAŁ</span><select id="szmat" class="tin">${MATS.map(([m])=>`<option ${SZ&&SZ.mat===m?"selected":""}>${m}</option>`).join("")}</select></div>`;
