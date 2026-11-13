@@ -436,6 +436,29 @@ E = {
 'LICENCJA': 'LICENSE',
 'TRYB EKRANU': 'SCREEN MODE',
 }
+# --- dopisane: [r]evo Slicer jako główny slicer, brakujące napisy ---
+E.update({
+"INNY": "OTHER",
+"1. Załóż rękawice – dysza ma 250°.\n2. Przytrzymaj blok grzewczy kluczem 16 mm, żeby się nie obrócił.\n3. Odkręć dyszę kluczem 7 mm (w lewo) i odłóż ją na niepalną podkładkę.": "1. Put on gloves – the nozzle is 250°.\n2. Hold the heater block with a 16 mm wrench so it doesn't turn.\n3. Unscrew the nozzle with a 7 mm wrench (counter-clockwise) and put it on a heat-proof surface.",
+"RESET DO PIERWSZEGO STARTU": "RESET TO FIRST START",
+"Maszyna się wyłącza. Po włączeniu pokaże się kreator pierwszego uruchomienia.": "The machine is shutting down. When switched on, the first start wizard will appear.",
+"[r]evo Slicer sam znajduje tę maszynę w sieci: Main Launch Control → Dock. Orca Slicer (opcjonalnie) łączy się adresem i kluczem API. Klucz widzi tylko kierownik i serwis.": "[r]evo Slicer finds this machine on the network by itself: Main Launch Control → Dock. Orca Slicer (optional) connects with the address and API key. Only the manager and service can see the key.",
+"POKAŻ ADRES I KLUCZ": "SHOW ADDRESS AND KEY",
+"Zaloguj się jako kierownik, żeby zobaczyć adres i klucz.": "Sign in as the manager to see the address and key.",
+"Adres maszyny:": "Machine address:",
+"Klucz API:": "API key:",
+"[r]evo Slicer: Main Launch Control → Dock – adres i klucz uzupełni sam.": "[r]evo Slicer: Main Launch Control → Dock – fills in the address and key by itself.",
+"Orca Slicer: Drukarka → Połączenie → typ Octo/Klipper, wpisz adres i klucz.": "Orca Slicer: Printer → Connection → host type Octo/Klipper, enter the address and key.",
+"Brak plików. Wyślij plik z [r]evo Slicer albo przeciągnij go tutaj.": "No files. Send a file from [r]evo Slicer or drop it here.",
+"Brak plików.\nWyślij plik z [r]evo Slicer albo przez Panel Revo w przeglądarce.": "No files.\nSend a file from [r]evo Slicer or through Revo Panel in a browser.",
+"Koszt pojawi się po pierwszym wydruku.": "The cost appears after the first print.",
+"PIN został zresetowany. Ustaw nowy PIN.": "The PIN was reset. Set a new PIN.",
+"Sparowano. Załóż konto kierownika – on dodaje kolejnych operatorów.": "Paired. Create the manager account – the manager adds further operators.",
+"Wysłano zgłoszenie": "Report sent",
+"– dotknij, żeby przejść do testu": "– tap to go to the test",
+"Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja.": "Enter the licence number on the printer screen: Menu → More → Licence."
+})
+
 RE = [
     (r"^Odrzucono (.*): tylko pliki z \[r\]evo Slicer lub Orca Slicer$", "Rejected $1: only files from [r]evo Slicer or Orca Slicer"),
     (r"^Wytłaczam (.*) mm³ \((.*) mm\) z przepływem (.*) mm³/s$", "Extruding $1 mm³ ($2 mm) at $3 mm³/s"),
@@ -485,5 +508,7 @@ RE = [
 if __name__ == "__main__":
     import json, os
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "en.json")
+    # nazwa produktu po angielsku: zawsze „Revo Panel” (po polsku zostaje „Panel Revo”)
+    E = {k: v.replace("Panel Revo", "Revo Panel") for k, v in E.items()}
     json.dump({"exact": E, "re": RE}, open(out, "w"), ensure_ascii=False, indent=0)
     print(len(E), "tłumaczeń,", len(RE), "wzorców")
