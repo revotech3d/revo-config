@@ -1005,14 +1005,15 @@ $("kset").onclick=()=>{const f=$("kform");if(!f.classList.toggle("hide")&&KU){f.
   f.onsubmit=ev=>{ev.preventDefault();const d=new FormData(f),b={ceny:{}};for(const[k,v]of d){if(k.startsWith("c_"))b.ceny[k.slice(2)]=+v;else b[k]=+v}
     jpost("/revo/koszty/ustawienia",b).then(r=>{KU=r.koszt_ust;f.classList.add("hide");drawKoszt();toast("Zapisano ceny")}).catch(e=>toast(e.message))}}};
 // szpula filamentu – stan trzyma agent Revo (odejmuje zużycie w czasie druku)
+const matLbl=m=>m==="INNY"?"OTHER":m;
 const MATS=[["PLA",215],["PETG",240],["ABS",255],["ASA",260],["TPU",230],["PA",270],["PC",280],["PETG-CF",250],["PA-CF",280],["INNY",240]];
 let SZ=null;
 function drawSpool(){if(!SZ)return;const l=SZ.zostalo_g,f=l==null||!SZ.pelna_g?null:Math.max(0,Math.min(1,l/SZ.pelna_g));
   document.querySelectorAll(".spoolcard").forEach(c=>{c.querySelector(".sz-g").textContent=l==null?"unknown":Math.round(l)+" g";
-    c.querySelector(".sz-mat").textContent=(SZ.mat||"material not set")+(f!=null?` · ${Math.round(f*100)}% of ${SZ.pelna_g/1000} kg`:"");
+    c.querySelector(".sz-mat").textContent=(matLbl(SZ.mat)||"material not set")+(f!=null?` · ${Math.round(f*100)}% of ${SZ.pelna_g/1000} kg`:"");
     const b=c.querySelector(".sz-bar");b.style.width=(f==null?0:f*100)+"%";b.style.background=f!=null&&f<.1?"#E0A33A":"var(--accent)"})}
 const szSave=b=>jpost("/revo/szpula",b).then(r=>{SZ=r.szpula;drawSpool();toast("Zapisano szpulę")}).catch(e=>toast(e.message));
-const matSel=()=>`<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><span class="lab din">MATERIAŁ</span><select id="szmat" class="tin">${MATS.map(([m])=>`<option ${SZ&&SZ.mat===m?"selected":""}>${m}</option>`).join("")}</select></div>`;
+const matSel=()=>`<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><span class="lab din">MATERIAŁ</span><select id="szmat" class="tin">${MATS.map(([m])=>`<option value="${m}" ${SZ&&SZ.mat===m?"selected":""}>${matLbl(m)}</option>`).join("")}</select></div>`;
 document.querySelectorAll(".sz-new").forEach(b=>b.onclick=()=>ask("NOWA SZPULA",`Waga filamentu netto:<div class="row" style="margin-top:10px;flex-wrap:wrap">${[250,500,750,1000,2000,3000].map(w=>`<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="szw" value="${w}" ${w===(SZ&&SZ.pelna_g||1000)?"checked":""}>${w/1000} kg</label>`).join("")}</div>`+matSel(),
   ()=>szSave({mat:$("szmat").value,pelna_g:+document.querySelector("[name=szw]:checked").value,nowa:true})));
 document.querySelectorAll(".sz-set").forEach(b=>b.onclick=()=>ask("ILE FILAMENTU ZOSTAŁO?",`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="szg" type="number" min="0" max="20000" class="tin" style="width:120px" value="${SZ&&SZ.zostalo_g!=null?Math.round(SZ.zostalo_g):""}"><span class="sub">g (zważ szpulę i odejmij wagę pustej)</span></div>`+matSel(),
