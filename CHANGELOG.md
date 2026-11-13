@@ -9,6 +9,352 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.54
+
+### Changes
+- **Revo Panel – slicer connection**: the Slicer Link card shows the machine address and API key; [r]evo Slicer docks by itself (Main Launch Control → Dock), Orca Slicer is optional. The old installer commands were removed.
+- **Screen keyboard** closes with a tap outside the text field; Report a problem, Wi-Fi and licence screens scroll so the whole keyboard fits.
+- **Panel camera** is black and white; **telemetry** fits on one line (material name only).
+- One product name everywhere: **Revo Panel**. "Other" material shows as OTHER, the spool card is in English, upload hints list [r]evo Slicer and Orca Slicer.
+
+## Revo OS 1.4.53
+
+_2026-11-12_
+
+Wycofanie powiadomień na telefon (ntfy).
+
+## Revo OS 1.4.52
+
+_2026-11-12_
+
+Wycofanie powiadomień na telefon (ntfy).
+
+## Revo OS 1.4.51
+
+_2026-11-12_
+
+Powiadomienia na telefon (aplikacja ntfy): koniec wydruku, błędy z kodem REVO, kończący się filament. Włączasz w Panelu Revo → Serwis.
+
+## Revo OS 1.4.50
+
+_2026-11-12_
+
+Nowa czynność serwisowa „wersja”; test automatycznej aktualizacji części systemowych.
+
+## Revo OS 1.4.49
+
+_2026-11-12_
+
+Kody błędów REVO-xxxx: każdy znany komunikat ma kod, w Panelu kod otwiera instrukcję naprawy (revo3d.pl/kody-bledow).
+
+## Revo OS 1.4.48
+
+_2026-11-12_
+
+Aktualizacje bez terminala: części systemowe (SSH, dziennik, optymalizacja, strażnik Wi-Fi, Panel) instalują się same po każdej aktualizacji Revo OS – tylko pliki podpisane przez Revotech. Jednorazowe włączenie: bash ~/revo-config/tools/zabezpiecz.sh
+
+## Revo OS 1.4.47
+
+_2026-11-12_
+
+Panel Revo pilnuje połączenia: gdy maszyna nie odpowiada, widać czerwony pasek „łączę ponownie”, a po jej powrocie (np. po restarcie) strona sama się odświeża. Lista plików sama ponawia wczytywanie.
+
+## Revo OS 1.4.46
+
+_2026-11-12_
+
+Timelapse znów działa (zdjęcia prosto z kamery), klatki na karcie zamiast w RAM – seria wydruków nie zapcha pamięci; sklejanie filmu z niskim priorytetem. Optymalizacja systemu: priorytet Klippera, stały takt procesora, +RAM. Włączenie: bash ~/revo-config/tools/zabezpiecz.sh i restart maszyny.
+
+## Revo OS 1.4.45
+
+_2026-11-12_
+
+Panel Revo tylko po angielsku (bez przełącznika PL/EN), brakujące tłumaczenia komunikatów.
+
+## Revo OS 1.4.44
+
+_2026-11-12_
+
+Panel: przełącznik wymogu logowania kierownika w [r]evo Slicer (SLICER LINK).
+
+## Revo OS 1.4.43
+
+_2026-11-11_
+
+Nowe: strażnik Wi-Fi. Gdy maszyna traci połączenie z routerem, sama je przywraca (po ~3 min ponowne łączenie, po ~5 min restart Wi-Fi, po ~8 min restart NetworkManagera). Druk nie jest przerywany. Wi-Fi bez oszczędzania energii. Włączenie: bash ~/revo-config/tools/zabezpiecz.sh
+
+## Revo OS 1.4.42
+
+_2026-11-11_
+
+Poprawka trwałego dziennika systemu: ustawienie Raspberry Pi OS (dziennik w pamięci) nie nadpisuje już ustawienia Revo OS.
+
+## Revo OS 1.4.41
+
+_2026-11-11_
+
+Trwały dziennik systemu (do 50 MB): po zawieszeniu maszyny widać przyczynę. Włączenie: bash ~/revo-config/tools/zabezpiecz.sh
+
+## Revo OS 1.4.40
+
+_2026-11-11_
+
+Limity przepływu przy wytłaczaniu (EXTRUDE) dla hotendu neXtG UHF: dysza 0.4 – 25, 0.6 – 35, 0.8/1.0/1.2 – 45 mm³/s. Wcześniej dysze 1.0 i 1.2 miały zbyt niski limit 25, a 0.8 zbyt wysoki 60.
+
+## Revo OS 1.4.39
+
+_2026-11-11_
+
+SSH: z sieci lokalnej logowanie hasłem pi lub kluczem (serwis na miejscu zawsze wejdzie), z internetu tylko klucz. Włączenie: bash ~/revo-config/tools/zabezpiecz.sh (zawiera też nowy limit nginx dla kopii ustawień).
+
+## Revo OS 1.4.38
+
+_2026-11-11_
+
+Nowe: Panel Revo → Service → BACKUP: pobranie kopii ustawień maszyny i przywrócenie z pliku (wymaga Agenta Revo 1.9.14). nginx przyjmuje plik kopii do 8 MB (ponowne uruchomienie nginx/zainstaluj.sh).
+
+## Revo OS 1.4.37
+
+_2026-11-11_
+
+Tłumaczenie kreatora wymiany dyszy: tylko klucz 7 mm.
+
+## Revo OS 1.4.36
+
+_2026-11-11_
+
+- Karta trwającego wydruku na pulpicie nie nachodzi już na temperatury i opisy schematu
+- Wszystkie komunikaty telemetrii i logowania po angielsku (m.in. zapis dyszy, cele temperatur, konto bez PIN-u)
+- Przetłumaczone pola formularza operatorów
+
+## Revo OS 1.4.35
+
+_2026-11-11_
+
+- Miniatury modeli w bibliotece plików i duży podgląd w kontroli przed drukiem
+- Pulpit poprawnie ułożony na mniejszych ekranach (laptop, tablet) i na telefonie
+- Poprawione przepełnione przyciski w zakładce Serwis
+
+## Revo OS 1.4.34
+
+_2026-11-11_
+
+Biblioteka w Panelu Revo ułożona w dwóch równych kolumnach.
+
+## Revo OS 1.4.33
+
+_2026-11-11_
+
+- Naprawione nakładanie się okien w zakładce Serwis Panelu Revo
+- Przyciski zgłoszenia problemu i formularz operatorów w stylu OrionUI
+
+## Revo OS 1.4.32
+
+_2026-11-11_
+
+Schemat maszyny na pulpicie Panelu Revo pokazuje na żywo: dyszę (średnica, temperatura → cel), oświetlenie (włączone/wyłączone), komorę, nadmuch wydruku, czujnik filamentu oraz temperaturę stołu/pasa przy analizie stołu.
+
+## Revo OS 1.4.31
+
+_2026-11-11_
+
+- Biblioteka w Panelu Revo podzielona na okna: Manuals, Guides, Revotech articles, Materials and profiles, Model library; działające linki
+- Analiza stołu na pulpicie odsunięta od rysunku maszyny – czytelniejsza
+
+## Revo OS 1.4.30
+
+_2026-11-11_
+
+Telemetria na pulpicie Panelu Revo: przy każdym parametrze można go od razu ustawić – dyszę z listy, temperaturę dyszy i stołu/pasa, preset materiału i ilość filamentu na szpuli.
+
+## Revo OS 1.4.29
+
+_2026-11-11_
+
+Logo Revo3D w górnym pasku Panelu Revo, obok identyfikatora maszyny i operatora.
+
+## Revo OS 1.4.28
+
+_2026-11-11_
+
+Panel Revo w przeglądarce dostał pełny wygląd OrionUI według makiet:
+- Pulpit: status systemu, schemat maszyny z analizą stołu, temperatury w sześciokątach, kamera i telemetria
+- Pliki: tabela plików i kontrola przed drukiem (dysza, filament, materiał, czas, slicer)
+- Historia: dziennik ostatnich 24 h, statystyki 30 dni i ostatnie zadania
+- Ruch, filament, mapa stołu, konsola z makrami, serwis i logowanie w nowym układzie
+- Większe ikony nawigacji i wyraźniejsze pola temperatury docelowej
+
+## Revo OS 1.4.27
+
+_2026-11-11_
+
+Ekran operatora i O systemie po angielsku.
+
+## Revo OS 1.4.26
+
+_2026-11-11_
+
+Ekran maszyny w całości po angielsku: wymiana dyszy, szpula, licencja, operator, ruch, zgłoszenie problemu, tryb ekranu, przeglądy, obrazki testu maszyny.
+
+## Revo OS 1.4.25
+
+_2026-11-11_
+
+Nowy wygaszacz OrionUI: zegar, stan maszyny, przygaszony schemat i temperatury w heksagonach. Słownik pojęć PL w Bibliotece Revo. Nazwa wyglądu: OrionUI.
+
+## Revo OS 1.4.24
+
+_2026-11-11_
+
+Nowy wygląd Hermes na ekranie maszyny i w Panelu Revo: okna z paskiem tytułu, heksagony temperatur z kropek, czcionki Rajdhani i Share Tech Mono, dolne menu z ikonami. Interfejs, komunikaty, test maszyny i Biblioteka Revo tylko po angielsku.
+
+## Revo OS 1.4.23
+
+_2026-11-11_
+
+Jedna wersja Revo OS na ekranie i w Panelu Revo.
+
+## Revo OS 1.4.21
+
+_2026-11-11_
+
+Nowy panel Sieć i Wyłącz w wyglądzie Revo. Wspólne konto Operator bez PIN-u obok kierownika.
+
+## Revo OS 1.4.18
+
+_2026-11-11_
+
+Panel Revo: przy wgrywaniu plików informacja – tylko [r]evo Slicer i Orca Slicer.
+
+## Revo OS 1.4.17
+
+_2026-11-11_
+
+Panel Revo: przy wgrywaniu plików widać, że drukarka przyjmuje tylko pliki z [r]evo Slicer lub Orca Slicer.
+
+## Revo OS 1.4.16
+
+_2026-11-11_
+
+Komunikaty Revo OS pojawiają się jako chmurka i znikają same – nic nie trzeba klikać.
+
+## Revo OS 1.4.15
+
+_2026-11-11_
+
+Drukarki Revon przyjmują wydruki tylko z [r]evo Slicer i Orca Slicer z profilami Revotech. Panel Revo oznacza pliki z innych slicerów.
+
+## Revo OS 1.4.14
+
+_2026-11-11_
+
+Panel Revo pokazuje, z jakiego slicera przyszedł plik ([r]evo Slicer lub Orca Slicer). Licencja dotyczy tylko maszyny.
+
+## Revo OS 1.4.13
+
+_2026-11-11_
+
+Licencję wpisujesz tylko na ekranie drukarki (Menu → Więcej → Licencja) – działa także bez internetu. Panel Revo pokazuje sam stan licencji.
+
+## Revo OS 1.4.12
+
+_2026-11-11_
+
+Na ekranie i w Panelu Revo widać, że trwa kalibracja grzania (pasa, stołu lub dyszy) – zamiast mylącego „Brak aktywnego zadania”.
+
+## Revo OS 1.4.5
+
+_2026-11-10_
+
+### Co nowego
+
+- **Prowadzona wymiana dyszy** – Menu → Więcej → Wymiana dyszy (albo przycisk „Wymieniam dyszę” w oknie Dysza): głowica w wygodne miejsce, wyładowanie filamentu, nagrzanie do 250°, odkręcenie i dokręcenie na gorąco. Na koniec zapis nowej dyszy, wyzerowany przegląd „Dysza” i wniosek o reset licznika do Revotech.
+- **Wymiana filamentu krok po kroku** z wyborem materiału (temperatura ustawia się sama).
+- **Szpula filamentu** – ile zostało (na ekranie głównym, w czasie druku, w zakładce Filament i w Panelu Revo); nowa szpula, wpisanie dowolnej wartości, reset. Ostrzeżenie przed drukiem, gdy może zabraknąć filamentu.
+- **Kamera w czasie druku** – zdjęcie pierwszej warstwy (Panel Revo → Historia, dołączane do zgłoszeń) i ostrzeżenie o nagłej zmianie obrazu (np. oderwany wydruk).
+- **Zdalny podgląd kamery i ekranu dla serwisu Revotech** – tylko po zgodzie klienta na ekranie, maks. 30 min, zakończenie jednym przyciskiem.
+
+### Zmiany
+
+- Nowe makra: REVO_POZYCJA_SERWISOWA, _REVO_PODGLAD.
+- Uzupełnione tłumaczenia angielskie.
+- Wymaga agenta Revo 1.5.0.
+
+## Revo OS 1.4.4
+
+_2026-11-10_
+
+### Co nowego
+
+- **Podgląd z kamery na ekranie druku** – przełącznik MODEL / KAMERA, dotknięcie otwiera obraz na cały ekran.
+- **Blokada ekranu PIN-em** (opcjonalna) – Menu → Więcej → Blokada ekranu. Czas bezczynności 1–60 min, STOP AWARYJNY na ekranie blokady, PIN serwisowy Revotech też odblokowuje.
+- **Kolejka wydruków** – różne pliki po kolei z Panelu Revo (+ KOLEJKA, zmiana kolejności, usuwanie). Między wydrukami pas wysuwa gotowy wydruk.
+- **Statystyki maszyny** w zakładce Historia – godziny, filament i procent udanych wydruków miesiąc po miesiącu, z wykresem.
+- **Czyszczenie listy „Ostatnie komunikaty”** w Panelu Revo.
+
+### Zmiany
+
+- Uzupełnione tłumaczenia angielskie.
+- Wymaga agenta Revo 1.4.0.
+
+## Revo OS 1.4.3
+
+_2026-11-10_
+
+### Co nowego
+
+- **Kreator pierwszego uruchomienia** na ekranie: język, sieć (z kodem QR), zgody, zamontowana dysza i test maszyny, krok po kroku.
+- **Panel na telefonie**: Menu → Więcej → kod QR, który otwiera Panel Revo na telefonie.
+- **Przeglądy okresowe**: dysza co 200 h, pasy i osie co 500 h, pełny serwis co 1000 h. Przypomnienie na ekranie i w Panelu Revo, przycisk ZROBIONE zeruje licznik.
+- **Timelapse**: film z każdego druku, zdjęcie przy każdej warstwie bez zmian w slicerze. Włącznik przed drukiem, filmy w zakładce Historia.
+- **Mam problem**: zgłoszenie do serwisu Revotech z ekranu i z Panelu Revo, razem z ostatnim błędem, logiem i zdjęciem z kamery.
+
+### Zmiany
+
+- Test maszyny przeniesiony do Menu → Więcej (bez hasła), w Panelu Revo do zakładki Serwis.
+- Uzupełnione tłumaczenia angielskie.
+- Wymaga agenta Revo 1.3.0.
+
+## Revo OS 1.4.2
+
+_2026-11-09_
+
+### Revo OS – makra i Panel Revo 1.4.2 · BELT
+
+### Nowe
+- **Narzędzia serwisowe w Panelu Revo** (zakładka Serwis): wszystkie ważne komendy jako przyciski – bazowanie, poziomowanie bramy, STEPPER BUZZ z wyborem silnika, stan sterowników TMC, krańcówki, czujnik filamentu, PID dyszy i stołu z wyborem temperatury, sonda, siatka, input shaper, test prędkości, pas, zapis kalibracji, restarty. Wynik komendy widać pod przyciskami.
+- Katalog komend `web/komendy.json` – wspólny z ekranem maszyny. Pokazują się tylko komendy, które dana maszyna zna.
+- Słownik EN dla nowych przycisków.
+
+## Revo OS 1.4.1
+
+_2026-11-09_
+
+### Revo OS – makra i Panel Revo 1.4.1 · linia BELT
+
+### Zmiany
+- Test maszyny rozpoznaje drugie silniki osi X/Y (CoreXY 4WD) – opis i obrazek dla `stepper_x1` / `stepper_y1`.
+- Instalator: silniki 4WD w teście, dla linii stół limit grzania stołu 25 min.
+- Wzór konfiguracji `maszyny/stol-600x600x600.cfg` (dla linii stół; na Belta nie wpływa).
+- Słownik EN: nowe teksty.
+
+## Revo OS 1.4.0
+
+_2026-11-09_
+
+### Revo OS – makra i Panel Revo 1.4.0 · linia BELT
+
+### Nowe
+- **Osobne linie maszyn**: Belt i sztywny stół dostają aktualizacje z własnych gałęzi (`belt`, `stol`). Wydanie dla stołu nigdy nie trafi na Belta i odwrotnie.
+- Typ maszyny w `revo-maszyna.cfg`: `variable_machine_type: "belt"`; limit czasu grzania stołu/pasa w teście: `variable_bed_heat_limit` (s).
+- Kanał aktualizacji tej maszyny w `revo-aktualizacje.conf` (tworzy instalator, opcja `--typ belt|stol`).
+
+### Zmiany
+- Test maszyny: teksty kroków dopasowane do typu maszyny (pas / stół).
+- Instalator działa z kopii skryptu i sam przełącza repozytoria na gałąź linii maszyn.
+
+### Dla tej maszyny nic się nie zmienia w działaniu – Belt ma te same funkcje co w 1.3.0.
+
 ## Revo OS 1.4.8
 
 ### Nowe
