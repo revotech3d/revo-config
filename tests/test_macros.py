@@ -293,3 +293,27 @@ def test_service_position():
 def test_remote_view_answer():
     out = MACROS["_REVO_PODGLAD"].render(printer=printer(), params={"ODP": "1"})
     assert values(out, "odp") == [1] and "prompt_end" in out
+
+
+def render_belt(name, p, **params):
+    return MACROS[name].render(printer=p, params=params)
+
+
+def test_belt_advance_moves_the_belt_and_counts_segments():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    out = render_belt("BELT_ADVANCE", p, DIST="275")
+    assert "MANUAL_STEPPER STEPPER=belt_drives SET_POSITION=0 MOVE=275.0" in out
+    assert "VARIABLE=segments VALUE=1" in out
+
+
+def test_belt_advance_without_belt_drive_is_an_error():
+    with pytest.raises(Exception):
+        render_belt("BELT_ADVANCE", printer(), DIST="275")
+
+
+def test_flat_belt_finish_needs_sdcard_loop():
+    p = printer()
+    assert "SDCARD_LOOP_DESIST" not in render_belt("FLAT_BELT_FINISH", p)
+    p["configfile"]["settings"]["sdcard_loop"] = {}
+    assert "SDCARD_LOOP_DESIST" in render_belt("FLAT_BELT_FINISH", p)
