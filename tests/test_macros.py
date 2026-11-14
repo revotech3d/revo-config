@@ -317,3 +317,23 @@ def test_flat_belt_finish_needs_sdcard_loop():
     assert "SDCARD_LOOP_DESIST" not in render_belt("FLAT_BELT_FINISH", p)
     p["configfile"]["settings"]["sdcard_loop"] = {}
     assert "SDCARD_LOOP_DESIST" in render_belt("FLAT_BELT_FINISH", p)
+
+
+def test_flat_belt_start_clears_the_belt_unless_the_queue_just_did():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    assert "MOVE=350.0" in render_belt("FLAT_BELT_START", p)
+    p["gcode_macro FLAT_BELT"]["cleared"] = True
+    assert "MOVE=" not in render_belt("FLAT_BELT_START", p)
+
+
+def test_flat_belt_info_sets_endless():
+    out = render_belt("FLAT_BELT_INFO", printer(), ENDLESS="1", ADVANCE="270", SEGMENTS="0")
+    assert "VARIABLE=endless VALUE=True" in out and "VARIABLE=advance VALUE=270.0" in out
+
+
+def test_belt_calibrate_gives_the_formula():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    p["configfile"]["settings"]["manual_stepper belt_drives"] = {"rotation_distance": 40.0}
+    assert "40.0 × M / 100.0" in render_belt("BELT_CALIBRATE", p)

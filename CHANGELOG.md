@@ -14,6 +14,16 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 ### New
 - **Flat belt printing with [r]evo Slicer**: `BELT_ADVANCE DIST=…` moves the belt between objects (Sequential) and segments (Long parts), with a segment counter.
 - **Endless printing**: `[sdcard_loop]` on the Belt; **Finish after segment** (`FLAT_BELT_FINISH`) ends the print with a complete segment.
+- **Clean belt at start**: `FLAT_BELT_START` (in `PRINT_START`) resets the segment counter and clears the belt (`belt_clear_mm`, default 350 mm); after a queue eject it does not clear twice.
+- **Belt calibration**: `BELT_CALIBRATE DIST=100` moves the belt and gives the new `rotation_distance` for the measured travel.
+- **Screen**: segment counter, for Endless the belt length printed instead of percent and time left.
+
+### Changes
+- **Pause on the Belt** parks the toolhead at the rear, away from the parts the belt carried forward (`belt_park_rear`).
+
+### Update (existing Belt machines, once)
+- In `printer.cfg`: add `[sdcard_loop]`, call `FLAT_BELT_START` in `PRINT_START` (before `CQGL`), park at the rear in `PAUSE` – see `maszyny/belt.cfg`.
+- In `revo-maszyna.cfg`: `variable_belt_stepper: 'belt_drives'`.
 
 ## Revo OS 1.4.55
 
