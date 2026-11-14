@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.58 (Belt)
+
+_2026-11-15_
+
+### New
+- **Plates and copies** from [r]evo Slicer: the screen counts plates (Plates mode) or pieces (Sequential with copies) as well as segments, e.g. "Plate 4 / 7"; `FLAT_BELT_INFO UNIT=segment|plate|piece`.
+- **Finish after plate / piece** for prints that repeat until stopped.
+
 ## Revo OS 1.4.57 (Belt)
 
 _2026-11-14_
