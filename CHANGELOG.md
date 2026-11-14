@@ -9,7 +9,9 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
-## Unreleased (Belt)
+## Revo OS 1.4.56 (Belt)
+
+_2026-11-14_
 
 ### New
 - **Flat belt printing with [r]evo Slicer**: `BELT_ADVANCE DIST=…` moves the belt between objects (Sequential) and segments (Long parts), with a segment counter.
