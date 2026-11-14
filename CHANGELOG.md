@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.57 (Belt)
+
+_2026-11-14_
+
+### Changes
+- **Finish after segment** now works: `FLAT_BELT_FINISH` did not find `[sdcard_loop]` on machines that have it and showed an alarm instead of ending the Endless print.
+
 ## Revo OS 1.4.56 (Belt)
 
 _2026-11-14_
