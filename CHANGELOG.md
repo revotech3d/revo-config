@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.60 (Belt)
+
+_2026-11-15_
+
+### New
+- **Belt mode in the file list**: Revo Panel shows the mode and quantity of every [r]evo Slicer file (e.g. SEQUENTIAL · 59 PCS, ENDLESS · 10.00 M) and, for a series, the time per piece and for the whole series.
+- **Quantity before the start**: for Sequential, Plates and Endless the start window asks how many pieces or plates, or how many metres (0 = until stopped). `FLAT_BELT_NEXT TARGET=<n>` / `LENGTH=<m>` before the start replaces the target in the file.
+- **Fixed bed with Eject in a series**: after each part the bed cools, the belt drops the part and the next one starts; the series no longer pushes the belt a second time.
+
 ## Revo OS 1.4.59 (Belt)
 
 _2026-11-15_

@@ -424,3 +424,40 @@ def test_belt_advance_sums_the_belt_out():
     p = belt_printer(advanced=280.0)
     p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
     assert "VARIABLE=advanced VALUE=420.0" in render_belt("BELT_ADVANCE", p, DIST="140")
+
+
+def test_flat_belt_info_takes_the_quantity_chosen_before_the_start():
+    p = belt_printer()
+    p["gcode_macro FLAT_BELT_NEXT"].update(target=20, length=-1.0, at=100.0)
+    out = render_belt("FLAT_BELT_INFO", p, MODE="sequential", TARGET="59", LOOP="1", UNIT="piece")
+    assert "VARIABLE=target VALUE=20" in out and "MACRO=FLAT_BELT_NEXT VARIABLE=target VALUE=-1" in out
+    # a file without a loop keeps its own count
+    out = render_belt("FLAT_BELT_INFO", p, MODE="long", TARGET="3", LOOP="0", UNIT="segment")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=3" in out
+    # older than 10 min: forgotten
+    p["gcode_macro FLAT_BELT_NEXT"].update(at=148.0 - 900)
+    out = render_belt("FLAT_BELT_INFO", p, MODE="sequential", TARGET="59", LOOP="1", UNIT="piece")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=59" in out
+
+
+def test_flat_belt_info_takes_the_length_chosen_before_the_start():
+    p = belt_printer()
+    p["gcode_macro FLAT_BELT_NEXT"].update(target=-1, length=10.0, at=140.0)
+    out = render_belt("FLAT_BELT_INFO", p, MODE="endless", TARGET="0", LOOP="1", ADVANCE="140", START="340", UNIT="segment")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=70" in out   # 340 mm + 69 × 140 mm = 10 m
+    p["gcode_macro FLAT_BELT_NEXT"].update(length=0.0)
+    out = render_belt("FLAT_BELT_INFO", p, MODE="endless", TARGET="70", LOOP="1", ADVANCE="140", START="340", UNIT="segment")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=0" in out
+
+
+def test_flat_belt_next_stores_the_choice():
+    out = render_belt("FLAT_BELT_NEXT", belt_printer(), TARGET="12")
+    assert "VARIABLE=target VALUE=12" in out and "VARIABLE=at VALUE=148.0" in out
+
+
+def test_series_break_skips_the_push_after_an_eject():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    p["gcode_macro FLAT_BELT"]["cleared"] = True
+    out = MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={})
+    assert "MANUAL_STEPPER" not in out and "already ejected" in out
