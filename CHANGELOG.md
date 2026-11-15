@@ -14,6 +14,8 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 _2026-11-15_
 
 ### New
+- **Belt print status on the printer screen**: the mode, pieces / plates done of the total, time per piece and time to the end; Endless shows the metres printed and the target length.
+- **Change the quantity during the print**: `FLAT_BELT_SET_TARGET TARGET=<n>` (pieces, plates) or `LENGTH=<m>` (Endless), `0` = until stopped. Needs files from [r]evo Slicer 1.0.9 or later, which repeat the piece, plate or segment in a loop and report each finished one with `FLAT_BELT_UNIT_DONE`.
 - **Eject after the print** (Fixed bed, [r]evo Slicer option Eject): `FLAT_BELT_EJECT WAIT=<s> BED_TEMP=<°C>` waits for the part to cool, then turns the belt once and drops it off the front.
 
 ### Update
