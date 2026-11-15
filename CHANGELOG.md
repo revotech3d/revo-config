@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.61 (Belt)
+
+_2026-11-15_
+
+### Fix
+- Revo Panel: the pre-flight check shows the Belt mode, time per piece and for the whole series also for the first file selected.
+
 ## Revo OS 1.4.60 (Belt)
 
 _2026-11-15_

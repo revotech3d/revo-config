@@ -769,10 +769,11 @@ document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{const g=`
 $("b-light").onclick=()=>post("/printer/gcode/script?script="+encodeURIComponent(`SET_PIN PIN=${cfg.light_pin} VALUE=${lightOn?0:1}`)).catch(e=>toast(e.message));
 // Belt: tryb, ilość i czas serii z pliku [r]evo Slicer (linia FLAT_BELT_INFO na początku G-code)
 const BELTI={},BMODE={fixed:"FIXED BED",sequential:"SEQUENTIAL",plates:"PLATES",long:"LONG PARTS",endless:"ENDLESS"};
-async function beltInfo(p){if(p in BELTI)return BELTI[p];BELTI[p]=null;
+function beltInfo(p){if(!(p in BELTI))BELTI[p]=beltRead(p);return BELTI[p]}   // jedno czytanie na plik, także przy równoległych wywołaniach
+async function beltRead(p){
   for(const n of [262143,1048575]){try{const r=await fetch("/server/files/gcodes/"+enc(p),{headers:{Range:"bytes=0-"+n},signal:AbortSignal.timeout(10000)});const t=await r.text();
     const m=t.match(/^FLAT_BELT_INFO (.*)$/m);if(m){const o={};m[1].trim().split(/\s+/).forEach(kv=>{const i=kv.indexOf("=");if(i>0)o[kv.slice(0,i)]=kv.slice(i+1)});
-      o.mode=(o.MODE||"").toLowerCase();o.T=+o.TARGET||0;o.loop=o.LOOP==="1";o.adv=+o.ADVANCE||0;o.start=+o.START||0;o.fu=+o.FILE_UNITS||0;BELTI[p]=BMODE[o.mode]?o:null;return BELTI[p]}
+      o.mode=(o.MODE||"").toLowerCase();o.T=+o.TARGET||0;o.loop=o.LOOP==="1";o.adv=+o.ADVANCE||0;o.start=+o.START||0;o.fu=+o.FILE_UNITS||0;return BMODE[o.mode]?o:null}
     if(r.status!==206||t.length<n)break}catch(e){break}}
   return null}
 const beltLen=(b,u)=>u>0?(b.start+(u-1)*b.adv)/1000:0;
