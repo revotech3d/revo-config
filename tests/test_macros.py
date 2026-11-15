@@ -314,8 +314,10 @@ def test_belt_advance_without_belt_drive_is_an_error():
 
 def test_flat_belt_finish_needs_sdcard_loop():
     p = printer()
+    p["configfile"]["config"] = {}
     assert "SDCARD_LOOP_DESIST" not in render_belt("FLAT_BELT_FINISH", p)
-    p["configfile"]["settings"]["sdcard_loop"] = {}
+    # an empty [sdcard_loop] section is only in config, not in settings
+    p["configfile"]["config"]["sdcard_loop"] = {}
     assert "SDCARD_LOOP_DESIST" in render_belt("FLAT_BELT_FINISH", p)
 
 
@@ -337,3 +339,88 @@ def test_belt_calibrate_gives_the_formula():
     p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
     p["configfile"]["settings"]["manual_stepper belt_drives"] = {"rotation_distance": 40.0}
     assert "40.0 × M / 100.0" in render_belt("BELT_CALIBRATE", p)
+
+
+def test_flat_belt_eject_waits_then_turns_the_belt_once():
+    p = printer()
+    p["gcode_macro _REVO_CFG"].update(belt_stepper="belt_drives", belt_length=1160)
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="600", BED_TEMP="0")
+    assert out.index("G4 P600000") < out.index("MOVE=1160.0")
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="0", BED_TEMP="35")
+    assert "TEMPERATURE_WAIT SENSOR=heater_bed MAXIMUM=35" in out and "MOVE=1160.0" in out
+    assert "VARIABLE=cleared VALUE=True" in out
+
+
+def test_flat_belt_eject_without_belt_length_leaves_the_belt():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="600", BED_TEMP="0")
+    assert "MOVE=" not in out and "belt_length" in out
+
+
+def belt_printer(**fb):
+    p = printer()
+    p["print_stats"]["print_duration"] = 1000.0
+    p["gcode_macro FLAT_BELT"].update(fb)
+    return p
+
+
+def test_flat_belt_info_sets_mode_target_and_loop():
+    out = render_belt("FLAT_BELT_INFO", belt_printer(), MODE="plates", TARGET="3", LOOP="1", FILE_UNITS="1",
+                      ADVANCE="120", UNIT="plate")
+    assert "VARIABLE=mode VALUE='\"plates\"'" in out
+    assert "VARIABLE=target VALUE=3" in out and "VARIABLE=loop VALUE=True" in out
+    assert "VARIABLE=file_units VALUE=1" in out and "VARIABLE=unit_mark VALUE=1000.0" in out
+    assert "VARIABLE=min_target VALUE=1" in out
+    out = render_belt("FLAT_BELT_INFO", belt_printer(), MODE="endless", TARGET="0", LOOP="1", START="340", ADVANCE="140")
+    assert "VARIABLE=endless VALUE=True" in out and "VARIABLE=min_target VALUE=2" in out
+    assert "VARIABLE=start_len VALUE=340.0" in out
+
+
+def test_flat_belt_unit_done_counts_and_times():
+    out = render_belt("FLAT_BELT_UNIT_DONE", belt_printer(done=2, target=59, loop=True, unit="piece",
+                                                          unit_mark=400.0, unit_sum=380.0))
+    assert "VARIABLE=done VALUE=3" in out and "VARIABLE=last_unit VALUE=600.0" in out
+    assert "VARIABLE=unit_sum VALUE=980.0" in out and "VARIABLE=unit_mark VALUE=1000.0" in out
+    assert "Piece 3 of 59 done" in out and "_FLAT_BELT_DESIST" not in out
+
+
+def test_flat_belt_unit_done_ends_the_loop_at_the_target():
+    out = render_belt("FLAT_BELT_UNIT_DONE", belt_printer(done=2, target=3, loop=True))
+    assert "UPDATE_DELAYED_GCODE ID=_FLAT_BELT_DESIST" in out and "M400" in out
+    # until stopped, or a file without a loop: never
+    assert "_FLAT_BELT_DESIST" not in render_belt("FLAT_BELT_UNIT_DONE", belt_printer(done=2, target=0, loop=True))
+    assert "_FLAT_BELT_DESIST" not in render_belt("FLAT_BELT_UNIT_DONE", belt_printer(done=2, target=3, loop=False))
+    assert "SDCARD_LOOP_DESIST" in MACROS["_FLAT_BELT_DESIST"].render(printer=belt_printer(), params={})
+
+
+def test_flat_belt_set_target_quantity():
+    p = belt_printer(done=10, target=59, loop=True, unit="piece")
+    assert "VARIABLE=target VALUE=70" in render_belt("FLAT_BELT_SET_TARGET", p, TARGET="70")
+    # never below the piece being printed
+    out = render_belt("FLAT_BELT_SET_TARGET", p, TARGET="5")
+    assert "VARIABLE=target VALUE=11" in out and "VARIABLE=finishing VALUE=True" in out
+    assert "VARIABLE=target VALUE=0" in render_belt("FLAT_BELT_SET_TARGET", p, TARGET="0")
+    with pytest.raises(Exception):
+        render_belt("FLAT_BELT_SET_TARGET", belt_printer(loop=False), TARGET="5")
+
+
+def test_flat_belt_set_target_length():
+    p = belt_printer(done=3, target=0, loop=True, unit="segment", mode="endless", advance=140.0, start_len=340.0,
+                     min_target=2)
+    # 10 m = 340 + 69 × 140 → 70 segments
+    assert "VARIABLE=target VALUE=70" in render_belt("FLAT_BELT_SET_TARGET", p, LENGTH="10")
+    assert "VARIABLE=target VALUE=0" in render_belt("FLAT_BELT_SET_TARGET", p, LENGTH="0")
+    p["gcode_macro FLAT_BELT"]["done"] = 0
+    assert "VARIABLE=target VALUE=2" in render_belt("FLAT_BELT_SET_TARGET", p, LENGTH="0.1")
+
+
+def test_flat_belt_finish_sets_the_target_in_a_loop_file():
+    out = render_belt("FLAT_BELT_FINISH", belt_printer(done=4, target=0, loop=True))
+    assert "FLAT_BELT_SET_TARGET TARGET=5" in out and "SDCARD_LOOP_DESIST" not in out
+
+
+def test_belt_advance_sums_the_belt_out():
+    p = belt_printer(advanced=280.0)
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    assert "VARIABLE=advanced VALUE=420.0" in render_belt("BELT_ADVANCE", p, DIST="140")
