@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.62 (Belt)
+
+_2026-11-15_
+
+### Fix
+- **Cancel always stops the print**: CANCEL_PRINT first switches the heaters off and stops the file, then parks. On a cold or unhomed machine the end routine no longer retracts or moves (that refused command used to leave the print running). A Belt print in a loop leaves no loop behind for the next file.
+- Machines set up from `maszyny/belt.cfg` or `maszyny/stol-600x600x600.cfg` get the fix in their printer.cfg template; an existing printer.cfg keeps its own copy (the Revon Belt at Revotech is already updated).
+
 ## Revo OS 1.4.61 (Belt)
 
 _2026-11-15_
