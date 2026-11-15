@@ -314,8 +314,10 @@ def test_belt_advance_without_belt_drive_is_an_error():
 
 def test_flat_belt_finish_needs_sdcard_loop():
     p = printer()
+    p["configfile"]["config"] = {}
     assert "SDCARD_LOOP_DESIST" not in render_belt("FLAT_BELT_FINISH", p)
-    p["configfile"]["settings"]["sdcard_loop"] = {}
+    # an empty [sdcard_loop] section is only in config, not in settings
+    p["configfile"]["config"]["sdcard_loop"] = {}
     assert "SDCARD_LOOP_DESIST" in render_belt("FLAT_BELT_FINISH", p)
 
 
@@ -337,3 +339,20 @@ def test_belt_calibrate_gives_the_formula():
     p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
     p["configfile"]["settings"]["manual_stepper belt_drives"] = {"rotation_distance": 40.0}
     assert "40.0 × M / 100.0" in render_belt("BELT_CALIBRATE", p)
+
+
+def test_flat_belt_eject_waits_then_turns_the_belt_once():
+    p = printer()
+    p["gcode_macro _REVO_CFG"].update(belt_stepper="belt_drives", belt_length=1160)
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="600", BED_TEMP="0")
+    assert out.index("G4 P600000") < out.index("MOVE=1160.0")
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="0", BED_TEMP="35")
+    assert "TEMPERATURE_WAIT SENSOR=heater_bed MAXIMUM=35" in out and "MOVE=1160.0" in out
+    assert "VARIABLE=cleared VALUE=True" in out
+
+
+def test_flat_belt_eject_without_belt_length_leaves_the_belt():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="600", BED_TEMP="0")
+    assert "MOVE=" not in out and "belt_length" in out

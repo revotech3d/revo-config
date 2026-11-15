@@ -9,6 +9,16 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.59 (Belt)
+
+_2026-11-15_
+
+### New
+- **Eject after the print** (Fixed bed, [r]evo Slicer option Eject): `FLAT_BELT_EJECT WAIT=<s> BED_TEMP=<°C>` waits for the part to cool, then turns the belt once and drops it off the front.
+
+### Update
+- Set the belt length (one full turn, mm) in `_REVO_CFG` `variable_belt_length`; without it Eject asks to remove the part by hand.
+
 ## Revo OS 1.4.58 (Belt)
 
 _2026-11-15_
