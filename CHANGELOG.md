@@ -9,6 +9,24 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.68 (all machines)
+
+_2026-11-16_
+
+**One Revo OS for every machine.** Revon Belt and rigid-bed machines get the same version; the Belt module is a switch.
+
+### New
+- **Belt module switch**: `REVO_BELT_MODULE ENABLE=1|0` – in Service mode on the machine screen, in Revo Panel (service session) and remotely from the Revotech fleet panel. Kept across restarts (`revo_belt_module` in save_variables). On: Belt modes, belt controls and Eject. Off: rigid-bed printer; files sliced in a Belt mode stop with **REVO-0103**. Switching on needs the belt drive in printer.cfg; switching is refused while printing.
+- Without a saved switch the machine keeps what `revo-maszyna.cfg` says (`machine_type`, or a belt drive set in `belt_stepper`).
+
+### For rigid-bed machines (first update since 1.4.55)
+- Filament sensor only reacts while a file prints; a pause made on a standing machine is cleared.
+- Cancel always stops the print (heaters off and the file stopped first); a cold or unhomed machine cancels too.
+- The nozzle check before the print asks again instead of cancelling.
+- Nozzle change position on an unhomed machine: the head rises 30 mm after homing. Load / unload filament use the speed chosen on the screen.
+- Machine-stop codes in Revo Panel (REVO-0801…0809), Revo Panel E-STOP held for 3 seconds.
+- Machine template `maszyny/stol-600x600x600.cfg`: safer PAUSE / RESUME, PRINT_START heats the bed fully before gantry leveling and the mesh. Existing machines keep their own printer.cfg – copy these macros once (service).
+
 ## Revo OS 1.4.67 (Belt)
 
 _2026-11-16_

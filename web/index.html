@@ -520,6 +520,9 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
       <span class="sub">Wszystkie ważne komendy jako przyciski. Zmiany w maszynie pytają o potwierdzenie, odczyty pokazują wynik od razu. Widać tylko komendy, które ta maszyna zna.</span>
       <div id="tools"><div class="empty">Wczytuję…</div></div>
       <pre id="toolout" class="hide" style="margin:0;background:#0A0B0D;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;color:#C9CDD2"></pre></div>
+    <div class="card hide" id="beltmod"><span class="lab din">BELT MODULE · SERVICE</span>
+      <span class="sub">One Revo OS for every machine. On: Belt modes, belt controls and Eject. Off: rigid-bed printer, Belt files are refused (REVO-0103). Needs the belt drive in printer.cfg. Only when not printing.</span>
+      <div class="row" style="margin-top:8px;align-items:center"><span class="din" id="beltmodst" style="flex:1">—</span><button class="btn g din" id="beltmodbtn">SWITCH</button></div></div>
     <details class="card" id="adv"><summary class="lab din" style="cursor:pointer">ZAAWANSOWANE · RESTARTY MODUŁÓW</summary>
       <span class="sub" style="margin-top:10px">Używaj, gdy coś przestało odpowiadać. Restart przerywa trwający druk tylko przy Klipperze i całym systemie.</span>
       <div class="row" style="margin-top:8px"><button class="btn g din" data-svc="KlipperScreen">EKRAN (KLIPPERSCREEN)</button><button class="btn g din" data-svc="crowsnest">KAMERA</button><button class="btn g din" data-svc="revo-agent">AGENT REVO</button></div>
@@ -609,7 +612,7 @@ async function loadCfg(){
     Object.assign(cfg,s["gcode_macro _REVO_CFG"]||{});nozzle=(s.save_variables?.variables||{}).revo_nozzle||null}catch(e){}
   // typ maszyny: Belt (pas z silnikiem) albo sztywny stół – chowa sterowanie pasem i serie
   BELT=cfg.machine_type?cfg.machine_type==="belt":!!cfg.belt_stepper;$("bedlbl").textContent=BELT?"PAS":"STÓŁ";
-  document.querySelectorAll(".belt-only").forEach(e=>e.classList.toggle("hide",!BELT));
+  document.querySelectorAll(".belt-only").forEach(e=>e.classList.toggle("hide",!BELT));drawBeltMod();
   try{const w=(await j("/server/webcams/list")).result.webcams.find(x=>x.enabled);
     if(w)startCam(w)}catch(e){}
 }
@@ -1050,6 +1053,10 @@ document.querySelectorAll(".sz-set").forEach(b=>b.onclick=()=>ask("ILE FILAMENTU
 $("msgclr").onclick=()=>ask("WYCZYŚCIĆ KOMUNIKATY?","Lista zniknie z ekranu i z Revo Panel. Historia maszyny i statystyki zostają bez zmian.",
   ()=>jpost("/revo/komunikaty/wyczysc",{}).then(()=>{toast("Wyczyszczono");tick()}).catch(e=>toast(e.message)));
 $("svcend").onclick=()=>j("/revo/serwis/koniec",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www"})}).then(()=>{toast("Tryb serwisowy zakończony");tick()}).catch(e=>toast(e.message));
+function drawBeltMod(){const c=$("beltmod");if(!c)return;c.classList.toggle("hide",!(SES&&SES.rodzaj==="serwis"));
+  $("beltmodst").textContent=BELT?"ON · REVON BELT":"OFF · RIGID BED";$("beltmodbtn").textContent=BELT?"SWITCH OFF":"SWITCH ON"}
+$("beltmodbtn").onclick=()=>{const on=!BELT;ask(on?"SWITCH THE BELT MODULE ON?":"SWITCH THE BELT MODULE OFF?",on?"Belt modes, belt controls and Eject become available. The belt drive must be in printer.cfg.":"The machine works as a rigid-bed printer. Files sliced in a Belt mode will be refused.",
+  ()=>post("/printer/gcode/script?script="+encodeURIComponent("REVO_BELT_MODULE ENABLE="+(on?1:0))).then(()=>setTimeout(()=>loadCfg(),800)).catch(e=>toast(e.message)))};
 $("admin").onclick=()=>$("dlg").showModal();
 $("yes").onclick=async()=>{try{await fetch("/revo/logowanie",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www",user:navigator.userAgent.slice(0,60)})})}catch(e){}
   location.href=location.protocol+"//"+location.hostname+":8088/"};

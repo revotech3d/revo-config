@@ -296,7 +296,54 @@ def test_remote_view_answer():
 
 
 def render_belt(name, p, **params):
+    c = p["gcode_macro _REVO_CFG"]
+    if not c.get("machine_type") and not c.get("belt_stepper"):
+        c["machine_type"] = "belt"   # belt macros run with the Belt module on
     return MACROS[name].render(printer=p, params=params)
+
+
+class Stop(Exception):
+    pass
+
+
+def _raise(msg):
+    raise Stop(msg)
+
+
+@pytest.mark.parametrize("name", ["BELT_ADVANCE", "FLAT_BELT_START", "FLAT_BELT_INFO", "BELT_CALIBRATE", "FLAT_BELT_EJECT"])
+def test_belt_macros_refuse_with_the_module_off(name):
+    p = printer()
+    p["gcode_macro _REVO_CFG"].update(machine_type="stol", belt_stepper="belt_drives")
+    with pytest.raises(Stop, match="REVO-0103"):
+        MACROS[name].render(printer=p, params={"DIST": "10", "MODE": "fixed"}, action_raise_error=_raise)
+
+
+def test_belt_module_switch_saves_and_sets_the_type():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    p["configfile"]["settings"]["manual_stepper belt_drives"] = {}
+    out = MACROS["REVO_BELT_MODULE"].render(printer=p, params={"ENABLE": "1"}, action_raise_error=_raise)
+    assert "SAVE_VARIABLE VARIABLE=revo_belt_module VALUE=True" in out
+    assert "VARIABLE=machine_type VALUE=\"'belt'\"" in out
+    out = MACROS["REVO_BELT_MODULE"].render(printer=p, params={"ENABLE": "0"}, action_raise_error=_raise)
+    assert "VALUE=False" in out and "'stol'" in out
+
+
+def test_belt_module_needs_the_belt_drive_and_a_standing_machine():
+    p = printer()
+    with pytest.raises(Stop, match="belt drive"):
+        MACROS["REVO_BELT_MODULE"].render(printer=p, params={"ENABLE": "1"}, action_raise_error=_raise)
+    p = printer(state="printing")
+    with pytest.raises(Stop, match="not printing"):
+        MACROS["REVO_BELT_MODULE"].render(printer=p, params={"ENABLE": "0"}, action_raise_error=_raise)
+
+
+def test_belt_module_state_is_restored_after_a_restart():
+    p = printer()
+    p["save_variables"]["variables"]["revo_belt_module"] = False
+    assert "VALUE=\"'stol'\"" in MACROS["_REVO_BELT_MODULE_INIT"].render(printer=p)
+    del p["save_variables"]["variables"]["revo_belt_module"]
+    assert "SET_GCODE_VARIABLE" not in MACROS["_REVO_BELT_MODULE_INIT"].render(printer=p)
 
 
 def test_belt_advance_moves_the_belt_and_counts_segments():

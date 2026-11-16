@@ -21,6 +21,17 @@
    "wzorzec": "another slicer|innego slicera"
   },
   {
+   "kod": "REVO-0103",
+   "kategoria": "Plik i slicer",
+   "tytul_en": "Belt module is off on this machine",
+   "tytul_pl": "Belt module is off on this machine (plik dla Revon Belt)",
+   "przyczyna_pl": "plik pocięty w trybie Belt, a ta maszyna ma wyłączony moduł Belt (sztywny stół)",
+   "przyczyna_en": "the file was sliced in a Belt mode and this machine has the Belt module off (rigid bed)",
+   "rozwiazanie_pl": "Potnij plik dla tej maszyny bez trybu Belt (wyłącz go w Others → Special mode). Moduł Belt włącza serwis.",
+   "rozwiazanie_en": "Slice the file for this machine without a Belt mode (switch it off in Others → Special mode). The Belt module is switched on by service.",
+   "wzorzec": "Belt module is off"
+  },
+  {
    "kod": "REVO-0201",
    "kategoria": "Filament",
    "tytul_en": "Filament may run out",
