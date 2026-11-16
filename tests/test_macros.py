@@ -461,3 +461,22 @@ def test_series_break_skips_the_push_after_an_eject():
     p["gcode_macro FLAT_BELT"]["cleared"] = True
     out = MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={})
     assert "MANUAL_STEPPER" not in out and "already ejected" in out
+
+
+def watch(ps, paused, smart=False):
+    p = printer(state=ps)
+    p.update({"pause_resume": {"is_paused": paused}, "filament_motion_sensor encoder_sensor": {"smart": smart}})
+    return lines(MACROS["_REVO_PAUSE_WATCH"].render(printer=p, params={}, rawparams=""))
+
+
+def test_pause_watch_makes_the_sensor_react_only_while_printing():
+    assert "SET_FILAMENT_SENSOR SENSOR=encoder_sensor SMART=1" in watch("standby", False)
+    assert not any(l.startswith("SET_FILAMENT_SENSOR") for l in watch("standby", False, smart=True))
+
+
+def test_pause_watch_clears_only_a_pause_left_without_a_print():
+    for ps in ["standby", "complete", "cancelled", "error"]:
+        assert "CLEAR_PAUSE" in watch(ps, True, smart=True)
+    for ps, paused in [("paused", True), ("printing", False), ("printing", True), ("standby", False)]:
+        assert "CLEAR_PAUSE" not in watch(ps, paused, smart=True)
+    assert watch("standby", False, smart=True)[-1] == "UPDATE_DELAYED_GCODE ID=_REVO_PAUSE_WATCH DURATION=5"
