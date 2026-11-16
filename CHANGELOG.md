@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.69 (all machines)
+
+_2026-11-16_
+
+### Changes
+- **E-STOP: hold for 1 second** (was 3 seconds) – on the machine screen (home screen, Move screen) and in Revo Panel. Machine screen 1.4.59.
+- Machine screen, Belt print modes: the print screen fits again with the bottom bar and E-STOP – the quantity row (− value + ∞, FINISH AFTER …) is one compact row; elapsed time is short ("9h 46m").
+
 ## Revo OS 1.4.68 (all machines)
 
 _2026-11-16_

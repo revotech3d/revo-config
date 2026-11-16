@@ -411,8 +411,8 @@ header #state,header #lang{display:none!important}header #opchip{font-size:11px;
         <div style="padding:14px;display:flex;flex-direction:column;gap:8px"><span class="sub">Belt moves by the selected step (positive = forward).</span>
         <div class="row"><button class="btn g din" data-belt="-1">◂ BACK</button><button class="btn g din" data-belt="1">FORWARD ▸</button></div>
         <div class="row"><button class="btn g din" data-g="CLEAR_BELT">EJECT PRINT (100 mm)</button><button class="btn g din" data-g="CLEAR_BELT_200">200 mm</button></div></div></section>
-      <section class="win"><div class="wt"><span><i>■</i> EMERGENCY STOP</span><span class="wr" style="color:#FF3B3B">HOLD 3 S</span></div>
-        <div style="padding:14px;display:flex;flex-direction:column;gap:8px"><span class="sub">Hold the button for 3 seconds. The machine stops all motors and heaters immediately; the hotend fan keeps cooling. Restart with FULL RESTART on the machine screen.</span>
+      <section class="win"><div class="wt"><span><i>■</i> EMERGENCY STOP</span><span class="wr" style="color:#FF3B3B">HOLD 1 S</span></div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:8px"><span class="sub">Hold the button for 1 second. The machine stops all motors and heaters immediately; the hotend fan keeps cooling. Restart with FULL RESTART on the machine screen.</span>
         <button class="btn din" id="estop" style="background:var(--err);border-color:var(--err);color:#fff;height:64px;position:relative;overflow:hidden"><span id="estopfill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.35)"></span><span style="position:relative">E-STOP · HOLD</span></button></div></section>
     </div>
   </section>
@@ -701,7 +701,7 @@ $("nsave").onclick=()=>{const d=sel("#nd")?.v,t=sel("#nt")?.v;if(!d||!t){toast("
   gc(`REVO_SET_NOZZLE DIAMETER=${d} TYPE=${t}`).then(()=>{nozzle=`${d} ${t}`;toast(`Zapisano dyszę Ø${d} (${t})`)})};
 // E-STOP: przytrzymanie 1 s
 (()=>{const b=$("estop"),f=$("estopfill");let t0=0,raf=0;const stop=()=>{cancelAnimationFrame(raf);f.style.width="0"};
-  const run=()=>{const p=Math.min(1,(performance.now()-t0)/3000);f.style.width=p*100+"%";if(p>=1){stop();post("/printer/emergency_stop").then(()=>toast("ZATRZYMANIE AWARYJNE"));return}raf=requestAnimationFrame(run)};
+  const run=()=>{const p=Math.min(1,(performance.now()-t0)/1000);f.style.width=p*100+"%";if(p>=1){stop();post("/printer/emergency_stop").then(()=>toast("ZATRZYMANIE AWARYJNE"));return}raf=requestAnimationFrame(run)};
   b.onpointerdown=e=>{e.preventDefault();t0=performance.now();run()};["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop))})();
 // restarty
 document.querySelectorAll("[data-svc]").forEach(b=>b.onclick=()=>ask("RESTART: "+b.textContent.trim()+"?","Moduł uruchomi się ponownie w kilka sekund.",
