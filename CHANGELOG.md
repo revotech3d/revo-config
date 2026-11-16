@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.63 (Belt)
+
+_2026-11-16_
+
+### Fix
+- **Filament sensor only reacts while a file prints**: loading, unloading or moving filament by hand outside a print no longer triggers a pause.
+- **No pause is left behind without a print**: a pause made on a standing machine is cleared, so the next print can still be paused by the sensor or the screen, and RESUME never moves the head back to an old pause position.
+- Machines set up from `maszyny/belt.cfg` or `maszyny/stol-600x600x600.cfg` also get safer PAUSE/RESUME macros (PAUSE does nothing outside a print, RESUME only resumes a paused print, the full 2.5 mm prime after resume) and PRINT_START clears any pause left over.
+
 ## Revo OS 1.4.62 (Belt)
 
 _2026-11-15_
