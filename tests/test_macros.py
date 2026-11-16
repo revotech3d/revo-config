@@ -287,7 +287,7 @@ def test_service_position():
     p["gcode_macro _REVO_CFG"]["serwis_xy"] = [100, 20]
     p["toolhead"]["homed_axes"] = ""
     out = lines(MACROS["REVO_POZYCJA_SERWISOWA"].render(printer=p, params={}))
-    assert out[0] == "G28" and "G1 X100 Y20 F6000" in out
+    assert out.index("G28") < out.index("G1 Z30 F900") and "G1 X100 Y20 F6000" in out
 
 
 def test_remote_view_answer():
@@ -480,3 +480,34 @@ def test_pause_watch_clears_only_a_pause_left_without_a_print():
     for ps, paused in [("paused", True), ("printing", False), ("printing", True), ("standby", False)]:
         assert "CLEAR_PAUSE" not in watch(ps, paused, smart=True)
     assert watch("standby", False, smart=True)[-1] == "UPDATE_DELAYED_GCODE ID=_REVO_PAUSE_WATCH DURATION=5"
+
+
+def test_belt_moves_power_the_belt_motor_first():
+    p = printer()
+    p["gcode_macro _REVO_CFG"].update(belt_stepper="belt_drives")
+    p["gcode_macro FLAT_BELT"]["cleared"] = False
+    out = lines(MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={}, rawparams="", action_raise_error=lambda m: ""))
+    assert out.index("MANUAL_STEPPER STEPPER=belt_drives ENABLE=1") < next(i for i, l in enumerate(out) if "MOVE=" in l)
+    t = tp(step=0, plan=[["Belt drive", "belt", 20, "", "belt", 20, 0, ""]], cfg=CFG_BELT)
+    out = lines(MACROS["_REVO_TEST_STEP"].render(printer=t, params={}, rawparams=""))
+    assert out[1] == "MANUAL_STEPPER STEPPER=belt_drives ENABLE=1" and "MOVE=20" in out[2]
+
+
+def test_nozzle_change_position_on_an_unhomed_machine_rises_after_homing():
+    def run(homed):
+        p = printer()
+        p["toolhead"].update(homed_axes=homed, axis_minimum={"x": 0, "y": 0, "z": 0}, axis_maximum={"x": 350, "y": 350, "z": 300})
+        p["gcode_move"] = {"gcode_position": {"z": 280}}
+        return lines(MACROS["REVO_POZYCJA_SERWISOWA"].render(printer=p, params={}, rawparams=""))
+    cold = run("")
+    assert cold.index("G28") < cold.index("G91") < cold.index("G1 Z30 F900")
+    hot = run("xyz")
+    assert "G28" not in hot and "G1 Z295 F900" in hot
+
+
+def test_load_filament_takes_the_screen_speed_within_limits():
+    def f(params):
+        p = printer(); p["extruder"]["temperature"] = 220
+        return [l for l in lines(MACROS["LOAD_FILAMENT"].render(printer=p, params=params, rawparams="")) if l.startswith("G1")]
+    assert f({})[0].endswith("F125.0") and f({"SPEED": "240"})[0].endswith("F240.0")
+    assert f({"SPEED": "3000"})[0].endswith("F300") and f({"SPEED": "0"})[0].endswith("F30")

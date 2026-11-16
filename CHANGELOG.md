@@ -9,6 +9,21 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.64 (Belt)
+
+_2026-11-16_
+
+### Fix
+- **Nozzle check before the print asks again instead of cancelling**: when the file was sliced for another nozzle, the pause before homing no longer tries to lift Z on an unhomed machine (that error cancelled the print).
+- **Bed at temperature before leveling and mesh**: PRINT_START heats the bed fully first, so gantry leveling and the bed mesh match the hot bed; the nozzle waits at 150 °C until the mesh is done, so it does not ooze on the bed.
+- **Belt motor is powered before every belt move**: the belt step of the machine test and the eject between queued prints work right after the machine starts.
+- Nozzle change position on an unhomed machine: the head rises 30 mm after homing.
+- Load / unload filament use the speed chosen on the screen (30–300 mm/min).
+- Machine templates: PARK in absolute mode; CLEAR_BELT buttons power the belt motor.
+
+### Update (existing machines, once)
+- `printer.cfg` keeps its own PAUSE, PRINT_START and PARK: copy them from `maszyny/belt.cfg` or `maszyny/stol-600x600x600.cfg` (the Revon Belt at Revotech is already updated).
+
 ## Revo OS 1.4.63 (Belt)
 
 _2026-11-16_
