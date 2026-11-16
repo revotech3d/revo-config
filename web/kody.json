@@ -295,6 +295,83 @@
    "rozwiazanie_pl": "Podnieś temperaturę o 5–10°C albo zwolnij druk; sprawdź limit przepływu dyszy.",
    "przyczyna_en": "temperature too low or flow too high",
    "rozwiazanie_en": "Raise the temperature by 5–10°C or slow the print down; check the nozzle flow limit."
+  },
+  {
+   "kod": "REVO-0801",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Emergency stop (E-STOP)",
+   "tytul_pl": "Emergency stop (E-STOP) (zatrzymanie awaryjne)",
+   "wzorzec": "webhooks request|Emergency stop|E-STOP",
+   "przyczyna_pl": "naciśnięto E-STOP albo wysłano M112",
+   "przyczyna_en": "E-STOP pressed or M112 sent",
+   "rozwiazanie_pl": "Sprawdź maszynę i usuń przyczynę, naciśnij FULL RESTART, przed drukiem zbazuj osie.",
+   "rozwiazanie_en": "Check the machine and clear the cause, tap FULL RESTART, home the axes before printing."
+  },
+  {
+   "kod": "REVO-0802",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Thermistor error",
+   "tytul_pl": "Thermistor error (błąd termistora)",
+   "wzorzec": "ADC out of range",
+   "przyczyna_pl": "odczyt temperatury poza zakresem – przewód lub termistor",
+   "przyczyna_en": "temperature reading out of range – cable or thermistor",
+   "rozwiazanie_pl": "Sprawdź wtyk termistora w głowicy i przy stole, naciśnij FULL RESTART; gdy wraca – serwis.",
+   "rozwiazanie_en": "Check the thermistor plug on the toolhead and the bed, tap FULL RESTART; if it comes back, call service."
+  },
+  {
+   "kod": "REVO-0803",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Board connection lost",
+   "tytul_pl": "Board connection lost (utrata połączenia z płytą)",
+   "wzorzec": "Lost communication with MCU",
+   "przyczyna_pl": "płyta przestała odpowiadać – przewód, zasilanie lub zakłócenia",
+   "przyczyna_en": "a board stopped answering – cable, power or interference",
+   "rozwiazanie_pl": "Naciśnij FULL RESTART; gdy wraca – sprawdź przewód głowicy (CAN) i zadzwoń do serwisu.",
+   "rozwiazanie_en": "Tap FULL RESTART; if it comes back, check the toolhead cable (CAN) and call service."
+  },
+  {
+   "kod": "REVO-0804",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Control board overload",
+   "tytul_pl": "Control board overload (przeciążenie płyty sterującej)",
+   "wzorzec": "Timer too close",
+   "przyczyna_pl": "płyta nie nadążyła z obliczeniami",
+   "przyczyna_en": "the board fell behind schedule",
+   "rozwiazanie_pl": "Naciśnij FULL RESTART; gdy zdarza się często – serwis.",
+   "rozwiazanie_en": "Tap FULL RESTART; if it happens often, call service."
+  },
+  {
+   "kod": "REVO-0805",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Motor driver error",
+   "tytul_pl": "Motor driver error (błąd sterownika silnika)",
+   "wzorzec": "TMC .*(error|fault|reports)",
+   "przyczyna_pl": "sterownik zgłosił przegrzanie lub zwarcie",
+   "przyczyna_en": "a driver reported overheating or a short",
+   "rozwiazanie_pl": "Odczekaj kilka minut, aż maszyna ostygnie, naciśnij FULL RESTART; gdy wraca – serwis.",
+   "rozwiazanie_en": "Let the machine cool for a few minutes, tap FULL RESTART; if it comes back, call service."
+  },
+  {
+   "kod": "REVO-0806",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Move out of range",
+   "tytul_pl": "Move out of range (ruch poza zakresem osi)",
+   "wzorzec": "Move out of range",
+   "przyczyna_pl": "ruch wychodzi poza obszar roboczy",
+   "przyczyna_en": "a move goes outside the work area",
+   "rozwiazanie_pl": "Sprawdź plik i profil maszyny w slicerze, naciśnij FULL RESTART i zbazuj osie.",
+   "rozwiazanie_en": "Check the file and the machine profile in the slicer, tap FULL RESTART and home the axes."
+  },
+  {
+   "kod": "REVO-0809",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Machine stopped",
+   "tytul_pl": "Machine stopped (maszyna zatrzymana)",
+   "wzorzec": "Klipper has shutdown|Printer is shutdown",
+   "przyczyna_pl": "Klipper zatrzymał maszynę z innego powodu",
+   "przyczyna_en": "Klipper stopped the machine for another reason",
+   "rozwiazanie_pl": "Naciśnij FULL RESTART; gdy komunikat wraca – serwis.",
+   "rozwiazanie_en": "Tap FULL RESTART; if the message comes back, call service."
   }
  ]
 }
