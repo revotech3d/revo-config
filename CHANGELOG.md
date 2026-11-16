@@ -9,6 +9,26 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.67 (rigid bed)
+
+_2026-11-16_
+
+Everything from 1.4.56–1.4.67 that applies to machines with a rigid bed. The flat-belt macros (BELT_ADVANCE, FLAT_BELT_*, BELT_CALIBRATE) are not in this line.
+
+### Fix
+- **Filament sensor only reacts while a file prints**: loading, unloading or moving filament by hand outside a print no longer triggers a pause; a pause made on a standing machine is cleared.
+- **Cancel always stops the print**: heaters off and the file stopped first, then parking; a cold or unhomed machine cancels too.
+- **Nozzle check before the print asks again instead of cancelling** when the file was sliced for another nozzle.
+- Nozzle change position on an unhomed machine: the head rises 30 mm after homing. Load / unload filament use the speed chosen on the screen (30–300 mm/min).
+- Machine template (`maszyny/stol-600x600x600.cfg`): safer PAUSE / RESUME, PRINT_START heats the bed fully before gantry leveling and the mesh (nozzle waits at 150 °C), PARK in absolute mode, TEST_SPEED for current Klipper.
+
+### New
+- **Machine-stop codes in Revo Panel** (REVO-0801…0809) with what happened, the usual causes and what to do – the same texts as on the machine screen and on revo3d.pl/kody-bledow.
+- Revo Panel E-STOP: hold for 3 seconds, the same as on the machine screen.
+
+### Update (existing machines, once)
+- `printer.cfg` keeps its own PAUSE, RESUME, PRINT_START, PARK and filament sensor: copy them from `maszyny/stol-600x600x600.cfg` (service).
+
 ## Revo OS 1.4.67 (Belt)
 
 _2026-11-16_
