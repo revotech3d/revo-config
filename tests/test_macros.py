@@ -511,3 +511,16 @@ def test_load_filament_takes_the_screen_speed_within_limits():
         return [l for l in lines(MACROS["LOAD_FILAMENT"].render(printer=p, params=params, rawparams="")) if l.startswith("G1")]
     assert f({})[0].endswith("F125.0") and f({"SPEED": "240"})[0].endswith("F240.0")
     assert f({"SPEED": "3000"})[0].endswith("F300") and f({"SPEED": "0"})[0].endswith("F30")
+
+
+def test_quantity_chosen_on_the_screen_survives_a_long_warm_up():
+    # the screen sends FLAT_BELT_NEXT, PRINT_START claims it (FLAT_BELT_START), FLAT_BELT_INFO comes after heating
+    p = belt_printer()
+    p["gcode_macro FLAT_BELT_NEXT"].update(target=20, length=-1.0, at=140.0)
+    assert "MACRO=FLAT_BELT_NEXT VARIABLE=armed VALUE=True" in render_belt("FLAT_BELT_START", p)
+    p["gcode_macro FLAT_BELT_NEXT"].update(armed=True, at=148.0 - 1500)   # 25 min of heating and measuring
+    out = render_belt("FLAT_BELT_INFO", p, MODE="sequential", TARGET="59", LOOP="1", UNIT="piece")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=20" in out and "MACRO=FLAT_BELT_NEXT VARIABLE=armed VALUE=False" in out
+    # a choice left from a print that never started is not claimed by a later one
+    p["gcode_macro FLAT_BELT_NEXT"].update(armed=True, at=148.0 - 1500)
+    assert "MACRO=FLAT_BELT_NEXT VARIABLE=armed VALUE=False" in render_belt("FLAT_BELT_START", p)

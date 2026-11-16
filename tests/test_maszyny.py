@@ -130,3 +130,14 @@ def test_belt_buttons_power_the_belt_motor():
     for name in ["CLEAR_BELT", "CLEAR_BELT_200"]:
         out = gcode(macros("belt.cfg")[name].render(printer={}, params={}))
         assert out[0] == "MANUAL_STEPPER STEPPER=belt_drives ENABLE=1"
+
+
+@pytest.mark.parametrize("cfg", ["belt.cfg", "stol-600x600x600.cfg"])
+def test_test_speed_restores_the_limits_this_klipper_knows(cfg):
+    p = state("standby", False)
+    p["configfile"]["settings"]["printer"] = {"max_velocity": 500, "max_accel": 5000, "minimum_cruise_ratio": 0.5}
+    p["toolhead"]["axis_minimum"] = {"x": 0, "y": 0, "z": 0}
+    out = gcode(macros(cfg)["TEST_SPEED"].render(printer=p, params={"SMALLPATTERNSIZE": "40"}, action_respond_info=lambda m: ""))
+    assert out[1] == "G90" and "ACCEL_TO_DECEL" not in " ".join(out)
+    assert out[-1] != "" and any("MINIMUM_CRUISE_RATIO=0.5" in l for l in out)
+    assert "G0 X155.0 Y155.0 F30000" in out   # 40 mm box around the 175 mm centre
