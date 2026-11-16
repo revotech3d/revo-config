@@ -97,3 +97,36 @@ def test_print_start_clears_a_left_pause_and_the_sensor_only_reacts_while_printi
     cp = configparser.RawConfigParser(inline_comment_prefixes=("#", ";"), strict=False)
     cp.read(ROOT / cfg, encoding="utf-8")
     assert cp.get("filament_motion_sensor encoder_sensor", "smart") == "True"
+
+
+@pytest.mark.parametrize("cfg", ["belt.cfg", "stol-600x600x600.cfg"])
+def test_pause_on_an_unhomed_machine_pauses_without_moving(cfg):
+    # the nozzle check (REVO_CHECK_NOZZLE) pauses the file before PRINT_START homes the machine
+    p = state("printing", False)
+    p["toolhead"]["homed_axes"] = ""
+    out = gcode(macros(cfg)["PAUSE"].render(printer=p, params={}, action_respond_info=lambda m: ""))
+    assert "BASE_PAUSE" in out and "SAVE_GCODE_STATE NAME=PAUSEPARK" in out
+    assert not any(l.startswith(("G1", "G91")) for l in out)
+    assert "SET_GCODE_VARIABLE MACRO=RESUME VARIABLE=zhop VALUE=0" in out
+    homed = gcode(macros(cfg)["PAUSE"].render(printer=state("printing", False), params={}, action_respond_info=lambda m: ""))
+    assert "G1 Z10 F900" in homed and any(l.startswith("G1 X") for l in homed)
+
+
+@pytest.mark.parametrize("cfg", ["belt.cfg", "stol-600x600x600.cfg"])
+def test_print_start_heats_the_bed_before_leveling_and_mesh(cfg):
+    out = gcode(macros(cfg)["PRINT_START"].render(printer=state("printing", False), params={"BED": "90", "EXTRUDER": "240"}))
+    i = out.index
+    assert i("M190 S90") < i("CQGL") < i("BED_MESH_CALIBRATE") < i("M109 S240")
+    assert "M104 S150" in out and "M104 S240" not in out
+
+
+@pytest.mark.parametrize("cfg", ["belt.cfg", "stol-600x600x600.cfg"])
+def test_park_is_absolute(cfg):
+    out = gcode(macros(cfg)["PARK"].render(printer=state("standby", False), params={}))
+    assert out[0] == "G90"
+
+
+def test_belt_buttons_power_the_belt_motor():
+    for name in ["CLEAR_BELT", "CLEAR_BELT_200"]:
+        out = gcode(macros("belt.cfg")[name].render(printer={}, params={}))
+        assert out[0] == "MANUAL_STEPPER STEPPER=belt_drives ENABLE=1"
