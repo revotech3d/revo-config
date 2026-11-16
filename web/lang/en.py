@@ -132,7 +132,7 @@ E = {
 "ZWOLNIJ SILNIKI": "DISABLE MOTORS", "◂ COFNIJ": "◂ BACK", "NAPRZÓD ▸": "FORWARD ▸", "WYSUŃ WYDRUK (100 mm)": "EJECT PART (100 mm)",
 "E-STOP · PRZYTRZYMAJ": "E-STOP · HOLD", "ZATRZYMANIE AWARYJNE": "EMERGENCY STOP", "Osie nie są zbazowane.": "Axes are not homed.",
 "Osie nie są zbazowane – najpierw BAZUJ.": "Axes are not homed – HOME first.",
-"Przytrzymaj przycisk przez 1 sekundę. Maszyna natychmiast zatrzyma silniki i grzanie.": "Hold the button for 1 second. The machine stops motors and heaters immediately.",
+"Przytrzymaj przycisk przez 3 sekundy. Maszyna natychmiast zatrzyma silniki, pas i grzanie; wentylator hotendu dalej chłodzi. Ponowne uruchomienie: FULL RESTART na ekranie maszyny.": "Hold the button for 3 seconds. The machine stops motors, belt and heaters immediately; the hotend fan keeps cooling. Restart with FULL RESTART on the machine screen.",
 "Przesuw pasa o wybrany krok (dodatni = do przodu).": "Moves the belt by the chosen step (positive = forward).",
 # --- filament ---
 "ZAŁADUJ FILAMENT": "LOAD FILAMENT", "WYŁADUJ FILAMENT": "UNLOAD FILAMENT", "WYTŁOCZ": "EXTRUDE", "COFNIJ 5 mm": "RETRACT 5 mm", "WYTŁACZANIE": "EXTRUSION",
