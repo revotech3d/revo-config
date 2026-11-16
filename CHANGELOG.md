@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.66 (Belt)
+
+_2026-11-16_
+
+### New
+- **Machine-stop codes in Revo Panel**: REVO-0801 emergency stop, REVO-0802 temperature sensor, REVO-0803 board connection lost, REVO-0804 board overload, REVO-0805 motor driver, REVO-0806 move out of range, REVO-0807 configuration error, REVO-0808 firmware mismatch, REVO-0809 other stop – each with what happened, the usual causes and what to do. The same texts are on the machine screen (KlipperScreen 1.4.55) and on revo3d.pl/kody-bledow.
+
 ## Revo OS 1.4.65 (Belt)
 
 _2026-11-16_
