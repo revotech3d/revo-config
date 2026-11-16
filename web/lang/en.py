@@ -458,6 +458,15 @@ E.update({
 "– dotknij, żeby przejść do testu": "– tap to go to the test",
 "Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja.": "Enter the licence number on the printer screen: Menu → More → Licence."
 })
+# --- przycisk zasilania w nagłówku Revo Panel ---
+E.update({
+"Zasilanie": "Power",
+"Wybierz, co zrobić z maszyną. Każdą akcję trzeba potwierdzić.": "Choose what to do with the machine. Each action asks for confirmation.",
+"WYŁĄCZYĆ MASZYNĘ?": "SHUT DOWN THE MACHINE?",
+"Maszyna wyłączy system. Odczekaj 30 s przed odcięciem zasilania. Włączysz ją ponownie wyłącznikiem na maszynie.": "The machine shuts down its system. Wait 30 s before you cut the power. Switch it on again with the switch on the machine.",
+"URUCHOMIĆ PONOWNIE?": "RESTART THE MACHINE?",
+"Maszyna uruchomi się ponownie (ok. 1 min), a panel sam się odświeży.": "The machine restarts (about 1 min) and the panel reloads by itself.",
+})
 
 RE = [
     (r"^Odrzucono (.*): tylko pliki z \[r\]evo Slicer lub Orca Slicer$", "Rejected $1: only files from [r]evo Slicer or Orca Slicer"),
