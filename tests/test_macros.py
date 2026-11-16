@@ -287,9 +287,240 @@ def test_service_position():
     p["gcode_macro _REVO_CFG"]["serwis_xy"] = [100, 20]
     p["toolhead"]["homed_axes"] = ""
     out = lines(MACROS["REVO_POZYCJA_SERWISOWA"].render(printer=p, params={}))
-    assert out[0] == "G28" and "G1 X100 Y20 F6000" in out
+    assert out.index("G28") < out.index("G1 Z30 F900") and "G1 X100 Y20 F6000" in out
 
 
 def test_remote_view_answer():
     out = MACROS["_REVO_PODGLAD"].render(printer=printer(), params={"ODP": "1"})
     assert values(out, "odp") == [1] and "prompt_end" in out
+
+
+def render_belt(name, p, **params):
+    return MACROS[name].render(printer=p, params=params)
+
+
+def test_belt_advance_moves_the_belt_and_counts_segments():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    out = render_belt("BELT_ADVANCE", p, DIST="275")
+    assert "MANUAL_STEPPER STEPPER=belt_drives SET_POSITION=0 MOVE=275.0" in out
+    assert "VARIABLE=segments VALUE=1" in out
+
+
+def test_belt_advance_without_belt_drive_is_an_error():
+    with pytest.raises(Exception):
+        render_belt("BELT_ADVANCE", printer(), DIST="275")
+
+
+def test_flat_belt_finish_needs_sdcard_loop():
+    p = printer()
+    p["configfile"]["config"] = {}
+    assert "SDCARD_LOOP_DESIST" not in render_belt("FLAT_BELT_FINISH", p)
+    # an empty [sdcard_loop] section is only in config, not in settings
+    p["configfile"]["config"]["sdcard_loop"] = {}
+    assert "SDCARD_LOOP_DESIST" in render_belt("FLAT_BELT_FINISH", p)
+
+
+def test_flat_belt_start_clears_the_belt_unless_the_queue_just_did():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    assert "MOVE=350.0" in render_belt("FLAT_BELT_START", p)
+    p["gcode_macro FLAT_BELT"]["cleared"] = True
+    assert "MOVE=" not in render_belt("FLAT_BELT_START", p)
+
+
+def test_flat_belt_info_sets_endless():
+    out = render_belt("FLAT_BELT_INFO", printer(), ENDLESS="1", ADVANCE="270", SEGMENTS="0")
+    assert "VARIABLE=endless VALUE=True" in out and "VARIABLE=advance VALUE=270.0" in out
+
+
+def test_belt_calibrate_gives_the_formula():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    p["configfile"]["settings"]["manual_stepper belt_drives"] = {"rotation_distance": 40.0}
+    assert "40.0 × M / 100.0" in render_belt("BELT_CALIBRATE", p)
+
+
+def test_flat_belt_eject_waits_then_turns_the_belt_once():
+    p = printer()
+    p["gcode_macro _REVO_CFG"].update(belt_stepper="belt_drives", belt_length=1160)
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="600", BED_TEMP="0")
+    assert out.index("G4 P600000") < out.index("MOVE=1160.0")
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="0", BED_TEMP="35")
+    assert "TEMPERATURE_WAIT SENSOR=heater_bed MAXIMUM=35" in out and "MOVE=1160.0" in out
+    assert "VARIABLE=cleared VALUE=True" in out
+
+
+def test_flat_belt_eject_without_belt_length_leaves_the_belt():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    out = render_belt("FLAT_BELT_EJECT", p, WAIT="600", BED_TEMP="0")
+    assert "MOVE=" not in out and "belt_length" in out
+
+
+def belt_printer(**fb):
+    p = printer()
+    p["print_stats"]["print_duration"] = 1000.0
+    p["gcode_macro FLAT_BELT"].update(fb)
+    return p
+
+
+def test_flat_belt_info_sets_mode_target_and_loop():
+    out = render_belt("FLAT_BELT_INFO", belt_printer(), MODE="plates", TARGET="3", LOOP="1", FILE_UNITS="1",
+                      ADVANCE="120", UNIT="plate")
+    assert "VARIABLE=mode VALUE='\"plates\"'" in out
+    assert "VARIABLE=target VALUE=3" in out and "VARIABLE=loop VALUE=True" in out
+    assert "VARIABLE=file_units VALUE=1" in out and "VARIABLE=unit_mark VALUE=1000.0" in out
+    assert "VARIABLE=min_target VALUE=1" in out
+    out = render_belt("FLAT_BELT_INFO", belt_printer(), MODE="endless", TARGET="0", LOOP="1", START="340", ADVANCE="140")
+    assert "VARIABLE=endless VALUE=True" in out and "VARIABLE=min_target VALUE=2" in out
+    assert "VARIABLE=start_len VALUE=340.0" in out
+
+
+def test_flat_belt_unit_done_counts_and_times():
+    out = render_belt("FLAT_BELT_UNIT_DONE", belt_printer(done=2, target=59, loop=True, unit="piece",
+                                                          unit_mark=400.0, unit_sum=380.0))
+    assert "VARIABLE=done VALUE=3" in out and "VARIABLE=last_unit VALUE=600.0" in out
+    assert "VARIABLE=unit_sum VALUE=980.0" in out and "VARIABLE=unit_mark VALUE=1000.0" in out
+    assert "Piece 3 of 59 done" in out and "_FLAT_BELT_DESIST" not in out
+
+
+def test_flat_belt_unit_done_ends_the_loop_at_the_target():
+    out = render_belt("FLAT_BELT_UNIT_DONE", belt_printer(done=2, target=3, loop=True))
+    assert "UPDATE_DELAYED_GCODE ID=_FLAT_BELT_DESIST" in out and "M400" in out
+    # until stopped, or a file without a loop: never
+    assert "_FLAT_BELT_DESIST" not in render_belt("FLAT_BELT_UNIT_DONE", belt_printer(done=2, target=0, loop=True))
+    assert "_FLAT_BELT_DESIST" not in render_belt("FLAT_BELT_UNIT_DONE", belt_printer(done=2, target=3, loop=False))
+    assert "SDCARD_LOOP_DESIST" in MACROS["_FLAT_BELT_DESIST"].render(printer=belt_printer(), params={})
+
+
+def test_flat_belt_set_target_quantity():
+    p = belt_printer(done=10, target=59, loop=True, unit="piece")
+    assert "VARIABLE=target VALUE=70" in render_belt("FLAT_BELT_SET_TARGET", p, TARGET="70")
+    # never below the piece being printed
+    out = render_belt("FLAT_BELT_SET_TARGET", p, TARGET="5")
+    assert "VARIABLE=target VALUE=11" in out and "VARIABLE=finishing VALUE=True" in out
+    assert "VARIABLE=target VALUE=0" in render_belt("FLAT_BELT_SET_TARGET", p, TARGET="0")
+    with pytest.raises(Exception):
+        render_belt("FLAT_BELT_SET_TARGET", belt_printer(loop=False), TARGET="5")
+
+
+def test_flat_belt_set_target_length():
+    p = belt_printer(done=3, target=0, loop=True, unit="segment", mode="endless", advance=140.0, start_len=340.0,
+                     min_target=2)
+    # 10 m = 340 + 69 × 140 → 70 segments
+    assert "VARIABLE=target VALUE=70" in render_belt("FLAT_BELT_SET_TARGET", p, LENGTH="10")
+    assert "VARIABLE=target VALUE=0" in render_belt("FLAT_BELT_SET_TARGET", p, LENGTH="0")
+    p["gcode_macro FLAT_BELT"]["done"] = 0
+    assert "VARIABLE=target VALUE=2" in render_belt("FLAT_BELT_SET_TARGET", p, LENGTH="0.1")
+
+
+def test_flat_belt_finish_sets_the_target_in_a_loop_file():
+    out = render_belt("FLAT_BELT_FINISH", belt_printer(done=4, target=0, loop=True))
+    assert "FLAT_BELT_SET_TARGET TARGET=5" in out and "SDCARD_LOOP_DESIST" not in out
+
+
+def test_belt_advance_sums_the_belt_out():
+    p = belt_printer(advanced=280.0)
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    assert "VARIABLE=advanced VALUE=420.0" in render_belt("BELT_ADVANCE", p, DIST="140")
+
+
+def test_flat_belt_info_takes_the_quantity_chosen_before_the_start():
+    p = belt_printer()
+    p["gcode_macro FLAT_BELT_NEXT"].update(target=20, length=-1.0, at=100.0)
+    out = render_belt("FLAT_BELT_INFO", p, MODE="sequential", TARGET="59", LOOP="1", UNIT="piece")
+    assert "VARIABLE=target VALUE=20" in out and "MACRO=FLAT_BELT_NEXT VARIABLE=target VALUE=-1" in out
+    # a file without a loop keeps its own count
+    out = render_belt("FLAT_BELT_INFO", p, MODE="long", TARGET="3", LOOP="0", UNIT="segment")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=3" in out
+    # older than 10 min: forgotten
+    p["gcode_macro FLAT_BELT_NEXT"].update(at=148.0 - 900)
+    out = render_belt("FLAT_BELT_INFO", p, MODE="sequential", TARGET="59", LOOP="1", UNIT="piece")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=59" in out
+
+
+def test_flat_belt_info_takes_the_length_chosen_before_the_start():
+    p = belt_printer()
+    p["gcode_macro FLAT_BELT_NEXT"].update(target=-1, length=10.0, at=140.0)
+    out = render_belt("FLAT_BELT_INFO", p, MODE="endless", TARGET="0", LOOP="1", ADVANCE="140", START="340", UNIT="segment")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=70" in out   # 340 mm + 69 × 140 mm = 10 m
+    p["gcode_macro FLAT_BELT_NEXT"].update(length=0.0)
+    out = render_belt("FLAT_BELT_INFO", p, MODE="endless", TARGET="70", LOOP="1", ADVANCE="140", START="340", UNIT="segment")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=0" in out
+
+
+def test_flat_belt_next_stores_the_choice():
+    out = render_belt("FLAT_BELT_NEXT", belt_printer(), TARGET="12")
+    assert "VARIABLE=target VALUE=12" in out and "VARIABLE=at VALUE=148.0" in out
+
+
+def test_series_break_skips_the_push_after_an_eject():
+    p = printer()
+    p["gcode_macro _REVO_CFG"]["belt_stepper"] = "belt_drives"
+    p["gcode_macro FLAT_BELT"]["cleared"] = True
+    out = MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={})
+    assert "MANUAL_STEPPER" not in out and "already ejected" in out
+
+
+def watch(ps, paused, smart=False):
+    p = printer(state=ps)
+    p.update({"pause_resume": {"is_paused": paused}, "filament_motion_sensor encoder_sensor": {"smart": smart}})
+    return lines(MACROS["_REVO_PAUSE_WATCH"].render(printer=p, params={}, rawparams=""))
+
+
+def test_pause_watch_makes_the_sensor_react_only_while_printing():
+    assert "SET_FILAMENT_SENSOR SENSOR=encoder_sensor SMART=1" in watch("standby", False)
+    assert not any(l.startswith("SET_FILAMENT_SENSOR") for l in watch("standby", False, smart=True))
+
+
+def test_pause_watch_clears_only_a_pause_left_without_a_print():
+    for ps in ["standby", "complete", "cancelled", "error"]:
+        assert "CLEAR_PAUSE" in watch(ps, True, smart=True)
+    for ps, paused in [("paused", True), ("printing", False), ("printing", True), ("standby", False)]:
+        assert "CLEAR_PAUSE" not in watch(ps, paused, smart=True)
+    assert watch("standby", False, smart=True)[-1] == "UPDATE_DELAYED_GCODE ID=_REVO_PAUSE_WATCH DURATION=5"
+
+
+def test_belt_moves_power_the_belt_motor_first():
+    p = printer()
+    p["gcode_macro _REVO_CFG"].update(belt_stepper="belt_drives")
+    p["gcode_macro FLAT_BELT"]["cleared"] = False
+    out = lines(MACROS["REVO_SERIA_PRZERWA"].render(printer=p, params={}, rawparams="", action_raise_error=lambda m: ""))
+    assert out.index("MANUAL_STEPPER STEPPER=belt_drives ENABLE=1") < next(i for i, l in enumerate(out) if "MOVE=" in l)
+    t = tp(step=0, plan=[["Belt drive", "belt", 20, "", "belt", 20, 0, ""]], cfg=CFG_BELT)
+    out = lines(MACROS["_REVO_TEST_STEP"].render(printer=t, params={}, rawparams=""))
+    assert out[1] == "MANUAL_STEPPER STEPPER=belt_drives ENABLE=1" and "MOVE=20" in out[2]
+
+
+def test_nozzle_change_position_on_an_unhomed_machine_rises_after_homing():
+    def run(homed):
+        p = printer()
+        p["toolhead"].update(homed_axes=homed, axis_minimum={"x": 0, "y": 0, "z": 0}, axis_maximum={"x": 350, "y": 350, "z": 300})
+        p["gcode_move"] = {"gcode_position": {"z": 280}}
+        return lines(MACROS["REVO_POZYCJA_SERWISOWA"].render(printer=p, params={}, rawparams=""))
+    cold = run("")
+    assert cold.index("G28") < cold.index("G91") < cold.index("G1 Z30 F900")
+    hot = run("xyz")
+    assert "G28" not in hot and "G1 Z295 F900" in hot
+
+
+def test_load_filament_takes_the_screen_speed_within_limits():
+    def f(params):
+        p = printer(); p["extruder"]["temperature"] = 220
+        return [l for l in lines(MACROS["LOAD_FILAMENT"].render(printer=p, params=params, rawparams="")) if l.startswith("G1")]
+    assert f({})[0].endswith("F125.0") and f({"SPEED": "240"})[0].endswith("F240.0")
+    assert f({"SPEED": "3000"})[0].endswith("F300") and f({"SPEED": "0"})[0].endswith("F30")
+
+
+def test_quantity_chosen_on_the_screen_survives_a_long_warm_up():
+    # the screen sends FLAT_BELT_NEXT, PRINT_START claims it (FLAT_BELT_START), FLAT_BELT_INFO comes after heating
+    p = belt_printer()
+    p["gcode_macro FLAT_BELT_NEXT"].update(target=20, length=-1.0, at=140.0)
+    assert "MACRO=FLAT_BELT_NEXT VARIABLE=armed VALUE=True" in render_belt("FLAT_BELT_START", p)
+    p["gcode_macro FLAT_BELT_NEXT"].update(armed=True, at=148.0 - 1500)   # 25 min of heating and measuring
+    out = render_belt("FLAT_BELT_INFO", p, MODE="sequential", TARGET="59", LOOP="1", UNIT="piece")
+    assert "MACRO=FLAT_BELT VARIABLE=target VALUE=20" in out and "MACRO=FLAT_BELT_NEXT VARIABLE=armed VALUE=False" in out
+    # a choice left from a print that never started is not claimed by a later one
+    p["gcode_macro FLAT_BELT_NEXT"].update(armed=True, at=148.0 - 1500)
+    assert "MACRO=FLAT_BELT_NEXT VARIABLE=armed VALUE=False" in render_belt("FLAT_BELT_START", p)

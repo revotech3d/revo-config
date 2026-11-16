@@ -295,6 +295,105 @@
    "rozwiazanie_pl": "Podnieś temperaturę o 5–10°C albo zwolnij druk; sprawdź limit przepływu dyszy.",
    "przyczyna_en": "temperature too low or flow too high",
    "rozwiazanie_en": "Raise the temperature by 5–10°C or slow the print down; check the nozzle flow limit."
+  },
+  {
+   "kod": "REVO-0801",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Emergency stop (E-STOP)",
+   "tytul_pl": "Emergency stop (E-STOP) (zatrzymanie awaryjne)",
+   "przyczyna_pl": "Ktoś celowo zatrzymał maszynę: przytrzymany E-STOP na ekranie albo zatrzymanie awaryjne w Revo Panel lub Mainsail (w Klipperze: „Shutdown due to webhooks request”), albo polecenie M112 z pliku lub konsoli. To nie usterka. Silniki, pas i grzałki wyłączone, wentylator hotendu dalej chłodzi. Druku nie da się wznowić.",
+   "przyczyna_en": "Someone stopped the machine on purpose: E-STOP held on the screen, or the emergency stop in Revo Panel or Mainsail (Klipper: \"Shutdown due to webhooks request\"), or an M112 command from a file or the console. Not a fault. Motors, belt and heaters are off; the hotend fan keeps cooling. The print cannot be resumed.",
+   "rozwiazanie_pl": "Sprawdź maszynę i usuń powód zatrzymania, naciśnij FULL RESTART, przed drukiem zbazuj osie.",
+   "rozwiazanie_en": "Check the machine and clear what made you stop it, tap FULL RESTART, home the axes before printing.",
+   "wzorzec": "webhooks request|Emergency stop|E-STOP|M112"
+  },
+  {
+   "kod": "REVO-0802",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Temperature sensor error",
+   "tytul_pl": "Temperature sensor error (błąd czujnika temperatury)",
+   "przyczyna_pl": "Czujnik temperatury pokazuje niemożliwą wartość, więc maszyna przestała grzać dla bezpieczeństwa. Zwykle luźny wtyk termistora albo przerwany przewód; rzadko prawdziwe przegrzanie.",
+   "przyczyna_en": "A temperature sensor shows an impossible value, so the machine stopped heating for safety. Usually a loose thermistor plug or a broken cable; rarely a real overheat.",
+   "rozwiazanie_pl": "Sprawdź wtyki termistorów w głowicy i przy pasie, naciśnij FULL RESTART; gdy wraca – serwis.",
+   "rozwiazanie_en": "Check the thermistor plugs on the toolhead and the belt, tap FULL RESTART; if it comes back, call service.",
+   "wzorzec": "ADC out of range|thermocouple|MAX31865"
+  },
+  {
+   "kod": "REVO-0803",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Board connection lost",
+   "tytul_pl": "Board connection lost (utrata połączenia z płytą)",
+   "przyczyna_pl": "Komputer ekranu stracił połączenie z płytą sterującą (główną albo w głowicy), więc maszyna stanęła. Zwykle luźny przewód głowicy (CAN), zakłócenia albo chwilowy spadek zasilania.",
+   "przyczyna_en": "The screen computer lost the connection to a control board (main or toolhead), so the machine stopped. Usually a loose toolhead cable (CAN), interference or a power dip.",
+   "rozwiazanie_pl": "Naciśnij FULL RESTART; gdy wraca – sprawdź przewód głowicy i zadzwoń do serwisu.",
+   "rozwiazanie_en": "Tap FULL RESTART; if it comes back, check the toolhead cable and call service.",
+   "wzorzec": "Lost communication with MCU|Unable to connect|Unable to open serial"
+  },
+  {
+   "kod": "REVO-0804",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Control board overload",
+   "tytul_pl": "Control board overload (przeciążenie płyty sterującej)",
+   "przyczyna_pl": "Płyta nie nadążyła z ruchami i zatrzymała się, żeby nie wykonać złego ruchu. Zwykle bardzo gęsty plik, za dużo programów naraz na komputerze ekranu albo słabe połączenie przewodu głowicy.",
+   "przyczyna_en": "A control board fell behind with the moves and stopped to avoid a wrong move. Usually a very dense file, too many programs on the screen computer or a weak toolhead cable connection.",
+   "rozwiazanie_pl": "Naciśnij FULL RESTART i uruchom druk ponownie; gdy zdarza się często – serwis.",
+   "rozwiazanie_en": "Tap FULL RESTART and start the print again; if it happens often, call service.",
+   "wzorzec": "Timer too close|Missed scheduling|Rescheduled timer|Stepper too far in past"
+  },
+  {
+   "kod": "REVO-0805",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Motor driver error",
+   "tytul_pl": "Motor driver error (błąd sterownika silnika)",
+   "przyczyna_pl": "Sterownik silnika zgłosił usterkę: przegrzanie, zwarcie albo brak odpowiedzi. Zwykle przegrzany sterownik albo luźny przewód silnika.",
+   "przyczyna_en": "A motor driver reported a fault: overheating, a short or no answer. Usually an overheated driver or a loose motor cable.",
+   "rozwiazanie_pl": "Odczekaj kilka minut, sprawdź wtyki silników, naciśnij FULL RESTART; gdy wraca – serwis.",
+   "rozwiazanie_en": "Let the machine cool for a few minutes, check the motor plugs, tap FULL RESTART; if it comes back, call service.",
+   "wzorzec": "TMC .*(error|fault|reports)|Unable to read tmc"
+  },
+  {
+   "kod": "REVO-0806",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Move out of range",
+   "tytul_pl": "Move out of range (ruch poza zakresem)",
+   "przyczyna_pl": "Ruch w pliku wychodzi poza obszar roboczy maszyny. Zwykle plik pocięty dla innej drukarki albo innego rozmiaru stołu.",
+   "przyczyna_en": "A move in the file goes outside the working area. Usually the file was sliced for another printer or bed size.",
+   "rozwiazanie_pl": "Potnij plik z profilem Revon Belt w [r]evo Slicer, naciśnij FULL RESTART i zbazuj osie.",
+   "rozwiazanie_en": "Slice the file with the Revon Belt profile in [r]evo Slicer, tap FULL RESTART and home the axes.",
+   "wzorzec": "Move out of range|Move exceeds maximum"
+  },
+  {
+   "kod": "REVO-0809",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Machine stopped",
+   "tytul_pl": "Machine stopped (maszyna zatrzymana)",
+   "przyczyna_pl": "Oprogramowanie zatrzymało maszynę z powodu spoza tej listy. Silniki i grzałki wyłączone, wentylator hotendu chłodzi. Linia „Klipper:” na ekranie mówi, co dokładnie zgłosił.",
+   "przyczyna_en": "The machine software stopped the machine for a reason not on this list. Motors and heaters are off; the hotend fan keeps cooling. The \"Klipper:\" line on the screen says what it reported.",
+   "rozwiazanie_pl": "Naciśnij FULL RESTART; gdy wraca – serwis, podaj kod i linię Klippera.",
+   "rozwiazanie_en": "Tap FULL RESTART; if it comes back, call service with the code and the Klipper line.",
+   "wzorzec": "Klipper has shutdown|Printer is shutdown"
+  },
+  {
+   "kod": "REVO-0807",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Configuration error",
+   "tytul_pl": "Configuration error (błąd konfiguracji)",
+   "przyczyna_pl": "Konfiguracja maszyny ma błąd, więc maszyna nie może wystartować. Zwykle po ręcznej zmianie printer.cfg albo przerwanej aktualizacji.",
+   "przyczyna_en": "The machine configuration has an error, so the machine cannot start. Usually after a manual change in printer.cfg or an interrupted update.",
+   "rozwiazanie_pl": "Cofnij ostatnią zmianę konfiguracji albo zainstaluj najnowszy Revo OS, naciśnij FULL RESTART; w razie wątpliwości – serwis.",
+   "rozwiazanie_en": "Undo the last configuration change or install the latest Revo OS, tap FULL RESTART; if unsure, call service.",
+   "wzorzec": "Unable to parse|in section .* must be specified|Error in config"
+  },
+  {
+   "kod": "REVO-0808",
+   "kategoria": "Zatrzymanie maszyny",
+   "tytul_en": "Firmware mismatch",
+   "tytul_pl": "Firmware mismatch (niezgodny firmware płyty)",
+   "przyczyna_pl": "Płyta sterująca ma inną wersję firmware niż oprogramowanie maszyny. Zwykle po aktualizacji, gdy płyty nie wgrano na nowo.",
+   "przyczyna_en": "A control board runs a different firmware version than the machine software. Usually after an update when a board was not flashed.",
+   "rozwiazanie_pl": "Zadzwoń do serwisu Revotech – trzeba zaktualizować firmware płyty.",
+   "rozwiazanie_en": "Call Revotech service: the board firmware needs updating.",
+   "wzorzec": "Protocol error|version mismatch|Command format mismatch"
   }
  ]
 }

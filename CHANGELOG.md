@@ -9,6 +9,121 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.67 (Belt)
+
+_2026-11-16_
+
+### Changed
+- **Revo Panel E-STOP: hold for 3 seconds**, the same as on the machine screen (was 1 second). The description says the hotend fan keeps cooling and that FULL RESTART on the machine screen brings the machine back.
+
+## Revo OS 1.4.66 (Belt)
+
+_2026-11-16_
+
+### New
+- **Machine-stop codes in Revo Panel**: REVO-0801 emergency stop, REVO-0802 temperature sensor, REVO-0803 board connection lost, REVO-0804 board overload, REVO-0805 motor driver, REVO-0806 move out of range, REVO-0807 configuration error, REVO-0808 firmware mismatch, REVO-0809 other stop – each with what happened, the usual causes and what to do. The same texts are on the machine screen (KlipperScreen 1.4.55) and on revo3d.pl/kody-bledow.
+
+## Revo OS 1.4.65 (Belt)
+
+_2026-11-16_
+
+### Fix
+- **The quantity chosen at the start is kept after a long warm-up**: the pieces, plates or metres chosen in the start window used to be dropped when heating and measuring took more than 10 minutes, and the print used the number from the file. PRINT_START now assigns the choice to the print it starts.
+- Machine templates: TEST_SPEED works with the current Klipper limits (minimum cruise ratio), uses absolute moves and takes the SMALLPATTERNSIZE parameter.
+
+## Revo OS 1.4.64 (Belt)
+
+_2026-11-16_
+
+### Fix
+- **Nozzle check before the print asks again instead of cancelling**: when the file was sliced for another nozzle, the pause before homing no longer tries to lift Z on an unhomed machine (that error cancelled the print).
+- **Bed at temperature before leveling and mesh**: PRINT_START heats the bed fully first, so gantry leveling and the bed mesh match the hot bed; the nozzle waits at 150 °C until the mesh is done, so it does not ooze on the bed.
+- **Belt motor is powered before every belt move**: the belt step of the machine test and the eject between queued prints work right after the machine starts.
+- Nozzle change position on an unhomed machine: the head rises 30 mm after homing.
+- Load / unload filament use the speed chosen on the screen (30–300 mm/min).
+- Machine templates: PARK in absolute mode; CLEAR_BELT buttons power the belt motor.
+
+### Update (existing machines, once)
+- `printer.cfg` keeps its own PAUSE, PRINT_START and PARK: copy them from `maszyny/belt.cfg` or `maszyny/stol-600x600x600.cfg` (the Revon Belt at Revotech is already updated).
+
+## Revo OS 1.4.63 (Belt)
+
+_2026-11-16_
+
+### Fix
+- **Filament sensor only reacts while a file prints**: loading, unloading or moving filament by hand outside a print no longer triggers a pause.
+- **No pause is left behind without a print**: a pause made on a standing machine is cleared, so the next print can still be paused by the sensor or the screen, and RESUME never moves the head back to an old pause position.
+- Machines set up from `maszyny/belt.cfg` or `maszyny/stol-600x600x600.cfg` also get safer PAUSE/RESUME macros (PAUSE does nothing outside a print, RESUME only resumes a paused print, the full 2.5 mm prime after resume) and PRINT_START clears any pause left over.
+
+## Revo OS 1.4.62 (Belt)
+
+_2026-11-15_
+
+### Fix
+- **Cancel always stops the print**: CANCEL_PRINT first switches the heaters off and stops the file, then parks. On a cold or unhomed machine the end routine no longer retracts or moves (that refused command used to leave the print running). A Belt print in a loop leaves no loop behind for the next file.
+- Machines set up from `maszyny/belt.cfg` or `maszyny/stol-600x600x600.cfg` get the fix in their printer.cfg template; an existing printer.cfg keeps its own copy (the Revon Belt at Revotech is already updated).
+
+## Revo OS 1.4.61 (Belt)
+
+_2026-11-15_
+
+### Fix
+- Revo Panel: the pre-flight check shows the Belt mode, time per piece and for the whole series also for the first file selected.
+
+## Revo OS 1.4.60 (Belt)
+
+_2026-11-15_
+
+### New
+- **Belt mode in the file list**: Revo Panel shows the mode and quantity of every [r]evo Slicer file (e.g. SEQUENTIAL · 59 PCS, ENDLESS · 10.00 M) and, for a series, the time per piece and for the whole series.
+- **Quantity before the start**: for Sequential, Plates and Endless the start window asks how many pieces or plates, or how many metres (0 = until stopped). `FLAT_BELT_NEXT TARGET=<n>` / `LENGTH=<m>` before the start replaces the target in the file.
+- **Fixed bed with Eject in a series**: after each part the bed cools, the belt drops the part and the next one starts; the series no longer pushes the belt a second time.
+
+## Revo OS 1.4.59 (Belt)
+
+_2026-11-15_
+
+### New
+- **Belt print status on the printer screen**: the mode, pieces / plates done of the total, time per piece and time to the end; Endless shows the metres printed and the target length.
+- **Change the quantity during the print**: `FLAT_BELT_SET_TARGET TARGET=<n>` (pieces, plates) or `LENGTH=<m>` (Endless), `0` = until stopped. Needs files from [r]evo Slicer 1.0.9 or later, which repeat the piece, plate or segment in a loop and report each finished one with `FLAT_BELT_UNIT_DONE`.
+- **Eject after the print** (Fixed bed, [r]evo Slicer option Eject): `FLAT_BELT_EJECT WAIT=<s> BED_TEMP=<°C>` waits for the part to cool, then turns the belt once and drops it off the front.
+
+### Update
+- Set the belt length (one full turn, mm) in `_REVO_CFG` `variable_belt_length`; without it Eject asks to remove the part by hand.
+
+## Revo OS 1.4.58 (Belt)
+
+_2026-11-15_
+
+### New
+- **Plates and copies** from [r]evo Slicer: the screen counts plates (Plates mode) or pieces (Sequential with copies) as well as segments, e.g. "Plate 4 / 7"; `FLAT_BELT_INFO UNIT=segment|plate|piece`.
+- **Finish after plate / piece** for prints that repeat until stopped.
+
+## Revo OS 1.4.57 (Belt)
+
+_2026-11-14_
+
+### Changes
+- **Finish after segment** now works: `FLAT_BELT_FINISH` did not find `[sdcard_loop]` on machines that have it and showed an alarm instead of ending the Endless print.
+
+## Revo OS 1.4.56 (Belt)
+
+_2026-11-14_
+
+### New
+- **Flat belt printing with [r]evo Slicer**: `BELT_ADVANCE DIST=…` moves the belt between objects (Sequential) and segments (Long parts), with a segment counter.
+- **Endless printing**: `[sdcard_loop]` on the Belt; **Finish after segment** (`FLAT_BELT_FINISH`) ends the print with a complete segment.
+- **Clean belt at start**: `FLAT_BELT_START` (in `PRINT_START`) resets the segment counter and clears the belt (`belt_clear_mm`, default 350 mm); after a queue eject it does not clear twice.
+- **Belt calibration**: `BELT_CALIBRATE DIST=100` moves the belt and gives the new `rotation_distance` for the measured travel.
+- **Screen**: segment counter, for Endless the belt length printed instead of percent and time left.
+
+### Changes
+- **Pause on the Belt** parks the toolhead at the rear, away from the parts the belt carried forward (`belt_park_rear`).
+
+### Update (existing Belt machines, once)
+- In `printer.cfg`: add `[sdcard_loop]`, call `FLAT_BELT_START` in `PRINT_START` (before `CQGL`), park at the rear in `PAUSE` – see `maszyny/belt.cfg`.
+- In `revo-maszyna.cfg`: `variable_belt_stepper: 'belt_drives'`.
+
 ## Revo OS 1.4.55
 
 ### Changes
