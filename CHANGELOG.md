@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.65 (Belt)
+
+_2026-11-16_
+
+### Fix
+- **The quantity chosen at the start is kept after a long warm-up**: the pieces, plates or metres chosen in the start window used to be dropped when heating and measuring took more than 10 minutes, and the print used the number from the file. PRINT_START now assigns the choice to the print it starts.
+- Machine templates: TEST_SPEED works with the current Klipper limits (minimum cruise ratio), uses absolute moves and takes the SMALLPATTERNSIZE parameter.
+
 ## Revo OS 1.4.64 (Belt)
 
 _2026-11-16_
