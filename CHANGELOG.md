@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.67 (Belt)
+
+_2026-11-16_
+
+### Changed
+- **Revo Panel E-STOP: hold for 3 seconds**, the same as on the machine screen (was 1 second). The description says the hotend fan keeps cooling and that FULL RESTART on the machine screen brings the machine back.
+
 ## Revo OS 1.4.66 (Belt)
 
 _2026-11-16_
