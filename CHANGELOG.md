@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.91 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Machine templates: the filament sensor no longer writes "Runout Detected" / "Insert Detected" to the display message** – the message stayed on the print screen after resuming. The REVO-0203 alarm stays. Applies to new installations; running machines get it in printer.cfg separately.
+
 ## Revo OS 1.4.90 (all machines)
 
 _2026-11-17_
