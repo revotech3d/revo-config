@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.99 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Revon Belt template: G28 with X/Y not homed first backs off 10 mm** in −X and −Y (pretend position for that move only), then homes – sensorless homing never starts pressed against the edge, which pressed the gantry. With X/Y homed, G28 starts from the middle as in 1.4.97.
+
 ## Revo OS 1.4.98 (all machines)
 
 _2026-11-17_
