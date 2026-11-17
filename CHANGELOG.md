@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.80 (all machines)
+
+_2026-11-17_
+
+### Changes
+- Error codes recognise the English machine messages (chamber temperature, PIN reset, machine locked).
+- Machine screen 1.4.72: a pause for a question (e.g. REVO-0101) no longer opens the Filament screen – only a filament sensor pause does; the Filament screen fits above the bottom bar. Revo agent 1.9.33: operator messages in English.
+
 ## Revo OS 1.4.79 (all machines)
 
 _2026-11-17_
