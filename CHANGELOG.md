@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.86 (all machines)
+
+_2026-11-17_
+
+### New
+- **Print speed and flow in the Revo Panel print bar** – SPEED − / + in 10 % steps and 100 % (M220), FLOW − / + in 1 % steps (M221), like Fine Tuning on the machine screen.
+- **Motion → LIMITS** – max velocity, max acceleration, minimum cruise ratio and square corner velocity: current value, a field and SET (SET_VELOCITY_LIMIT), also during a print; RESET TO MACHINE CONFIG. Changes last until the machine restarts.
+
 ## Revo OS 1.4.85 (all machines)
 
 _2026-11-17_
