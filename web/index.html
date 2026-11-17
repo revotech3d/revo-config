@@ -436,6 +436,9 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <section class="win"><div class="wt"><span><i>■</i> EMERGENCY STOP</span><span class="wr" style="color:#FF3B3B">HOLD 1 S</span></div>
         <div style="padding:14px;display:flex;flex-direction:column;gap:8px"><span class="sub">Hold the button for 1 second. The machine stops all motors and heaters immediately; the hotend fan keeps cooling. Restart with FULL RESTART on the machine screen.</span>
         <button class="btn din" id="estop" style="background:var(--err);border-color:var(--err);color:#fff;height:64px;position:relative;overflow:hidden"><span id="estopfill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.35)"></span><span style="position:relative">E-STOP · HOLD</span></button></div></section>
+      <section class="win"><div class="wt"><span><i style="color:#F0A04B">■</i> EMERGENCY Z LIFT</span><span class="wr" style="color:#F0A04B">NO HOMING NEEDED</span></div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:8px"><span class="sub">Lifts the Z gantry by 50 mm from wherever it is – also when the machine is not homed or after an E-STOP and restart (e.g. the nozzle stuck in a part). The machine does not know the real height: if the gantry is less than 50 mm from the top, it can hit the frame.</span>
+        <button class="btn din" id="zlift" style="border-color:#F0A04B;color:#F0A04B;height:52px">LIFT Z +50 MM</button></div></section>
     </div>
   </section>
 
@@ -1124,6 +1127,7 @@ function tada(f){const fb=LAST_FB||{},mode=fb.mode,done=+fb.done||0,[one,many]=S
   $("tadac").textContent=!SB_MODE[mode]||mode==="fixed"||!done?"":mode==="endless"?(((+fb.start_len||0)+(done-1)*(+fb.advance||0))/1000).toFixed(2)+" M PRINTED":`${done} ${done===1?one:many} DONE`;
   $("tadaf").textContent=(f||"").replace(/\.gcode$/,"");const d=$("tada");if(!d.open)d.showModal()}
 $("tadaok").onclick=()=>$("tada").close();
+$("zlift").onclick=()=>ask("LIFT Z BY 50 MM?","The gantry goes up 50 mm without homing. Make sure there are at least 50 mm free above it.",()=>gc("REVO_Z_UP DIST=50").then(()=>toast("Z goes up 50 mm")).catch(e=>toast(e.message)));
 function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
     if(ps==="complete"){notify("Druk zakończony",f.replace(/\.gcode$/,""),"done");tada(f)}else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),"cancel")}
   lastPs=ps}

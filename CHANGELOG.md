@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.98 (all machines)
+
+_2026-11-17_
+
+### New
+- **Emergency Z lift** – Revo Panel → Motion → EMERGENCY Z LIFT: LIFT Z +50 MM (with confirmation) raises the Z gantry by 50 mm also when the machine is not homed, e.g. the nozzle stuck in a part or after an E-STOP and restart (REVO_Z_UP DIST=…). Without homing it sets Z=0 for the move only and leaves Z unhomed afterwards; when homed, it stops at the Z limit. Not while printing.
+
 ## Revo OS 1.4.97 (all machines)
 
 _2026-11-17_
