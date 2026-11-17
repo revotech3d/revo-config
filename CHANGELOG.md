@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.78 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **A question from the machine (e.g. REVO-0101) also rings the bell** – a little lower than for an error – for up to 10 s or until a click on the panel, because the print waits for the answer.
+- Revo Panel tries to turn the sound on as soon as the page opens (browsers allow it on sites used often); otherwise "SOUND OFF · CLICK" pulses in the header until one click on the page.
+
 ## Revo OS 1.4.77 (all machines)
 
 _2026-11-17_

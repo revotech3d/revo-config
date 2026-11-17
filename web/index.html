@@ -232,7 +232,7 @@ header{position:relative;width:auto;height:44px;margin:-18px -18px 0 -18px;paddi
 header .l{display:flex;align-items:center;gap:18px}header .l img{height:24px;filter:drop-shadow(0 0 6px rgba(90,169,230,.35))}
 header #mid{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.2em;color:#5E7586!important}header #osver{font-family:var(--mono);font-weight:400;font-size:11px;color:#4E6272!important}
 header #state,header #lang{display:none!important}header #opchip{font-size:11px;color:#9FB1BF!important}
-.lmsg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;max-width:min(560px,46vw);height:30px;padding:0 10px;background:transparent;border:1px solid var(--line);border-radius:0;color:#C9D4DD;font-family:var(--mono);font-size:12px;cursor:pointer}.lmsg i{font-style:normal;color:var(--c)}.lmsg time{color:#5E7586}.lmsg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmsg:hover{border-color:var(--c)}#sndon:not(.hide)+#lastmsg{margin-left:10px}#b-mute .off{display:none}#b-mute.muted{color:#F0A04B;border-color:#F0A04B}#b-mute.muted .on{display:none}#b-mute.muted .off{display:inline}
+.lmsg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;max-width:min(560px,46vw);height:30px;padding:0 10px;background:transparent;border:1px solid var(--line);border-radius:0;color:#C9D4DD;font-family:var(--mono);font-size:12px;cursor:pointer}.lmsg i{font-style:normal;color:var(--c)}.lmsg time{color:#5E7586}.lmsg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmsg:hover{border-color:var(--c)}#sndon:not(.hide)+#lastmsg{margin-left:10px}#sndon{color:#fff;border-color:#F0A04B;animation:sndp 1.2s ease-in-out infinite}@keyframes sndp{50%{background:rgba(240,160,75,.28)}}#b-mute .off{display:none}#b-mute.muted{color:#F0A04B;border-color:#F0A04B}#b-mute.muted .on{display:none}#b-mute.muted .off{display:inline}
 header .pwr{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;margin-left:10px;padding:0;background:transparent;border:1px solid var(--line);border-radius:6px;color:#9FB1BF;cursor:pointer;flex:none}header .pwr:hover,header .pwr:focus-visible{color:#FF4D52;border-color:#FF4D52}
 .odash,.ofiles,.okon{height:calc(100vh - 156px)}
 .tctl{width:100%;height:28px;border:1px solid var(--accent);background:rgba(90,169,230,.12);color:#fff;font-family:var(--mono);font-size:12px;padding:0 6px;border-radius:0}
@@ -964,6 +964,8 @@ function drawMute(){const b=$("b-mute");if(!b)return;b.classList.toggle("muted",
 function acOn(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume().then(sndPill)}catch(e){}sndPill()}
 function sndPill(){const b=$("sndon");if(b)b.classList.toggle("hide",MUTED||(!!ac&&ac.state==="running"))}
 ["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,acOn,{passive:true}));
+// próba włączenia dźwięku bez kliknięcia – przeglądarka pozwala na to na stronach używanych często
+try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.onstatechange=sndPill;if(ac.state==="suspended")ac.resume().catch(()=>{})}catch(e){}
 // każdy rodzaj komunikatu brzmi inaczej – po samym dźwięku wiadomo, czy trzeba podejść do maszyny:
 // błąd – dwa razy trzy opadające ostre tony; pauza – ding-dong w dół; pytanie maszyny – dwa tony w górę;
 // koniec druku – krótka fanfara w górę; anulowanie – dwa niskie tony w dół
@@ -975,8 +977,8 @@ function beep(kind){try{if(MUTED||!ac||ac.state!=="running")return;const sq=kind
 // istotne komunikaty (błąd, pauza): dzwonek do 10 s albo do pierwszego kliknięcia / klawisza na stronie panelu.
 // Cały dzwonek jest od razu zaplanowany w AudioContext, więc gra równo także w karcie w tle (bez zegarów strony).
 let RING=[];
-function ring(){ringStop();if(MUTED||!ac||ac.state!=="running")return;const t0=ac.currentTime+.05;
-  for(let t=0;t<10;t+=1.25)[0,.22].forEach(d=>[[1319,.22],[2637,.08],[3956,.04]].forEach(([f,v])=>{const o=ac.createOscillator(),g=ac.createGain(),a=t0+t+d;
+function ring(kind){ringStop();if(MUTED||!ac||ac.state!=="running")return;const t0=ac.currentTime+.05,k=kind==="ask"?.75:1;
+  for(let t=0;t<10;t+=1.25)[0,.22].forEach(d=>[[1319,.22],[2637,.08],[3956,.04]].forEach(([f0,v])=>{const f=f0*k;const o=ac.createOscillator(),g=ac.createGain(),a=t0+t+d;
     o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v,a+.005);g.gain.exponentialRampToValueAtTime(.0001,a+.9);
     o.connect(g);g.connect(ac.destination);o.start(a);o.stop(a+.95);RING.push(o)}))}
 function ringStop(){RING.forEach(o=>{try{o.stop()}catch(e){}});RING=[]}
@@ -989,7 +991,7 @@ function blinkStep(){if(!BLINK)return;const on=BLINK_K++%2===0;document.title=on
   if(BLINK.red&&icoRed())ICO.forEach(([l,h])=>l.href=on?ICO_RED:h);
   if((BLINK.done&&BLINK_K>40)||(document.hasFocus()&&!document.hidden))blinkStop()}
 function blinkStop(){if(!BLINK)return;document.title=BLINK.base;ICO.forEach(([l,h])=>l.href=h);BLINK=null}
-function notify(title,body,kind){if(kind==="err"||kind==="pause")ring();else beep(kind);toast(title+" – "+body);navigator.vibrate?.(kind==="err"?[300,100,300,100,300]:[200,100,200]);
+function notify(title,body,kind){if(kind==="err"||kind==="pause"||kind==="ask")ring(kind);else beep(kind);toast(title+" – "+body);navigator.vibrate?.(kind==="err"?[300,100,300,100,300]:[200,100,200]);
   if(["err","pause","ask"].includes(kind)){SND_KIND=kind;SND_AT=Date.now()}
   const base=BLINK?BLINK.base:document.title;BLINK={title,base,done:kind==="done",red:kind==="err"||kind==="pause"||kind==="ask"};BLINK_K=0;blinkStep();
   try{if(window.Notification&&Notification.permission==="granted")new Notification(title,{body,icon:"favicon.png"})}catch(e){}}
