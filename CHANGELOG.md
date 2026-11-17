@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.93 (all machines)
+
+_2026-11-17_
+
+### New
+- **Belt series: end of the spool** – when the Revo agent sees the spool will not last for the next whole piece, plate or segment, the series is set to end after the current one, so only full units are made (REVO-0204, FLAT_BELT_SPOOL_LOW). A question on the screen and in the Revo Panel offers FINISH (default, also with no answer) or NEW SPOOL: the machine then pauses after the current unit (REVO-0205), the screen opens Filament, and after the spool change and RESUME the series continues with the previous quantity. A runout in the middle of a unit still pauses the print as before (REVO-0203).
+
 ## Revo OS 1.4.92 (all machines)
 
 _2026-11-17_

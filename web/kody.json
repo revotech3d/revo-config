@@ -70,6 +70,28 @@
    "wzorzec": "Runout Detected|Filament ran out|filament się skończył"
   },
   {
+   "kod": "REVO-0204",
+   "kategoria": "Filament",
+   "tytul_en": "Spool will not last for the next piece",
+   "tytul_pl": "Spool will not last for the next piece (szpula nie wystarczy na kolejną sztukę)",
+   "przyczyna_pl": "Belt w serii (Sequential, Plates, Endless): po bieżącej sztuce, stole albo segmencie na szpuli zostanie za mało filamentu na kolejną całą jednostkę. Maszyna sama ustawia koniec serii po bieżącej jednostce – zostają tylko pełne sztuki.",
+   "przyczyna_en": "Belt series (Sequential, Plates, Endless): after the current piece, plate or segment there will not be enough filament on the spool for the next whole one. The machine sets the series to end after the current unit, so only full units are made.",
+   "rozwiazanie_pl": "FINISH – seria kończy się na pełnych sztukach. NEW SPOOL – maszyna zatrzyma się po bieżącej sztuce, wymień szpulę, ustaw NOWA SZPULA na ekranie Filament i wznów druk.",
+   "rozwiazanie_en": "FINISH – the series ends with full units. NEW SPOOL – the machine pauses after the current unit: change the spool, set NEW SPOOL on the Filament screen and resume.",
+   "wzorzec": "Spool will not last"
+  },
+  {
+   "kod": "REVO-0205",
+   "kategoria": "Filament",
+   "tytul_en": "Change the spool",
+   "tytul_pl": "Change the spool (wymień szpulę)",
+   "przyczyna_pl": "Belt w serii: wybrano NEW SPOOL, maszyna wstrzymała druk między sztukami na wymianę szpuli.",
+   "przyczyna_en": "Belt series: NEW SPOOL was chosen, the machine paused between units for the spool change.",
+   "rozwiazanie_pl": "Wyładuj filament, załaduj nową szpulę, ustaw NOWA SZPULA na ekranie Filament i naciśnij RESUME.",
+   "rozwiazanie_en": "Unload the filament, load the new spool, set NEW SPOOL on the Filament screen and press RESUME.",
+   "wzorzec": "Change the spool"
+  },
+  {
    "kod": "REVO-0501",
    "kategoria": "Komora i kamera",
    "tytul_en": "Chamber door is open",
