@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.87 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Revo Panel file library: Belt mode in its own column** – SEQUENTIAL · 10 PCS, PLATES, LONG PARTS, ENDLESS are shown in a BELT MODE column next to the name instead of at the end of a long file name, where they were cut off. The column is hidden on machines without the Belt module.
+
 ## Revo OS 1.4.86 (all machines)
 
 _2026-11-17_
