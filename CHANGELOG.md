@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.76 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel: mute button next to the power button** – a speaker icon (amber with a cross when muted); one click mutes or turns the sounds back on (with a short test sound). The setting is remembered in this browser.
+- "Mute sounds" also in the error, pause and question window, because the window covers the rest of the panel.
+
 ## Revo OS 1.4.75 (all machines)
 
 _2026-11-17_

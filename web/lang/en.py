@@ -467,6 +467,7 @@ E.update({
 "Maszyna pyta": "The machine asks",
 "BŁĄD · SPRAWDŹ MASZYNĘ": "ERROR · CHECK THE MACHINE",
 "DRUK WSTRZYMANY · SPRAWDŹ MASZYNĘ": "PRINT PAUSED · CHECK THE MACHINE", "jeszcze %d": "%d more",
+"Wycisz dźwięki": "Mute sounds", "Dźwięki wyciszone – kliknij, żeby włączyć": "Sounds muted – click to turn them on", "Dźwięki wyciszone": "Sounds muted", "Dźwięki włączone": "Sounds on", "Włącz dźwięki": "Turn sounds on",
 "Nowa wersja panelu – odświeżam…": "New panel version – reloading…", "Połączono": "Connected",
 "DŹWIĘK WYŁĄCZONY · KLIKNIJ": "SOUND OFF · CLICK", "Kliknij, żeby panel mógł grać dźwięki – też w karcie w tle": "Click so the panel can play sounds – also in a background tab",
 "Później – przypomnij za minutę": "Later – remind me in a minute",
