@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.89 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Belt quantity in the Revo Panel print bar is easier to read** – labelled "PIECES TO PRINT" (PLATES / LENGTH TO PRINT), the number shows its unit ("10 PIECES", "1.20 M"), "∞ NO LIMIT" is highlighted when active and "STOP AFTER THIS PIECE" says what it does. The control has its own row.
+
 ## Revo OS 1.4.88 (all machines)
 
 _2026-11-17_

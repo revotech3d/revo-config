@@ -276,7 +276,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 .sjob .job{flex:1;min-width:0;gap:16px}.sjob .job img{width:76px;height:76px}.sjob .job>div{gap:6px!important}#jobname{font-size:21px}#jobpct{font-size:44px;line-height:1}.sjob #joblab{font-size:13px;letter-spacing:.2em;color:#5AA9E6}.sjob .prog{height:10px}.sjob .jkv{font-size:13px;gap:26px}.sjob .jkv b{font-size:19px}
 .sjob .row{flex:none;flex-direction:column;gap:6px}.lr{display:grid;grid-template-columns:1fr 70px 90px 70px;gap:8px;align-items:center}.lr span{font-family:var(--mono);font-size:12px;color:#9FB1BF;letter-spacing:.06em}.lr em{display:block;font-style:normal;color:#5E7586;font-size:11px}.lr b{font-family:var(--mono);font-weight:400;font-size:18px;color:#fff;text-align:right}.lr .btn{height:34px!important;flex:none}.lr .tctl{height:34px}
 .sspd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sspd.hide{display:none}.sspd span{font-family:var(--mono);font-size:12px;color:#9FB1BF;letter-spacing:.1em}.sspd .btn{height:34px!important;min-width:38px;padding:0 9px;font-size:13px!important;flex:none}.sspd b{font-family:var(--mono);font-weight:400;font-size:18px;min-width:56px;text-align:center;color:#fff}
-.sbelt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sbq{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.sbq.hide{display:none}.sbq .btn{height:36px!important;min-width:40px;padding:0 10px;font-size:14px!important;flex:none}.sbq b{font-family:var(--mono);font-weight:400;font-size:18px;min-width:44px;text-align:center;color:#fff}.sbelt.hide{display:none}.sbm{background:#5AA9E6;color:#070B0F;font-family:var(--mono);font-size:14px;letter-spacing:.14em;padding:3px 10px}.sbelt b{font-family:var(--mono);font-weight:400;font-size:22px;color:#fff}.sbelt span:last-child{font-family:var(--mono);font-size:13px;color:#9FB1BF}
+.sbelt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sbq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}.sbq.hide{display:none}.sbq .btn{height:36px!important;min-width:40px;padding:0 10px;font-size:14px!important;flex:none}.sbq .lab{margin-right:4px;white-space:nowrap}.sbq #sbqi.on{border-color:#5AA0FF;color:#5AA0FF}.sbq b{min-width:110px;margin:0 4px;text-align:center;white-space:nowrap;font-family:var(--mono);font-weight:400;font-size:18px;min-width:44px;text-align:center;color:#fff}.sbelt.hide{display:none}.sbm{background:#5AA9E6;color:#070B0F;font-family:var(--mono);font-size:14px;letter-spacing:.14em;padding:3px 10px}.sbelt b{font-family:var(--mono);font-weight:400;font-size:22px;color:#fff}.sbelt span:last-child{font-family:var(--mono);font-size:13px;color:#9FB1BF}
 .sjob .row .btn{flex:none!important;height:48px!important;min-width:150px;font-size:15px!important;letter-spacing:.14em}
 .jkv{white-space:nowrap;gap:12px!important}
 @media(max-height:850px){.mach{width:300px}.co,.cln,.cod,.ana{display:none}}
@@ -343,7 +343,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
         <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="lab" id="joblab">PRINT</span><span id="jobpct"></span></div>
           <span id="jobname">No active job</span>
-          <div class="sbelt hide" id="sbelt"><span class="sbm" id="sbm"></span><b id="sbc"></b><span id="sbs"></span><span class="sbq hide" id="sbq"><button type="button" class="btn g din" id="sbq-">−</button><b id="sbqv">–</b><button type="button" class="btn g din" id="sbq+">+</button><button type="button" class="btn g din" id="sbqi">∞</button><button type="button" class="btn g din" id="sbqf">FINISH AFTER</button></span></div>
+          <div class="sbelt hide" id="sbelt"><span class="sbm" id="sbm"></span><b id="sbc"></b><span id="sbs"></span><span class="sbq hide" id="sbq"><span class="lab din" id="sbql">PIECES TO PRINT</span><button type="button" class="btn g din" id="sbq-" title="One less">−</button><b id="sbqv">–</b><button type="button" class="btn g din" id="sbq+" title="One more">+</button><button type="button" class="btn g din" id="sbqi" title="Keep printing until you stop it">∞ NO LIMIT</button><button type="button" class="btn g din" id="sbqf">STOP AFTER THIS ONE</button></span></div>
           <div class="sspd hide" id="sspd"><span>SPEED</span><button type="button" class="btn g din" data-spd="-10">−</button><b id="spdv">100%</b><button type="button" class="btn g din" data-spd="10">+</button><button type="button" class="btn g din" data-spdset="100">100%</button><span style="margin-left:14px">FLOW</span><button type="button" class="btn g din" data-flw="-1">−</button><b id="flwv">100%</b><button type="button" class="btn g din" data-flw="1">+</button></div>
           <div class="prog"><i id="jobbar" style="width:0"></i></div><span class="sub" id="series" style="color:var(--warn)"></span>
           <div class="jkv"><span>REMAINING <b id="left">–</b></span><span>ELAPSED <b id="dur">–</b></span><span>LAYER <b id="layer">–</b></span></div></div></div>
@@ -841,8 +841,9 @@ function beltLive(fb,active,ps){const box=$("sbelt");if(!box)return;const mode=f
   // ilość w trakcie druku (pętla: Sequential, Plates, Endless) – to samo polecenie co na ekranie maszyny
   const q=$("sbq"),loop=!!fb.loop&&ps?.state==="printing";q.classList.toggle("hide",!loop);if(!loop)return;
   SBQ.min=Math.max(done+1,+fb.min_target||1);SBQ.one=one;SBQ.endless=mode==="endless";SBQ.fb=fb;
-  if(SBQ.pending==null)SBQ.val=target;$("sbqv").textContent=SBQ.val?(SBQ.endless?((+fb.start_len||0)+(SBQ.val-1)*(+fb.advance||0))/1000+" m":SBQ.val):"∞";
-  $("sbqf").textContent="FINISH AFTER "+one;$("sbqf").disabled=!!fb.finishing}
+  SBQ.many=many;$("sbql").textContent=SBQ.endless?"LENGTH TO PRINT":many+" TO PRINT";
+  if(SBQ.pending==null)SBQ.val=target;$("sbqv").textContent=sbqTxt(SBQ.val);$("sbqi").classList.toggle("on",!SBQ.val);
+  $("sbqf").textContent="STOP AFTER THIS "+one;$("sbqf").disabled=!!fb.finishing}
 let SBQ={val:0,min:1,pending:null,t:null};
 // prędkość (M220) i przepływ (M221) druku – jak Fine Tuning na ekranie maszyny
 let SPD={s:100,f:100,hold:0};
@@ -852,8 +853,9 @@ function spdSend(){SPD.hold=Date.now()+3000;$("spdv").textContent=SPD.s+"%";$("f
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-spd],[data-spdset],[data-flw]");if(!t)return;
   if(t.dataset.spd||t.dataset.spdset){SPD.s=Math.max(10,Math.min(300,t.dataset.spdset?+t.dataset.spdset:SPD.s+ +t.dataset.spd));spdSend();gc("M220 S"+SPD.s).then(()=>toast("Print speed "+SPD.s+"%"))}
   else{SPD.f=Math.max(50,Math.min(150,SPD.f+ +t.dataset.flw));spdSend();gc("M221 S"+SPD.f).then(()=>toast("Flow "+SPD.f+"%"))}})
-function sbqSet(v){SBQ.val=v;SBQ.pending=v;$("sbqv").textContent=v?(SBQ.endless?((+SBQ.fb.start_len||0)+(v-1)*(+SBQ.fb.advance||0))/1000+" m":v):"∞";clearTimeout(SBQ.t);
-  SBQ.t=setTimeout(()=>{gc("FLAT_BELT_SET_TARGET TARGET="+SBQ.pending).then(()=>toast(SBQ.pending?`Target: ${$("sbqv").textContent}`:"Until stopped")).finally(()=>{setTimeout(()=>SBQ.pending=null,3000)})},900)}
+function sbqTxt(v){return v?(SBQ.endless?(((+SBQ.fb.start_len||0)+(v-1)*(+SBQ.fb.advance||0))/1000).toFixed(2)+" M":v+" "+(v===1?SBQ.one:SBQ.many||"")):"∞ NO LIMIT"}
+function sbqSet(v){SBQ.val=v;SBQ.pending=v;$("sbqv").textContent=sbqTxt(v);$("sbqi").classList.toggle("on",!v);clearTimeout(SBQ.t);
+  SBQ.t=setTimeout(()=>{gc("FLAT_BELT_SET_TARGET TARGET="+SBQ.pending).then(()=>toast(SBQ.pending?`Print ${$("sbqv").textContent.toLowerCase()} in total`:"No limit – prints until stopped")).finally(()=>{setTimeout(()=>SBQ.pending=null,3000)})},900)}
 document.addEventListener("click",e=>{const id=e.target&&e.target.id;if(!id||!id.startsWith("sbq"))return;
   if(id==="sbq-")sbqSet(Math.max(SBQ.min,(SBQ.val||SBQ.min)-1));else if(id==="sbq+")sbqSet(Math.max(SBQ.min,(SBQ.val||SBQ.min-1)+1));
   else if(id==="sbqi")sbqSet(0);else if(id==="sbqf")ask("FINISH AFTER THIS "+SBQ.one+"?","The print ends after the "+SBQ.one.toLowerCase()+" being printed now.",()=>gc("FLAT_BELT_FINISH").then(()=>toast("Finishing after this "+SBQ.one.toLowerCase())))})
