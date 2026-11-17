@@ -193,6 +193,11 @@ header{position:absolute;width:0;height:0;overflow:visible;padding:0;margin:0;bo
 .sseq{position:absolute;left:0;right:0;bottom:calc(100% + 10px);padding:12px 16px;background:rgba(7,11,15,.94);border:1px solid #5AA0FF;box-shadow:0 0 18px #5AA0FF33}
 .sseq ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--mono);font-size:13px;letter-spacing:1px}
 .sseq li{color:#4E6272;white-space:nowrap}.sseq li.ok{color:#3ED663}.sseq li.now{color:#fff}.sseq li.now i{color:#5AA0FF;font-style:normal;animation:b 1s steps(2) infinite}.sseq li em{font-style:normal;color:#9FB3C4;margin-left:8px}
+dialog.tada{max-width:620px;width:92vw;padding:0;border:0;background:transparent}dialog.tada::backdrop{background:rgba(0,0,0,.7)}
+.tadabox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 24px 24px;border:3px solid #3ED663;background:#0F2232;animation:tadab 1s ease-in-out infinite;text-align:center}
+@keyframes tadab{50%{background:#145A32;border-color:#B8FFC9;box-shadow:0 0 40px #3ED66388}}
+.tadabox b{font-size:64px;letter-spacing:8px;color:#fff;line-height:1}.tadabox span{font-family:var(--mono);font-size:16px;letter-spacing:3px;color:#3ED663}
+.tadabox strong{font-size:40px;letter-spacing:3px;color:#fff;font-weight:700}.tadabox em{font-style:normal;font-family:var(--mono);font-size:12px;color:#9FB3C4}.tadabox .btn{min-width:160px;margin-top:8px}
 .fmo{min-width:0;overflow:hidden;white-space:nowrap}.bb{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:1px;color:#0A0A0A;background:#5AA0FF;padding:1px 6px;margin-left:8px;vertical-align:2px}
 .pfc{padding:16px;display:flex;flex-direction:column;gap:12px;font-family:var(--mono);font-size:14px}
 .pfc div{display:flex;justify-content:space-between;border-bottom:1px solid #16212B;padding-bottom:8px}.pfc span{color:#9FB1BF}.pfc b{font-weight:400}
@@ -566,6 +571,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
   <div id="prhelpw" class="hide"><div class="sub" style="letter-spacing:.14em;font-size:11px;margin:12px 0 4px">CO ZROBIĆ</div><div id="prhelp" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div></div>
   <div id="prbtns" class="acts" style="margin-top:18px"></div>
   <div style="display:flex;justify-content:space-between;gap:12px;margin-top:8px"><button class="lnk" id="prmute" type="button">Wycisz dźwięki</button><span><button class="lnk" id="prhide" type="button">Później – przypomnij za minutę</button></span></div></dialog>
+<dialog id="tada" class="tada"><div class="tadabox"><b class="din">TA-DAAM!</b><span id="tadam" class="din">PRINT FINISHED</span><strong id="tadac"></strong><em id="tadaf"></em><button class="btn din" id="tadaok">OK</button></div></dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
 <dialog id="opdlg" style="max-width:520px"><div class="wt" style="margin:-22px -22px 18px"><span><i>■</i> CREW SIGN-IN</span><span class="wr">LOCAL NETWORK ONLY</span></div><h3 class="din" id="lgt" style="margin:0 0 6px;letter-spacing:.14em;font-size:30px">[r]evo PANEL</h3>
@@ -704,7 +710,7 @@ async function tick(){
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
     $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300,s.extruder?.power);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120,s.heater_bed?.power);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
-    const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";stateAlert(ps,s);watchJob(ps,f);
+    const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";if(s["gcode_macro FLAT_BELT"])LAST_FB=s["gcode_macro FLAT_BELT"];stateAlert(ps,s);watchJob(ps,f);
     const stg=(s.display_status&&s.display_status.message||"").trim();$("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active&&stg&&SEQ.some(x=>x[1].test(stg))?tr("DRUKUJE")+" · ▸ "+stg.toUpperCase():active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
     seqLive(stg,ps,s);
     $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";
@@ -1111,8 +1117,15 @@ function sndRemind(){if(!$("promptdlg").open){if(RING.length)ringStop();SND_KIND
 let WK_N=0;
 try{const wk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"],{type:"text/javascript"})));
   wk.onmessage=()=>{blinkStep();sndRemind();if(WK_N++%2)return;if(!document.hidden||typeof SES==="undefined"||!SES)return;tick();tickPrompt();connCheck()}}catch(e){setInterval(blinkStep,1000);setInterval(sndRemind,2000)}
+// TA-DAAM po skończonym druku: tryb Belt i ile sztuk / stołów / metrów (stan makra FLAT_BELT zostaje do następnego druku)
+let LAST_FB=null;
+function tada(f){const fb=LAST_FB||{},mode=fb.mode,done=+fb.done||0,[one,many]=SB_UNIT[fb.unit]||SB_UNIT.segment;
+  $("tadam").textContent=SB_MODE[mode]&&mode!=="fixed"?SB_MODE[mode]+" PRINT FINISHED":"PRINT FINISHED";
+  $("tadac").textContent=!SB_MODE[mode]||mode==="fixed"||!done?"":mode==="endless"?(((+fb.start_len||0)+(done-1)*(+fb.advance||0))/1000).toFixed(2)+" M PRINTED":`${done} ${done===1?one:many} DONE`;
+  $("tadaf").textContent=(f||"").replace(/\.gcode$/,"");const d=$("tada");if(!d.open)d.showModal()}
+$("tadaok").onclick=()=>$("tada").close();
 function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
-    if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),"done");else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),"cancel")}
+    if(ps==="complete"){notify("Druk zakończony",f.replace(/\.gcode$/,""),"done");tada(f)}else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),"cancel")}
   lastPs=ps}
 // pytanie z makra (action:prompt, np. REVO-0101 – plik dla innej dyszy): to samo okno co na ekranie maszyny,
 // odpowiedź (przyciski z makra) wysyłana do maszyny; okno znika, gdy maszyna zamknie pytanie (prompt_end)

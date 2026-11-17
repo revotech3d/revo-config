@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.96 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel: TA-DAAM! when a print finishes** – a blinking green window with the Belt mode (e.g. SEQUENTIAL PRINT FINISHED) and how many pieces, plates or metres were made, with the sound as before. OK closes it.
+
 ## Revo OS 1.4.95 (all machines)
 
 _2026-11-17_
