@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.83 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Bigger print bar on the Revo Panel dashboard** – larger preview, file name (21 px), percent (44 px), thicker progress bar, larger remaining / elapsed / layer and bigger PAUSE / CANCEL buttons.
+
 ## Revo OS 1.4.82 (all machines)
 
 _2026-11-17_
