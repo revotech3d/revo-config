@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.82 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Revo Panel telemetry shows the target temperature** – NOZZLE TEMP and BELT / BED show "now→target" (e.g. 136→150°) while heating, and the field next to them shows the current target ("target 150°C"); before, the target was not visible anywhere.
+
 ## Revo OS 1.4.81 (all machines)
 
 _2026-11-17_

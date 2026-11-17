@@ -675,7 +675,7 @@ async function tick(){
     LABEL.kalibracja=kh==="extruder"?"KALIBRACJA DYSZY":BELT?"KALIBRACJA PASA":"KALIBRACJA STOŁU";
     state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):kal?"kalibracja":"gotowa";
     const t=v=>v==null?"–":Math.round(v)+"°";
-    $("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
+    TGT={e:s.extruder?.target||0,b:s.heater_bed?.target||0};$("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
     $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
@@ -784,6 +784,7 @@ async function loadLib(item){const box=$("lib");
     box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>loadLib(lib.pozycje.find(p=>p.plik===b.dataset.f)));
   }catch(e){box.innerHTML='<div class="empty">Biblioteka niedostępna.</div>'}}
 // cele temperatur: wpis + Enter
+let TGT={e:0,b:0};
 function setTin(h,v){document.querySelectorAll(`.tin[data-h="${h}"]`).forEach(e=>{if(document.activeElement!==e)e.value=v?Math.round(v):""})}
 document.querySelectorAll(".tin").forEach(e=>e.onkeydown=ev=>{if(ev.key!=="Enter")return;const v=parseInt(e.value||"0",10);
   if(isNaN(v)||v<0||v>(e.dataset.h==="extruder"?320:130)){toast("Poza zakresem");return}
@@ -1314,7 +1315,9 @@ function tick(){
   const tv=s=>String(s).replace(/°C?/,"");
   if(!$("tv-noz"))buildTele();
   const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v};
-  set("tv-noz",noz?noz.replace(/\s.*/,""):"—");set("tv-te",tv(txt("te")));set("tv-tb",tv(txt("tb")));set("tv-tc",tv(txt("tc")));
+  set("tv-noz",noz?noz.replace(/\s.*/,""):"—");// temperatura teraz → cel (gdy grzeje), a w polu obok aktualny cel – wcześniej cel nie był nigdzie widoczny
+  const tt=(id,g)=>tv(txt(id))+(g>0?`→${Math.round(g)}°`:"");set("tv-te",tt("te",TGT.e));set("tv-tb",tt("tb",TGT.b));
+  for(const [id,g] of [["tc-te",TGT.e],["tc-tb",TGT.b]]){const e=$(id);if(e)e.placeholder=g>0?`target ${Math.round(g)}°C`:"target °C (off)"}set("tv-tc",tv(txt("tc")));
   set("tv-sp",sp.replace(/\s*g$/,""));set("tv-mat",/not set|nieustaw/i.test(mat)||!mat?"—":mat.split(" · ")[0]);set("tv-h",txt("hours"));set("tv-pr",busy?pct||"0%":"—");set("tv-sv",sbOn?"DUE":"OK");
   $("tn-tb").textContent=belt?"BELT":"BED";$("tr-sv").classList.toggle("al",sbOn);
   const ns=$("tc-noz");if(document.activeElement!==ns&&window.nozzle){const v=String(nozzle).trim().replace(/\s+/," ");if([...ns.options].some(o=>o.value===v))ns.value=v}
