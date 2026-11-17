@@ -9,6 +9,17 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.73 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel never hides a pause or an error** – every pause, print error and machine stop opens a window on top with the reason (e.g. REVO-0203 "Filament ran out or is stuck" from the filament sensor), also when the panel is opened after it happened. Several errors queue up, each until OK, with the count of waiting ones.
+- **Last machine message in the header** on every tab (errors in red, information in blue); a click opens the console.
+- A question from the machine can be put off with "Later – remind me in a minute" instead of being hidden for good.
+- Error code REVO-0203 (filament ran out or is stuck) in the error list.
+- Machine screen 1.4.69: errors queue up, each until OK; filament runout pause shows REVO-0203.
+
 ## Revo OS 1.4.72 (all machines)
 
 _2026-11-17_

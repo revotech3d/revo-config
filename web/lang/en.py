@@ -466,6 +466,9 @@ E.update({
 "Wysłano odpowiedź: ": "Answer sent: ",
 "Maszyna pyta": "The machine asks",
 "BŁĄD · SPRAWDŹ MASZYNĘ": "ERROR · CHECK THE MACHINE",
+"DRUK WSTRZYMANY · SPRAWDŹ MASZYNĘ": "PRINT PAUSED · CHECK THE MACHINE", "jeszcze %d": "%d more",
+"Później – przypomnij za minutę": "Later – remind me in a minute",
+"Wstrzymano z ekranu maszyny, z Revo Panel, ze slicera albo poleceniem w pliku. Sprawdź maszynę i naciśnij WZNÓW.": "Paused on the machine screen, in Revo Panel, from the slicer or by a command in the file. Check the machine and press RESUME.",
 "Błąd": "Error",
 })
 # --- przycisk zasilania w nagłówku Revo Panel ---

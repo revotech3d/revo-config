@@ -232,6 +232,7 @@ header{position:relative;width:auto;height:44px;margin:-18px -18px 0 -18px;paddi
 header .l{display:flex;align-items:center;gap:18px}header .l img{height:24px;filter:drop-shadow(0 0 6px rgba(90,169,230,.35))}
 header #mid{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.2em;color:#5E7586!important}header #osver{font-family:var(--mono);font-weight:400;font-size:11px;color:#4E6272!important}
 header #state,header #lang{display:none!important}header #opchip{font-size:11px;color:#9FB1BF!important}
+.lmsg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;max-width:min(560px,46vw);height:30px;padding:0 10px;background:transparent;border:1px solid var(--line);border-radius:0;color:#C9D4DD;font-family:var(--mono);font-size:12px;cursor:pointer}.lmsg i{font-style:normal;color:var(--c)}.lmsg time{color:#5E7586}.lmsg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmsg:hover{border-color:var(--c)}
 header .pwr{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;margin-left:10px;padding:0;background:transparent;border:1px solid var(--line);border-radius:6px;color:#9FB1BF;cursor:pointer;flex:none}header .pwr:hover,header .pwr:focus-visible{color:#FF4D52;border-color:#FF4D52}
 .odash,.ofiles,.okon{height:calc(100vh - 156px)}
 .tctl{width:100%;height:28px;border:1px solid var(--accent);background:rgba(90,169,230,.12);color:#fff;font-family:var(--mono);font-size:12px;padding:0 6px;border-radius:0}
@@ -285,6 +286,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <button id="opchip" class="pill din hide" style="cursor:pointer;background:transparent;color:#C9CDD2" title="Operator"></button>
 </div>
     <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
+    <button id="lastmsg" class="lmsg hide" type="button" title=""><i>■</i><time></time><span></span></button>
     <button id="b-power" class="pwr" type="button" title="Zasilanie" aria-label="Zasilanie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
   </header>
 
@@ -550,7 +552,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
   <div id="prtext" style="font-size:17px;color:#FFFFFF;line-height:1.45;margin-bottom:10px"></div>
   <div id="prhelpw" class="hide"><div class="sub" style="letter-spacing:.14em;font-size:11px;margin:12px 0 4px">CO ZROBIĆ</div><div id="prhelp" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div></div>
   <div id="prbtns" class="acts" style="margin-top:18px"></div>
-  <div style="text-align:right;margin-top:8px"><button class="lnk" id="prhide" type="button">Ukryj – zapytam na ekranie maszyny</button></div></dialog>
+  <div style="text-align:right;margin-top:8px"><button class="lnk" id="prhide" type="button">Później – przypomnij za minutę</button></div></dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
 <dialog id="opdlg" style="max-width:520px"><div class="wt" style="margin:-22px -22px 18px"><span><i>■</i> CREW SIGN-IN</span><span class="wr">LOCAL NETWORK ONLY</span></div><h3 class="din" id="lgt" style="margin:0 0 6px;letter-spacing:.14em;font-size:30px">[r]evo PANEL</h3>
@@ -648,7 +650,7 @@ async function tick(){
   let state="offline",progress=0;
   try{
     const ch=encodeURIComponent(cfg.chamber),lp=cfg.light_pin?"&"+encodeURIComponent("output_pin "+cfg.light_pin):"";
-    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&${ch}${lp}`)).result.status;
+    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&display_status&${ch}${lp}${await fsQuery()}`)).result.status;
     const pos=s.toolhead?.position||[],hm=s.toolhead?.homed_axes||"";["px","py","pz"].forEach((id,i)=>$(id).textContent=pos[i]!=null?pos[i].toFixed(2):"–");
     $("homed").textContent=hm?"Zbazowane osie: "+hm.toUpperCase().split("").join(", "):"Osie nie są zbazowane – najpierw BAZUJ.";
     $("fe").textContent=s.extruder?.temperature!=null?Math.round(s.extruder.temperature)+"°":"–";
@@ -663,7 +665,7 @@ async function tick(){
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
     $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
-    const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";watchJob(ps,f);
+    const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";stateAlert(ps,s);watchJob(ps,f);
     $("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
     $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";
@@ -720,6 +722,7 @@ document.querySelectorAll("[data-svc]").forEach(b=>b.onclick=()=>ask("RESTART: "
 document.querySelectorAll("[data-kl]").forEach(b=>b.onclick=()=>ask(b.dataset.kl==="RESTART"?"RESTART KLIPPERA?":"RESTART FIRMWARE?","Trwający druk zostanie przerwany.",
   ()=>post(b.dataset.kl==="RESTART"?"/printer/restart":"/printer/firmware_restart").then(()=>toast("Restart…")).catch(e=>toast(e.message))));
 // zasilanie w prawym górnym rogu (jak na ekranie maszyny): wyłącz / uruchom ponownie, nie w trakcie druku
+$("lastmsg").onclick=()=>tab("konsola");
 $("b-power").onclick=()=>{if(["drukowanie","nagrzewanie","pauza"].includes(state)){toast("Trwa wydruk – najpierw go zakończ albo przerwij.");return}$("pwrdlg").showModal()};
 $("pwr-off").onclick=()=>{$("pwrdlg").close();ask("WYŁĄCZYĆ MASZYNĘ?","Maszyna wyłączy system. Odczekaj 30 s przed odcięciem zasilania. Włączysz ją ponownie wyłącznikiem na maszynie.",
   ()=>post("/machine/shutdown").then(()=>toast("Maszyna się wyłącza. Odczekaj 30 s przed odcięciem zasilania.")).catch(e=>toast(e.message)))};
@@ -781,7 +784,7 @@ $("cmdf").onsubmit=ev=>{ev.preventDefault();const c=$("cmd").value.trim();if(!c)
   post("/printer/gcode/script?script="+encodeURIComponent(c)).catch(e=>toast(e.message)).finally(()=>setTimeout(loadLog,300))};
 $("cmd").onkeydown=ev=>{if(ev.key==="ArrowUp"&&hi>0){$("cmd").value=hist[--hi]}else if(ev.key==="ArrowDown"&&hi<hist.length){$("cmd").value=hist[++hi]||""}};
 setInterval(()=>{if(!$("t-konsola").classList.contains("hide"))loadLog()},1500);
-$("b-pause").onclick=()=>post("/printer/print/pause").then(()=>toast("Wstrzymuję druk…")).catch(e=>toast(e.message));
+$("b-pause").onclick=()=>(PAUSED_HERE=Date.now()/1000,post("/printer/print/pause").then(()=>toast("Wstrzymuję druk…")).catch(e=>toast(e.message)));
 $("b-resume").onclick=()=>post("/printer/print/resume").then(()=>toast("Wznawiam druk…")).catch(e=>toast(e.message));
 $("b-cancel").onclick=()=>ask("ANULOWAĆ DRUK?","Druk zostanie przerwany i nie da się go wznowić.",()=>post("/printer/print/cancel").then(()=>toast("Anuluję druk…")).catch(e=>toast(e.message)));
 document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{const g=`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${b.dataset.e}\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${b.dataset.b}`;
@@ -942,14 +945,14 @@ let lastPs=null,ac=null,blink=null;document.addEventListener("click",()=>{try{ac
 function beep(ok){try{if(!ac)return;[0,.25,.5].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?[660,880,1100][i]:[440,330,220][i];
   g.gain.setValueAtTime(.18,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.22);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.23)})}catch(e){}}
 function notify(title,body,ok){beep(ok);toast(title+" – "+body);navigator.vibrate?.([200,100,200]);
-  const base=document.title;clearInterval(blink);let k=0;blink=setInterval(()=>{document.title=k++%2?base:"● "+title;if(k>40||document.hasFocus()){clearInterval(blink);document.title=base}},800);
+  const base=document.title;clearInterval(blink);let k=0;blink=setInterval(()=>{document.title=k++%2?base:"● "+title;if((ok&&k>40)||document.hasFocus()){clearInterval(blink);document.title=base}},800);
   try{if(window.Notification&&Notification.permission==="granted")new Notification(title,{body,icon:"favicon.png"})}catch(e){}}
 function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
-    if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),true);else if(ps==="error")notify("Błąd druku",f.replace(/\.gcode$/,""),false);else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),false)}
-  if(lastPs==="printing"&&ps==="paused")notify("Druk wstrzymany","sprawdź maszynę",false);lastPs=ps}
+    if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),true);else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),false)}
+  lastPs=ps}
 // pytanie z makra (action:prompt, np. REVO-0101 – plik dla innej dyszy): to samo okno co na ekranie maszyny,
 // odpowiedź (przyciski z makra) wysyłana do maszyny; okno znika, gdy maszyna zamknie pytanie (prompt_end)
-let PR_KEY="",PR_DONE="",KODY=null;
+let PR_KEY="",PR_DONE="",PR_LATER={},KODY=null;
 async function kodHelp(code){try{KODY=KODY||(await (await fetch("kody.json",{cache:"no-cache"})).json()).kody||[];
   const k=KODY.find(x=>x.kod===code);return k?(LANG==="en"?k.rozwiazanie_en:k.rozwiazanie_pl)||"":""}catch(e){return""}}
 async function tickPrompt(){if(typeof SES==="undefined"||!SES)return;let g;try{g=(await j("/server/gcode_store?count=80")).result.gcode_store}catch(e){return}
@@ -957,9 +960,9 @@ async function tickPrompt(){if(typeof SES==="undefined"||!SES)return;let g;try{g
   let b=-1;for(let i=L.length-1;i>=0;i--)if(/^action:prompt_begin/.test(L[i].m)){b=i;break}
   const close=()=>{if($("promptdlg").open&&$("promptdlg").dataset.kind!=="err")$("promptdlg").close()};
   const rest=b<0?[]:L.slice(b);
-  if(b<0||rest.some(x=>/^action:prompt_end/.test(x.m))){close();showErr(g);return}
-  if(!rest.some(x=>/^action:prompt_show/.test(x.m)))return;
-  const key=String(L[b].t);if(key===PR_DONE||(key===PR_KEY&&$("promptdlg").open))return;
+  lastMsg(g);if(b<0||rest.some(x=>/^action:prompt_end/.test(x.m))){close();showErr(g);return}
+  if(!rest.some(x=>/^action:prompt_show/.test(x.m))){showErr(g);return}
+  const key=String(L[b].t);if(key===PR_DONE||(key===PR_KEY&&$("promptdlg").open)||(PR_LATER.key===key&&Date.now()<PR_LATER.until)){showErr(g);return}
   PR_KEY=key;$("promptdlg").dataset.kind="ask";$("prhead").textContent=tr("AKCJA WYMAGANA · MASZYNA CZEKA");$("prtitle").style.color="#F0A04B";const head=L[b].m.replace(/^action:prompt_begin\s*/,""),m=/^(REVO-\d{4})\s*·\s*(.*)$/.exec(head);
   const code=m?m[1]:"",title=m?m[2]:head,text=(rest.find(x=>/^action:prompt_text /.test(x.m))||{m:""}).m.replace(/^action:prompt_text /,"");
   const btns=rest.filter(x=>/^action:prompt_(footer_)?button /.test(x.m)).map(x=>{const [n,gcode,st]=x.m.replace(/^action:prompt_(footer_)?button /,"").split("|");return{n,g:gcode||n,st:st||""}});
@@ -968,21 +971,57 @@ async function tickPrompt(){if(typeof SES==="undefined"||!SES)return;let g;try{g
   const help=code?await kodHelp(code):"";$("prhelp").textContent=help;$("prhelpw").classList.toggle("hide",!help);
   $("prbtns").innerHTML=btns.map((x,i)=>`<button class="btn din ${x.st==="error"?"r":x.st==="primary"?"":"g"}" data-pr="${i}" type="button">${esc(tr(x.n).toUpperCase())}</button>`).join("");
   $("prbtns").querySelectorAll("[data-pr]").forEach(el=>el.onclick=()=>{const x=btns[+el.dataset.pr];PR_DONE=key;$("promptdlg").close();gc(x.g);toast(tr("Wysłano odpowiedź: ")+tr(x.n))});
-  $("prhide").parentElement.classList.remove("hide");$("prhide").onclick=()=>{PR_DONE=key;$("promptdlg").close()};
+  $("prhide").parentElement.classList.remove("hide");$("prhide").onclick=()=>{PR_LATER={key,until:Date.now()+60000};$("promptdlg").close()};
   if(!$("promptdlg").open)$("promptdlg").showModal();notify(code||"Maszyna pyta",tr(title),false)}
-// każdy błąd maszyny (odpowiedź „!! …”, z kodem REVO albo bez) – to samo okno na wierzchu, z OK; tylko nowe od otwarcia panelu
-let ERR_T=Date.now()/1000;
-async function showErr(g){if($("promptdlg").open)return;
-  const e=g.filter(x=>x.type==="response"&&/^!! /.test(x.message)&&x.time>ERR_T).pop();if(!e)return;
-  const msg=e.message.replace(/^!! /,"").trim(),m=/(REVO-\d{4})\s*·\s*(.+)$/.exec(msg);
-  const code=m?m[1]:"",[title,text]=m?(()=>{const i=m[2].indexOf(": ");return i<0?[m[2],""]:[m[2].slice(0,i),m[2].slice(i+2)]})():["Błąd",msg];
-  $("promptdlg").dataset.kind="err";$("prhead").textContent=tr("BŁĄD · SPRAWDŹ MASZYNĘ");$("prtitle").style.color="#FF4D52";
-  $("prcode").innerHTML=code?`<a class="din" href="https://revo3d.pl/kody-bledow/#${code}" target="_blank" rel="noopener" style="color:#FF4D52">${code}</a>`:"";
-  $("prtitle").textContent=tr(title).toUpperCase();$("prtext").textContent=tr(text);
-  const help=code?await kodHelp(code):"";$("prhelp").textContent=help;$("prhelpw").classList.toggle("hide",!help||help.trim()===text.trim());
+// każdy błąd maszyny (odpowiedź „!! …”, z kodem REVO albo bez) i każda pauza / zatrzymanie – kolejka okien na wierzchu, każde do OK.
+// Kod REVO: z treści albo ze wzorca w kody.json. Po otwarciu panelu: bieżąca pauza / błąd maszyny też w oknie.
+let ERR_T=Date.now()/1000,ALERTS=[],LAST_ERR={t:0,m:""},ST_SEEN=null,ST_INIT=false,ST_READY=false,PAUSED_HERE=0;
+function kodFor(msg){for(const k of KODY||[])if(k.wzorzec){try{if(new RegExp(k.wzorzec,"i").test(msg))return k.kod}catch(e){}}return""}
+function splitMsg(msg){const m=/(REVO-\d{4})\s*·\s*(.+)$/.exec(msg);if(m){const i=m[2].indexOf(": ");return{code:m[1],title:i<0?m[2]:m[2].slice(0,i),text:i<0?"":m[2].slice(i+2)}}
+  return{code:kodFor(msg),title:"",text:msg}}
+function queueAlert(a){if(ALERTS.some(x=>x.key===a.key||(x.text===a.text&&x.title===a.title)))return;ALERTS.push(a);notify(a.code||tr(a.head==="pause"?"Druk wstrzymany":"Błąd"),tr(a.title||a.text),false)}
+async function showErr(g){try{KODY=KODY||(await (await fetch("kody.json",{cache:"no-cache"})).json()).kody||[]}catch(e){}
+  if(!g)return;const errs=g.filter(x=>x.type==="response"&&/^!! /.test(x.message));
+  if(!ST_READY){const o=errs[errs.length-1];if(o&&Date.now()/1000-o.time<7200)LAST_ERR={t:o.time,m:o.message.slice(3).trim()};ST_READY=true}
+  let redraw=false;
+  for(const e of errs.filter(x=>x.time>ERR_T)){
+    const msg=e.message.replace(/^!! /,"").trim();ERR_T=e.time;LAST_ERR={t:e.time,m:msg};
+    const p=ALERTS.find(x=>x.head==="pause"&&!x.reason&&Math.abs(x.at-e.time)<30);if(p){Object.assign(p,splitMsg(msg),{reason:true});redraw=redraw||p===ALERTS[0];continue}
+    queueAlert({key:"e"+e.time,head:"err",at:e.time,...splitMsg(msg)})}
+  if(redraw&&$("promptdlg").open&&$("promptdlg").dataset.kind==="err")$("promptdlg").close();
+  drawAlert()}
+async function drawAlert(){if($("promptdlg").open||!ALERTS.length)return;const a=ALERTS[0],pause=a.head==="pause",col=pause?"#F0A04B":"#FF4D52";
+  $("promptdlg").dataset.kind="err";
+  $("prhead").textContent=tr(pause?"DRUK WSTRZYMANY · SPRAWDŹ MASZYNĘ":"BŁĄD · SPRAWDŹ MASZYNĘ")+(ALERTS.length>1?" · "+tr("jeszcze %d").replace("%d",ALERTS.length-1):"");
+  $("prtitle").style.color=col;
+  $("prcode").innerHTML=a.code?`<a class="din" href="https://revo3d.pl/kody-bledow/#${a.code}" target="_blank" rel="noopener" style="color:${col}">${a.code}</a>`:"";
+  $("prtitle").textContent=tr(a.title||(pause?"Druk wstrzymany":"Błąd")).toUpperCase();$("prtext").textContent=tr(a.text);
+  const help=a.code?await kodHelp(a.code):"";$("prhelp").textContent=help;$("prhelpw").classList.toggle("hide",!help||help.trim()===String(a.text).trim());
   $("prbtns").innerHTML=`<button class="btn din" data-ok type="button">OK</button>`;$("prhide").parentElement.classList.add("hide");
-  $("prbtns").querySelector("[data-ok]").onclick=()=>{ERR_T=e.time;$("promptdlg").close();$("prhide").parentElement.classList.remove("hide")};
-  $("promptdlg").showModal();notify(code||"Błąd",tr(title),false)}
+  $("prbtns").querySelector("[data-ok]").onclick=()=>{ALERTS.shift();$("promptdlg").close();$("prhide").parentElement.classList.remove("hide");drawAlert()};
+  if(!$("promptdlg").open)$("promptdlg").showModal()}
+// czujniki filamentu (nazwa zależy od printer.cfg) – przyczyna pauzy, gdy filament się skończył albo stoi
+let FS=null;async function fsQuery(){if(FS===null){FS=[];try{FS=(await j("/printer/objects/list")).result.objects.filter(o=>/^filament_(motion|switch)_sensor /.test(o))}catch(e){FS=null}}
+  return (FS||[]).map(o=>"&"+encodeURIComponent(o)).join("")}
+const RUNOUT="REVO-0203 · Filament ran out or is stuck: The filament sensor stopped the print.";
+// pauza / błąd druku / zatrzymanie maszyny: okno przy przejściu w ten stan i od razu po otwarciu panelu, jeśli maszyna już w nim jest
+function stateAlert(ps,s){if(!ST_READY)return;const down=s.webhooks.state!=="ready",st=down?"down":ps==="paused"?"pause":ps==="error"?"error":"";
+  const first=!ST_INIT;ST_INIT=true;if(st===ST_SEEN)return;ST_SEEN=st;if(!st)return;
+  const now=Date.now()/1000,recent=LAST_ERR.m&&(first||now-LAST_ERR.t<30),disp=((s.display_status||{}).message||"").trim();
+  const runout=(FS||[]).some(o=>s[o]&&s[o].enabled&&s[o].filament_detected===false);
+  if(st==="pause"){const why=recent?LAST_ERR.m:runout||/runout/i.test(disp)?RUNOUT:disp?disp:"";const w=why?splitMsg(why):{code:"",title:"",text:tr("Wstrzymano z ekranu maszyny, z Revo Panel, ze slicera albo poleceniem w pliku. Sprawdź maszynę i naciśnij WZNÓW.")};
+    if(!first&&!down&&now-PAUSED_HERE<15)return;   // wstrzymane właśnie z tego panelu
+    const dup=ALERTS.find(x=>x.text===w.text&&x.title===w.title);
+    if(dup){dup.head="pause";if(dup===ALERTS[0]&&$("promptdlg").open&&$("promptdlg").dataset.kind==="err"){$("promptdlg").close()}drawAlert();return}
+    queueAlert({key:"p"+now,head:"pause",at:now,reason:!!why,...w,title:w.title||(why?"":tr("Druk wstrzymany"))});drawAlert();return}
+  if(!first&&recent)return;   // błąd już jest w kolejce z odpowiedzi „!!”
+  const msg=(down?s.webhooks.state_message:s.print_stats.message)||LAST_ERR.m||"";
+  queueAlert({key:st+now,head:"err",at:now,...splitMsg(msg.trim()),title:down?"":tr("Błąd druku")});drawAlert()}
+// ostatni komunikat maszyny w nagłówku – widoczny na każdej zakładce; klik otwiera konsolę
+function lastMsg(g){const e=g.filter(x=>x.type==="response"&&/^(!! |echo: |\/\/ (?!action:))/.test(x.message)).pop(),b=$("lastmsg");if(!b||!e)return;
+  const err=/^!! /.test(e.message),t=new Date(e.time*1000).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+  b.classList.remove("hide");b.style.setProperty("--c",err?"#FF4D52":"#5AA9E6");b.querySelector("time").textContent=t;
+  b.querySelector("span").textContent=tr(e.message.replace(/^(!! |echo: |\/\/ )/,""));b.title=b.querySelector("span").textContent}
 setInterval(tickPrompt,2000);setTimeout(tickPrompt,1500);
 // kolejka wydruków: różne pliki po kolei. Belt: pas wysuwa wydruk między nimi (REVO_SERIA_PRZERWA).
 // Stół: kolejka staje po każdym wydruku i czeka, aż klient potwierdzi, że stół jest pusty.

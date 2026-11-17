@@ -59,6 +59,17 @@
    "wzorzec": "Heat the nozzle|Nagrzej dyszę"
   },
   {
+   "kod": "REVO-0203",
+   "kategoria": "Filament",
+   "tytul_en": "Filament ran out or is stuck",
+   "tytul_pl": "Filament ran out or is stuck (filament się skończył albo stoi)",
+   "przyczyna_pl": "Czujnik filamentu nie widzi ruchu filamentu: szpula jest pusta, filament się zaplątał, zerwał albo dysza jest zatkana. Druk jest wstrzymany.",
+   "przyczyna_en": "The filament sensor sees no filament movement: the spool is empty, the filament is tangled or broken, or the nozzle is clogged. The print is paused.",
+   "rozwiazanie_pl": "Sprawdź szpulę i drogę filamentu. Pusta szpula – załaduj nową (Filament → Load). Zaplątany – rozplącz. Potem naciśnij WZNÓW.",
+   "rozwiazanie_en": "Check the spool and the filament path. Empty spool – load a new one (Filament → Load). Tangled – untangle it. Then press RESUME.",
+   "wzorzec": "Runout Detected|Filament ran out|filament się skończył"
+  },
+  {
    "kod": "REVO-0501",
    "kategoria": "Komora i kamera",
    "tytul_en": "Chamber door is open",
