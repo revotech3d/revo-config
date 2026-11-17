@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.97 (all machines)
+
+_2026-11-17_
+
+### Fixes
+- **Revon Belt template: sensorless X/Y homing from the edge** – when X and Y were already homed and the head stood at the edge (e.g. Y max after a print), G28 started against the edge and StallGuard did not feel the hit. G28 now first moves to the middle (and Z up to 10 mm when low), so the motor has a run-up; `min_home_dist: 15` backs off and homes again when a homing move stops after less than 15 mm. Applies to new installations; the Revotech Belt got it in printer.cfg.
+
 ## Revo OS 1.4.96 (all machines)
 
 _2026-11-17_
