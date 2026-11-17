@@ -983,10 +983,14 @@ function beep_(kind){try{const sq=kind==="err";(SND[kind]||SND.err).forEach(([f,
 // Cały dzwonek jest od razu zaplanowany w AudioContext, więc gra równo także w karcie w tle (bez zegarów strony).
 let RING=[];
 function ring(kind){ringStop();sndGo(()=>ring_(kind))}
+// alarm: najpierw mocny dzwonek przez 10 s, potem co 5 s dwusekundowe przypomnienie (do 10 min) – aż ktoś kliknie w panelu
+// albo okno zniknie. Wszystko zaplanowane od razu w AudioContext, więc gra równo też w karcie w tle.
 function ring_(kind){ringStop();const t0=ac.currentTime+.05,k=kind==="ask"?.75:1;
-  for(let t=0;t<10;t+=1.25)[0,.22].forEach(d=>[[1319,.22],[2637,.08],[3956,.04]].forEach(([f0,v])=>{const f=f0*k;const o=ac.createOscillator(),g=ac.createGain(),a=t0+t+d;
-    o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v,a+.005);g.gain.exponentialRampToValueAtTime(.0001,a+.9);
-    o.connect(g);g.connect(ac.destination);o.start(a);o.stop(a+.95);RING.push(o)}))}
+  const strike=(a,vol)=>[[1319,.32],[2637,.12],[3956,.06]].forEach(([f0,v])=>{const o=ac.createOscillator(),g=ac.createGain();
+    o.type="sine";o.frequency.value=f0*k;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v*vol,a+.005);g.gain.exponentialRampToValueAtTime(.0001,a+.9);
+    o.connect(g);g.connect(ac.destination);o.start(a);o.stop(a+.95);RING.push(o)});
+  for(let t=0;t<10;t+=1.25)[0,.22].forEach(d=>strike(t0+t+d,1));
+  for(let t=13;t<600;t+=5)[0,.22,1.0,1.22].forEach(d=>strike(t0+t+d,.8))}
 function ringStop(){RING.forEach(o=>{try{o.stop()}catch(e){}});RING=[]}
 ["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(RING.length)ringStop()},{capture:true,passive:true}));
 // miganie karty: tytuł i ikona (czerwona) na zmianę, dopóki operator nie wróci do karty panelu; napędzane zegarem w osobnym wątku
@@ -1003,12 +1007,13 @@ function notify(title,body,kind){if(kind==="err"||kind==="pause"||kind==="ask")r
   try{if(window.Notification&&Notification.permission==="granted")new Notification(title,{body,icon:"favicon.png"})}catch(e){}}
 $("prmute").onclick=()=>$("b-mute").onclick();$("b-mute").onclick=()=>{MUTED=!MUTED;if(MUTED)ringStop();try{localStorage.setItem("revo_mute",MUTED?"1":"0")}catch(e){}drawMute();if(!MUTED){acOn();setTimeout(()=>beep("ask"),150)}toast(tr(MUTED?"Dźwięki wyciszone":"Dźwięki włączone"))};drawMute();
 // okno błędu / pauzy / pytania nadal otwarte: przypomnienie tym samym dźwiękiem co minutę
-function sndRemind(){if(SND_KIND&&$("promptdlg").open&&Date.now()-SND_AT>60000){SND_AT=Date.now();beep(SND_KIND)}if(!$("promptdlg").open)SND_KIND=""}
+function sndRemind(){if(!$("promptdlg").open){if(RING.length)ringStop();SND_KIND="";return}
+  if(SND_KIND&&!RING.length&&Date.now()-SND_AT>60000){SND_AT=Date.now();beep(SND_KIND)}}
 // karta w tle: przeglądarka zwalnia zegary strony nawet do raz na minutę; zegar w osobnym wątku (Worker) nie jest tak zwalniany,
 // więc stan maszyny, okna i dźwięki przychodzą od razu także wtedy, gdy panel jest w innej karcie
 let WK_N=0;
 try{const wk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"],{type:"text/javascript"})));
-  wk.onmessage=()=>{blinkStep();if(WK_N++%2)return;sndRemind();if(!document.hidden||typeof SES==="undefined"||!SES)return;tick();tickPrompt();connCheck()}}catch(e){setInterval(blinkStep,1000);setInterval(sndRemind,2000)}
+  wk.onmessage=()=>{blinkStep();sndRemind();if(WK_N++%2)return;if(!document.hidden||typeof SES==="undefined"||!SES)return;tick();tickPrompt();connCheck()}}catch(e){setInterval(blinkStep,1000);setInterval(sndRemind,2000)}
 function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
     if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),"done");else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),"cancel")}
   lastPs=ps}

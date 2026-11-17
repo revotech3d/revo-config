@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.81 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Revo Panel alarm: loud at first, then reminders** – for an error, pause or question from the machine the bell rings loudly for 10 s, then a 2-second bell every 5 s (up to 10 minutes) until someone clicks in the panel or the window closes; after a click a short reminder once a minute while the window stays open. Plays evenly also in a background tab.
+
 ## Revo OS 1.4.80 (all machines)
 
 _2026-11-17_
