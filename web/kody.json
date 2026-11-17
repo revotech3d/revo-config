@@ -85,7 +85,7 @@
    "tytul_pl": "Chamber too hot (komora za gorąca)",
    "rozwiazanie_pl": "Otwórz drzwi komory; przy PLA i PETG drzwi otwarte.",
    "rozwiazanie_en": "Open the chamber door; keep it open for PLA and PETG.",
-   "wzorzec": "Chamber too hot|Komora za gorąca|^Komora \\d+°"
+   "wzorzec": "Chamber too hot|Komora za gorąca|^Komora \\d+°|^Chamber \\d+°"
   },
   {
    "kod": "REVO-0401",
@@ -139,7 +139,7 @@
    "tytul_pl": "The PIN was reset (PIN zresetowany)",
    "rozwiazanie_pl": "Zaloguj się PIN-em 0000 i ustaw nowy.",
    "rozwiazanie_en": "Sign in with PIN 0000 and set a new one.",
-   "wzorzec": "PIN was reset|PIN zresetowany"
+   "wzorzec": "PIN was reset|PIN reset|PIN zresetowany"
   },
   {
    "kod": "REVO-0603",
@@ -148,7 +148,7 @@
    "tytul_pl": "License locked / Trial – days left (licencja zablokowana / okres próbny)",
    "rozwiazanie_pl": "Wpisz numer licencji w Menu → More → License albo skontaktuj się z Revotech.",
    "rozwiazanie_en": "Enter the license number in Menu → More → License or contact Revotech.",
-   "wzorzec": "License|Trial|Maszyna zablokowana|Licencja"
+   "wzorzec": "License|Trial|Machine locked|Maszyna zablokowana|Licencja"
   },
   {
    "kod": "REVO-0604",
