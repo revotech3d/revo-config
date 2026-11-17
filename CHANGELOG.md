@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.79 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Sounds in Safari keep working** – Safari (and sometimes Chrome) puts the page sound to sleep after it plays or when the tab is in the background; Revo Panel now wakes it before every sound instead of staying silent.
+
 ## Revo OS 1.4.78 (all machines)
 
 _2026-11-17_
