@@ -465,6 +465,8 @@ E.update({
 "Ukryj – zapytam na ekranie maszyny": "Hide – I will answer on the machine screen",
 "Wysłano odpowiedź: ": "Answer sent: ",
 "Maszyna pyta": "The machine asks",
+"BŁĄD · SPRAWDŹ MASZYNĘ": "ERROR · CHECK THE MACHINE",
+"Błąd": "Error",
 })
 # --- przycisk zasilania w nagłówku Revo Panel ---
 E.update({

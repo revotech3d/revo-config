@@ -545,7 +545,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 <dialog id="pwrdlg" style="max-width:420px"><div class="wt" style="margin:-22px -22px 18px"><span><i>■</i> ZASILANIE</span><span class="wr">SYSTEM</span></div>
   <div class="sub" style="margin-bottom:14px">Wybierz, co zrobić z maszyną. Każdą akcję trzeba potwierdzić.</div>
   <div style="display:grid;gap:8px"><button class="btn r din" id="pwr-off">WYŁĄCZ MASZYNĘ</button><button class="btn din" id="pwr-re">URUCHOM PONOWNIE</button><button class="btn g din" data-close>ANULUJ</button></div></dialog>
-<dialog id="promptdlg" style="max-width:560px"><div class="wt" style="margin:-22px -22px 16px"><span><i style="color:#F0A04B">■</i> AKCJA WYMAGANA · MASZYNA CZEKA</span><span class="wr" id="prcode"></span></div>
+<dialog id="promptdlg" style="max-width:560px"><div class="wt" style="margin:-22px -22px 16px"><span><i style="color:#F0A04B">■</i> <span id="prhead">AKCJA WYMAGANA · MASZYNA CZEKA</span></span><span class="wr" id="prcode"></span></div>
   <h3 class="din" id="prtitle" style="margin:0 0 8px;letter-spacing:.1em;color:#F0A04B;font-size:24px"></h3>
   <div id="prtext" style="font-size:17px;color:#FFFFFF;line-height:1.45;margin-bottom:10px"></div>
   <div id="prhelpw" class="hide"><div class="sub" style="letter-spacing:.14em;font-size:11px;margin:12px 0 4px">CO ZROBIĆ</div><div id="prhelp" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div></div>
@@ -955,12 +955,12 @@ async function kodHelp(code){try{KODY=KODY||(await (await fetch("kody.json",{cac
 async function tickPrompt(){if(typeof SES==="undefined"||!SES)return;let g;try{g=(await j("/server/gcode_store?count=80")).result.gcode_store}catch(e){return}
   const L=g.filter(x=>x.type==="response").map(x=>({t:x.time,m:x.message.replace(/^\/\/ ?/,"")}));
   let b=-1;for(let i=L.length-1;i>=0;i--)if(/^action:prompt_begin/.test(L[i].m)){b=i;break}
-  const close=()=>{if($("promptdlg").open)$("promptdlg").close()};
-  if(b<0){close();return}
-  const rest=L.slice(b);if(rest.some(x=>/^action:prompt_end/.test(x.m))){close();return}
+  const close=()=>{if($("promptdlg").open&&$("promptdlg").dataset.kind!=="err")$("promptdlg").close()};
+  const rest=b<0?[]:L.slice(b);
+  if(b<0||rest.some(x=>/^action:prompt_end/.test(x.m))){close();showErr(g);return}
   if(!rest.some(x=>/^action:prompt_show/.test(x.m)))return;
   const key=String(L[b].t);if(key===PR_DONE||(key===PR_KEY&&$("promptdlg").open))return;
-  PR_KEY=key;const head=L[b].m.replace(/^action:prompt_begin\s*/,""),m=/^(REVO-\d{4})\s*·\s*(.*)$/.exec(head);
+  PR_KEY=key;$("promptdlg").dataset.kind="ask";$("prhead").textContent=tr("AKCJA WYMAGANA · MASZYNA CZEKA");$("prtitle").style.color="#F0A04B";const head=L[b].m.replace(/^action:prompt_begin\s*/,""),m=/^(REVO-\d{4})\s*·\s*(.*)$/.exec(head);
   const code=m?m[1]:"",title=m?m[2]:head,text=(rest.find(x=>/^action:prompt_text /.test(x.m))||{m:""}).m.replace(/^action:prompt_text /,"");
   const btns=rest.filter(x=>/^action:prompt_(footer_)?button /.test(x.m)).map(x=>{const [n,gcode,st]=x.m.replace(/^action:prompt_(footer_)?button /,"").split("|");return{n,g:gcode||n,st:st||""}});
   $("prcode").innerHTML=code?`<a class="din" href="https://revo3d.pl/kody-bledow/#${code}" target="_blank" rel="noopener" style="color:#F0A04B">${code}</a>`:"";
@@ -968,8 +968,21 @@ async function tickPrompt(){if(typeof SES==="undefined"||!SES)return;let g;try{g
   const help=code?await kodHelp(code):"";$("prhelp").textContent=help;$("prhelpw").classList.toggle("hide",!help);
   $("prbtns").innerHTML=btns.map((x,i)=>`<button class="btn din ${x.st==="error"?"r":x.st==="primary"?"":"g"}" data-pr="${i}" type="button">${esc(tr(x.n).toUpperCase())}</button>`).join("");
   $("prbtns").querySelectorAll("[data-pr]").forEach(el=>el.onclick=()=>{const x=btns[+el.dataset.pr];PR_DONE=key;$("promptdlg").close();gc(x.g);toast(tr("Wysłano odpowiedź: ")+tr(x.n))});
-  $("prhide").onclick=()=>{PR_DONE=key;$("promptdlg").close()};
+  $("prhide").parentElement.classList.remove("hide");$("prhide").onclick=()=>{PR_DONE=key;$("promptdlg").close()};
   if(!$("promptdlg").open)$("promptdlg").showModal();notify(code||"Maszyna pyta",tr(title),false)}
+// każdy błąd maszyny (odpowiedź „!! …”, z kodem REVO albo bez) – to samo okno na wierzchu, z OK; tylko nowe od otwarcia panelu
+let ERR_T=Date.now()/1000;
+async function showErr(g){if($("promptdlg").open)return;
+  const e=g.filter(x=>x.type==="response"&&/^!! /.test(x.message)&&x.time>ERR_T).pop();if(!e)return;
+  const msg=e.message.replace(/^!! /,"").trim(),m=/(REVO-\d{4})\s*·\s*(.+)$/.exec(msg);
+  const code=m?m[1]:"",[title,text]=m?(()=>{const i=m[2].indexOf(": ");return i<0?[m[2],""]:[m[2].slice(0,i),m[2].slice(i+2)]})():["Błąd",msg];
+  $("promptdlg").dataset.kind="err";$("prhead").textContent=tr("BŁĄD · SPRAWDŹ MASZYNĘ");$("prtitle").style.color="#FF4D52";
+  $("prcode").innerHTML=code?`<a class="din" href="https://revo3d.pl/kody-bledow/#${code}" target="_blank" rel="noopener" style="color:#FF4D52">${code}</a>`:"";
+  $("prtitle").textContent=tr(title).toUpperCase();$("prtext").textContent=tr(text);
+  const help=code?await kodHelp(code):"";$("prhelp").textContent=help;$("prhelpw").classList.toggle("hide",!help||help.trim()===text.trim());
+  $("prbtns").innerHTML=`<button class="btn din" data-ok type="button">OK</button>`;$("prhide").parentElement.classList.add("hide");
+  $("prbtns").querySelector("[data-ok]").onclick=()=>{ERR_T=e.time;$("promptdlg").close();$("prhide").parentElement.classList.remove("hide")};
+  $("promptdlg").showModal();notify(code||"Błąd",tr(title),false)}
 setInterval(tickPrompt,2000);setTimeout(tickPrompt,1500);
 // kolejka wydruków: różne pliki po kolei. Belt: pas wysuwa wydruk między nimi (REVO_SERIA_PRZERWA).
 // Stół: kolejka staje po każdym wydruku i czeka, aż klient potwierdzi, że stół jest pusty.

@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.72 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel shows every machine error on top** – REVO-coded errors (e.g. REVO-0501 "Chamber door is open") and plain machine errors: red header ERROR · CHECK THE MACHINE, the code with a link to the error list, the message and what to do. The window stays until OK.
+- Machine screen 1.4.68: every error and warning in the Revo OS window on top, stays until OK.
+
 ## Revo OS 1.4.71 (all machines)
 
 _2026-11-17_
