@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.95 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Revon Belt template: shorter print start** – CQGL in PRINT_START no longer parks (the head went up to Z30 and back down for nothing; CQGL from the screen still parks); the bed mesh scans only the area under the objects (BED_MESH_CALIBRATE ADAPTIVE=1, objects from the slicer); the nozzle heats to print temperature during the scan (Cartographer measures without touching) and waits where the scan ended, low over the print area; gantry leveling moves at 300 mm/s at Z5 (was 150 mm/s at Z8). Applies to new installations; running Belts get it in printer.cfg separately.
+
 ## Revo OS 1.4.94 (all machines)
 
 _2026-11-17_
