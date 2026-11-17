@@ -271,7 +271,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 .pfimg{width:100%;height:170px;object-fit:contain;background:#070B0F;border:1px solid var(--line);margin-bottom:4px}
 #w-schem.busy .ana,#w-schem.busy #co-fsw{display:none}.sjob{bottom:158px!important;top:auto;flex-direction:row!important;align-items:center;gap:18px!important;padding:16px 20px!important}
 .sjob .job{flex:1;min-width:0;gap:16px}.sjob .job img{width:76px;height:76px}.sjob .job>div{gap:6px!important}#jobname{font-size:21px}#jobpct{font-size:44px;line-height:1}.sjob #joblab{font-size:13px;letter-spacing:.2em;color:#5AA9E6}.sjob .prog{height:10px}.sjob .jkv{font-size:13px;gap:26px}.sjob .jkv b{font-size:19px}
-.sjob .row{flex:none;flex-direction:column;gap:6px}.sbelt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sbelt.hide{display:none}.sbm{background:#5AA9E6;color:#070B0F;font-family:var(--mono);font-size:14px;letter-spacing:.14em;padding:3px 10px}.sbelt b{font-family:var(--mono);font-weight:400;font-size:22px;color:#fff}.sbelt span:last-child{font-family:var(--mono);font-size:13px;color:#9FB1BF}
+.sjob .row{flex:none;flex-direction:column;gap:6px}.sbelt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sbq{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.sbq.hide{display:none}.sbq .btn{height:36px!important;min-width:40px;padding:0 10px;font-size:14px!important;flex:none}.sbq b{font-family:var(--mono);font-weight:400;font-size:18px;min-width:44px;text-align:center;color:#fff}.sbelt.hide{display:none}.sbm{background:#5AA9E6;color:#070B0F;font-family:var(--mono);font-size:14px;letter-spacing:.14em;padding:3px 10px}.sbelt b{font-family:var(--mono);font-weight:400;font-size:22px;color:#fff}.sbelt span:last-child{font-family:var(--mono);font-size:13px;color:#9FB1BF}
 .sjob .row .btn{flex:none!important;height:48px!important;min-width:150px;font-size:15px!important;letter-spacing:.14em}
 .jkv{white-space:nowrap;gap:12px!important}
 @media(max-height:850px){.mach{width:300px}.co,.cln,.cod,.ana{display:none}}
@@ -337,7 +337,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
         <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="lab" id="joblab">PRINT</span><span id="jobpct"></span></div>
           <span id="jobname">No active job</span>
-          <div class="sbelt hide" id="sbelt"><span class="sbm" id="sbm"></span><b id="sbc"></b><span id="sbs"></span></div>
+          <div class="sbelt hide" id="sbelt"><span class="sbm" id="sbm"></span><b id="sbc"></b><span id="sbs"></span><span class="sbq hide" id="sbq"><button type="button" class="btn g din" id="sbq-">−</button><b id="sbqv">–</b><button type="button" class="btn g din" id="sbq+">+</button><button type="button" class="btn g din" id="sbqi">∞</button><button type="button" class="btn g din" id="sbqf">FINISH AFTER</button></span></div>
           <div class="prog"><i id="jobbar" style="width:0"></i></div><span class="sub" id="series" style="color:var(--warn)"></span>
           <div class="jkv"><span>REMAINING <b id="left">–</b></span><span>ELAPSED <b id="dur">–</b></span><span>LAYER <b id="layer">–</b></span></div></div></div>
         <div class="row"><button class="btn g din hide" id="b-pause">PAUSE</button><button class="btn din hide" id="b-resume">RESUME</button><button class="btn r din hide" id="b-cancel">CANCEL</button></div>
@@ -682,7 +682,7 @@ async function tick(){
     $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";stateAlert(ps,s);watchJob(ps,f);
-    $("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
+    const stg=(s.display_status&&s.display_status.message||"").trim();$("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active&&stg?tr("DRUKUJE")+" · ▸ "+stg.toUpperCase():active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
     $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";beltLive(s["gcode_macro FLAT_BELT"],active,s.print_stats);
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
@@ -799,7 +799,18 @@ function beltLive(fb,active,ps){const box=$("sbelt");if(!box)return;const mode=f
   else if(mode!=="fixed"){const now=Math.min(done+1,target||done+1);c=target?`${one} ${now} / ${target}`:`${one} ${done+1}`;st.push(target?`${done} done`:"until stopped")}
   if(fb.finishing)st.push("last one");
   if(per){st.push(`~${Math.round(per/60)} min / ${one.toLowerCase()}`);if(target>done){const left=(target-done)*per-cur;if(left>0)st.push("ready ≈ "+new Date(Date.now()+left*1000).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"}))}}
-  $("sbc").textContent=c;$("sbs").textContent=st.join(" · ")}
+  $("sbc").textContent=c;$("sbs").textContent=st.join(" · ");
+  // ilość w trakcie druku (pętla: Sequential, Plates, Endless) – to samo polecenie co na ekranie maszyny
+  const q=$("sbq"),loop=!!fb.loop&&ps?.state==="printing";q.classList.toggle("hide",!loop);if(!loop)return;
+  SBQ.min=Math.max(done+1,+fb.min_target||1);SBQ.one=one;SBQ.endless=mode==="endless";SBQ.fb=fb;
+  if(SBQ.pending==null)SBQ.val=target;$("sbqv").textContent=SBQ.val?(SBQ.endless?((+fb.start_len||0)+(SBQ.val-1)*(+fb.advance||0))/1000+" m":SBQ.val):"∞";
+  $("sbqf").textContent="FINISH AFTER "+one;$("sbqf").disabled=!!fb.finishing}
+let SBQ={val:0,min:1,pending:null,t:null};
+function sbqSet(v){SBQ.val=v;SBQ.pending=v;$("sbqv").textContent=v?(SBQ.endless?((+SBQ.fb.start_len||0)+(v-1)*(+SBQ.fb.advance||0))/1000+" m":v):"∞";clearTimeout(SBQ.t);
+  SBQ.t=setTimeout(()=>{gc("FLAT_BELT_SET_TARGET TARGET="+SBQ.pending).then(()=>toast(SBQ.pending?`Target: ${$("sbqv").textContent}`:"Until stopped")).finally(()=>{setTimeout(()=>SBQ.pending=null,3000)})},900)}
+document.addEventListener("click",e=>{const id=e.target&&e.target.id;if(!id||!id.startsWith("sbq"))return;
+  if(id==="sbq-")sbqSet(Math.max(SBQ.min,(SBQ.val||SBQ.min)-1));else if(id==="sbq+")sbqSet(Math.max(SBQ.min,(SBQ.val||SBQ.min-1)+1));
+  else if(id==="sbqi")sbqSet(0);else if(id==="sbqf")ask("FINISH AFTER THIS "+SBQ.one+"?","The print ends after the "+SBQ.one.toLowerCase()+" being printed now.",()=>gc("FLAT_BELT_FINISH").then(()=>toast("Finishing after this "+SBQ.one.toLowerCase())))})
 function setTin(h,v){document.querySelectorAll(`.tin[data-h="${h}"]`).forEach(e=>{if(document.activeElement!==e)e.value=v?Math.round(v):""})}
 document.querySelectorAll(".tin").forEach(e=>e.onkeydown=ev=>{if(ev.key!=="Enter")return;const v=parseInt(e.value||"0",10);
   if(isNaN(v)||v<0||v>(e.dataset.h==="extruder"?320:130)){toast("Poza zakresem");return}
