@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.88 (all machines)
+
+_2026-11-17_
+
+### New
+- **Start sequence block in the Revo Panel** – while the print is starting (clearing the belt, heating the belt/bed, homing and leveling the gantry, measuring the bed, heating the nozzle) a separate block above the print bar lists the steps: done ✓, current ▶ with temperature now → target and time in this step, next ○. It disappears when the actual print begins.
+- **Heater power in the temperature hexagons** – a second, inner ring of red dots in the NOZZLE and BELT/BED hexagons shows how much power the heater is using right now (0–100 %).
+
 ## Revo OS 1.4.87 (all machines)
 
 _2026-11-17_

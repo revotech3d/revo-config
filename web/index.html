@@ -120,7 +120,7 @@ nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-co
 nav.tabs button.on{color:#fff;border-bottom-color:var(--accent)!important}
 nav.tabs svg{width:20px;height:20px}
 .temps.hx div{position:relative;height:122px;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.temps.hx .hxd{position:absolute;inset:0;pointer-events:none}
+.temps.hx .hxd,.temps.hx .hxp{position:absolute;inset:0;pointer-events:none}.temps.hx .hxp i{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(255,77,82,.16);transform:translate(-50%,-50%);transition:background .4s,box-shadow .4s}.temps.hx .hxp i.on{width:3px;height:3px;background:#FF4D52;box-shadow:0 0 4px #FF4D52,0 0 8px #FF4D5288}
 .temps.hx .hxd i{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(221,230,238,.18);transform:translate(-50%,-50%);transition:background .6s,box-shadow .6s}
 .temps.hx .hxd i.on{width:3px;height:3px;background:#fff;box-shadow:0 0 4px var(--accent),0 0 9px var(--accent)}
 .temps.hx .t{position:relative;font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:.14em;color:var(--accent)}
@@ -190,6 +190,9 @@ header{position:absolute;width:0;height:0;overflow:visible;padding:0;margin:0;bo
 .fa{display:flex;gap:6px;justify-content:flex-end}
 #drop{margin:14px;height:170px;border:1.5px dashed #33495A;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer}
 #drop b{font-weight:700;font-size:18px;letter-spacing:2px;color:var(--text)}#drop span{font-family:var(--mono);font-size:11px;color:#5E7586}
+.sseq{position:absolute;left:0;right:0;bottom:calc(100% + 10px);padding:12px 16px;background:rgba(7,11,15,.94);border:1px solid #5AA0FF;box-shadow:0 0 18px #5AA0FF33}
+.sseq ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--mono);font-size:13px;letter-spacing:1px}
+.sseq li{color:#4E6272;white-space:nowrap}.sseq li.ok{color:#3ED663}.sseq li.now{color:#fff}.sseq li.now i{color:#5AA0FF;font-style:normal;animation:b 1s steps(2) infinite}.sseq li em{font-style:normal;color:#9FB3C4;margin-left:8px}
 .fmo{min-width:0;overflow:hidden;white-space:nowrap}.bb{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:1px;color:#0A0A0A;background:#5AA0FF;padding:1px 6px;margin-left:8px;vertical-align:2px}
 .pfc{padding:16px;display:flex;flex-direction:column;gap:12px;font-family:var(--mono);font-size:14px}
 .pfc div{display:flex;justify-content:space-between;border-bottom:1px solid #16212B;padding-bottom:8px}.pfc span{color:#9FB1BF}.pfc b{font-weight:400}
@@ -336,6 +339,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <div class="co co-l hide" id="co-fsw" style="top:386px"><b>FILAMENT</b><span id="co-fs">—</span></div>
       <div class="ana"><div class="anabox"></div><div class="anat"><i></i><span id="anal">BELT · ANALYSIS</span><b></b></div><div class="anav" id="anav">BED MESH: —</div><div class="anav anat2" id="anbed">—</div></div>
       <div class="sjob hide" id="sjob">
+        <div class="sseq hide" id="sseq"><span class="lab din">START SEQUENCE</span><ol id="sseql"></ol></div>
         <div class="job"><img id="jobimg" src="logo.png" alt=""><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="lab" id="joblab">PRINT</span><span id="jobpct"></span></div>
           <span id="jobname">No active job</span>
@@ -599,6 +603,20 @@ const $=id=>document.getElementById(id),bar=$("bar");
 for(let i=0;i<60;i++)bar.appendChild(document.createElement("i"));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const enc=p=>p.split("/").map(encodeURIComponent).join("/");
+// Start druku (PRINT_START, M117): osobny blok z etapami nad paskiem druku – znika, gdy zaczyna się właściwy druk
+const SEQ=[["clear",/^clearing/i,"CLEARING THE BELT"],["bed",/^heating the (belt|bed)/i,null],["home",/^homing/i,"HOMING · LEVELING GANTRY"],["mesh",/^measuring/i,"MEASURING THE BED"],["noz",/^heating the nozzle/i,"HEATING THE NOZZLE"]];
+let SEQ_K=null,SEQ_T=0;
+function seqLive(stg,ps,s){const box=$("sseq");const i=SEQ.findIndex(x=>x[1].test(stg||""));
+  if(ps!=="printing"||i<0){box.classList.add("hide");SEQ_K=null;return}
+  if(SEQ[i][0]!==SEQ_K){SEQ_K=SEQ[i][0];SEQ_T=Date.now()}
+  const tt=(o)=>o&&o.target?` ${Math.round(o.temperature)}° → ${Math.round(o.target)}°`:"",sec=Math.round((Date.now()-SEQ_T)/1000);
+  const list=SEQ.filter(x=>x[0]!=="clear"||BELT);const k=list.findIndex(x=>x[0]===SEQ_K);
+  $("sseql").innerHTML=list.map((x,j)=>{const name=x[2]||(BELT?"HEATING THE BELT":"HEATING THE BED");
+    if(j<k)return `<li class="ok">✓ ${name}</li>`;
+    if(j>k)return `<li>○ ${name}</li>`;
+    const extra=x[0]==="bed"?tt(s.heater_bed):x[0]==="noz"?tt(s.extruder):"";
+    return `<li class="now"><i>▶</i> ${name}<em>${extra}${extra?" · ":""}${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}</em></li>`}).join("");
+  box.classList.remove("hide")}
 const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
 // skąd plik: nagłówek G-code (Moonraker: slicer) – [r]evo Slicer, Orca Slicer albo inny
 const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":m?"⛔ "+(m.slicer||"unknown slicer")+" – will not print":""};
@@ -684,10 +702,11 @@ async function tick(){
     const t=v=>v==null?"–":Math.round(v)+"°";
     TGT={e:s.extruder?.target||0,b:s.heater_bed?.target||0};$("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
-    $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
+    $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300,s.extruder?.power);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120,s.heater_bed?.power);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";stateAlert(ps,s);watchJob(ps,f);
     const stg=(s.display_status&&s.display_status.message||"").trim();$("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active&&stg?tr("DRUKUJE")+" · ▸ "+stg.toUpperCase():active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
+    seqLive(stg,ps,s);
     $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";beltLive(s["gcode_macro FLAT_BELT"],active,s.print_stats);spdLive(s.gcode_move,active);
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
@@ -1312,8 +1331,14 @@ document.querySelectorAll("nav.tabs button[data-t]").forEach(b=>{const d=I[b.dat
 const N=44;
 document.querySelectorAll("#hexy>div").forEach(c=>{const w=c.clientWidth||150,h=122,P=[[w*.22,3],[w*.78,3],[w-3,h/2],[w*.78,h-3],[w*.22,h-3],[3,h/2],[w*.22,3]];let L=[],T=0;for(let i=0;i<6;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);L.push(l);T+=l}
   let o='';for(let j=0;j<N;j++){let d=T*j/N,s=0;while(d>L[s]){d-=L[s];s++}const t=d/L[s];o+='<i style="left:'+((P[s][0]+(P[s+1][0]-P[s][0])*t)/w*100).toFixed(2)+'%;top:'+(P[s][1]+(P[s+1][1]-P[s][1])*t).toFixed(1)+'px"></i>'}
-  c.insertAdjacentHTML("afterbegin",'<span class="hxd">'+o+'</span>')});
-window.orionHex=(i,temp,target,max)=>{const c=document.querySelectorAll("#hexy>div")[i];if(!c)return;const f=temp==null?0:Math.max(0,Math.min(1,temp/(target>0?target:max)));const on=Math.round(N*f);c.querySelectorAll(".hxd i").forEach((e,j)=>e.classList.toggle("on",j<on))};
+  // wewnętrzny pierścień (dysza, pas): czerwone kropki = chwilowa moc grzałki
+  let q='';if(c.querySelector("#tvh-chamber,#tc")&&!c.querySelector("#te,#tb")){}else{const M=32,cx=w/2,cy=h/2,sx=(w-22)/w,sy=(h-22)/h;
+    for(let j=0;j<M;j++){let d=T*j/M,s=0;while(d>L[s]){d-=L[s];s++}const t=d/L[s],x=P[s][0]+(P[s+1][0]-P[s][0])*t,y=P[s][1]+(P[s+1][1]-P[s][1])*t;
+      q+='<i style="left:'+((cx+(x-cx)*sx)/w*100).toFixed(2)+'%;top:'+(cy+(y-cy)*sy).toFixed(1)+'px"></i>'}}
+  c.insertAdjacentHTML("afterbegin",'<span class="hxd">'+o+'</span>'+(q?'<span class="hxp" title="Heater power">'+q+'</span>':''))});
+window.orionHex=(i,temp,target,max,power)=>{const c=document.querySelectorAll("#hexy>div")[i];if(!c)return;const f=temp==null?0:Math.max(0,Math.min(1,temp/(target>0?target:max)));const on=Math.round(N*f);c.querySelectorAll(".hxd i").forEach((e,j)=>e.classList.toggle("on",j<on));
+  const pw=c.querySelectorAll(".hxp i");if(pw.length){const pn=Math.round(pw.length*Math.max(0,Math.min(1,+power||0)));pw.forEach((e,j)=>e.classList.toggle("on",j<pn));
+    const hp=c.querySelector(".hxp");if(hp)hp.title="Heater power "+Math.round((+power||0)*100)+" %"}};
 })();
 </script>
 <script>
