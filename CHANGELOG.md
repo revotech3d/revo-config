@@ -9,6 +9,16 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.90 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Motion → LIMITS is a hard limit** – the slicer sends its own acceleration for every feature (SET_VELOCITY_LIMIT ACCEL=…, M204), which used to overwrite a value set in the Revo Panel at once. A limit set in the panel (REVO_LIMIT) now caps every value from the print file: max velocity, max acceleration, square corner velocity; a set minimum cruise ratio replaces the file's value. Lower values from the file still apply. 🔒 MAX next to the value shows a limit is set. RESET TO MACHINE CONFIG removes it; a machine restart too.
+
+### Update
+- Klipper restarts after the update (new macros in revo/revo.cfg).
+
 ## Revo OS 1.4.89 (all machines)
 
 _2026-11-17_

@@ -689,8 +689,8 @@ async function tick(){
   let state="offline",progress=0;
   try{
     const ch=encodeURIComponent(cfg.chamber),lp=cfg.light_pin?"&"+encodeURIComponent("output_pin "+cfg.light_pin):"";
-    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&gcode_macro%20FLAT_BELT&gcode_move=speed_factor,extrude_factor&display_status&${ch}${lp}${await fsQuery()}`)).result.status;
-    drawLim(s.toolhead);const pos=s.toolhead?.position||[],hm=s.toolhead?.homed_axes||"";["px","py","pz"].forEach((id,i)=>$(id).textContent=pos[i]!=null?pos[i].toFixed(2):"–");
+    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&gcode_macro%20FLAT_BELT&gcode_macro%20_REVO_LIMIT&gcode_move=speed_factor,extrude_factor&display_status&${ch}${lp}${await fsQuery()}`)).result.status;
+    drawLim(s.toolhead,s["gcode_macro _REVO_LIMIT"]);const pos=s.toolhead?.position||[],hm=s.toolhead?.homed_axes||"";["px","py","pz"].forEach((id,i)=>$(id).textContent=pos[i]!=null?pos[i].toFixed(2):"–");
     $("homed").textContent=hm?"Zbazowane osie: "+hm.toUpperCase().split("").join(", "):"Osie nie są zbazowane – najpierw BAZUJ.";
     $("fe").textContent=s.extruder?.temperature!=null?Math.round(s.extruder.temperature)+"°":"–";
     $("fn").textContent=nozzle?"Ø"+String(nozzle).split(" ")[0]:"–";$("fnt").textContent=nozzle?String(nozzle).split(" ")[1]||"":"";
@@ -817,14 +817,16 @@ const LIM=[["max_velocity","MAX VELOCITY","mm/s","VELOCITY",1,2000],["max_accel"
 let LIM_CFG=null;
 function buildLim(){const b=$("lim");if(!b||b.dataset.ok)return;b.dataset.ok=1;
   b.innerHTML=LIM.map(([k,n,u])=>`<div class="lr"><span>${n}<em>${u}</em></span><b id="lv-${k}">–</b><input class="tctl" id="li-${k}" inputmode="decimal" placeholder="new"><button class="btn g din" data-lim="${k}">SET</button></div>`).join("")+
-    `<div class="row"><button class="btn g din" id="limreset">RESET TO MACHINE CONFIG</button></div><span class="sub">The change works at once, also during a print, and lasts until the machine restarts. Fine Tuning on the machine screen changes print speed (%).</span>`;
+    `<div class="row"><button class="btn g din" id="limreset">RESET TO MACHINE CONFIG</button></div><span class="sub">A value set here is a hard limit: works at once, also during a print, and the print file cannot go above it (the slicer sets its own acceleration per feature – lower values from the file still apply). 🔒 = limit set on the machine. Lasts until RESET or a machine restart. Fine Tuning on the machine screen changes print speed (%).</span>`;
   b.querySelectorAll("[data-lim]").forEach(x=>x.onclick=()=>{const [k,n,u,par,mn,mx]=LIM.find(l=>l[0]===x.dataset.lim),v=parseFloat(($("li-"+k).value||"").replace(",","."));
-    if(isNaN(v)||v<mn||v>mx){toast(`${n}: ${mn}–${mx}`);return}gc(`SET_VELOCITY_LIMIT ${par}=${v}`).then(()=>{$("li-"+k).value="";toast(`${n}: ${v} ${u}`)})});
+    if(isNaN(v)||v<mn||v>mx){toast(`${n}: ${mn}–${mx}`);return}gc(`REVO_LIMIT ${par}=${v}`).then(()=>{$("li-"+k).value="";toast(`${n}: ${v} ${u} – the print file cannot exceed it`)})});
   $("limreset").onclick=async()=>{try{LIM_CFG=LIM_CFG||(await j("/printer/objects/query?configfile=settings")).result.status.configfile.settings.printer}catch(e){toast(e.message);return}
     const c=LIM_CFG,parts=LIM.filter(([k])=>c[k]!=null).map(([k,,,par])=>`${par}=${c[k]}`);
     if(!parts.length){toast("No limits in the machine config");return}
-    ask("RESET LIMITS?",LIM.filter(([k])=>c[k]!=null).map(([k,n,u])=>`${n}: <b>${c[k]}</b> ${u}`).join("<br>"),()=>gc("SET_VELOCITY_LIMIT "+parts.join(" ")).then(()=>toast("Limits from the machine config")))}}
-function drawLim(th){buildLim();if(!th)return;for(const [k] of LIM){const e=$("lv-"+k);if(e&&th[k]!=null)e.textContent=+(+th[k]).toFixed(k==="minimum_cruise_ratio"?2:0)}}
+    ask("RESET LIMITS?",LIM.filter(([k])=>c[k]!=null).map(([k,n,u])=>`${n}: <b>${c[k]}</b> ${u}`).join("<br>"),()=>gc("REVO_LIMIT RESET=1").then(()=>toast("Limits from the machine config")))}}
+const LIM_VAR={max_velocity:"velocity",max_accel:"accel",square_corner_velocity:"scv",minimum_cruise_ratio:"mcr"};
+function drawLim(th,cap){buildLim();if(!th)return;for(const [k] of LIM){const e=$("lv-"+k);if(!e||th[k]==null)continue;const c=cap&&+cap[LIM_VAR[k]],lk=k==="minimum_cruise_ratio"?c>=0:c>0,d=k==="minimum_cruise_ratio"?2:0;
+  e.innerHTML=+(+th[k]).toFixed(d)+(lk?`<em style="display:block;font-style:normal;font-size:10px;letter-spacing:1px;color:#5AA0FF;white-space:nowrap">🔒 ${k==="minimum_cruise_ratio"?"":"MAX "}${+(+c).toFixed(d)}</em>`:"")}}
 // tryb Belt w trakcie druku (makro FLAT_BELT): tryb, która sztuka / stół / segment z ilu, czas na jednostkę i koniec serii
 const SB_MODE={fixed:"FIXED BED",sequential:"SEQUENTIAL",plates:"PLATES",long:"LONG PARTS",endless:"ENDLESS"},SB_UNIT={piece:["PIECE","PIECES"],plate:["PLATE","PLATES"],segment:["SEGMENT","SEGMENTS"]};
 function beltLive(fb,active,ps){const box=$("sbelt");if(!box)return;const mode=fb&&fb.mode;
