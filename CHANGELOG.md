@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.74 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel: a different sound for each kind of message** – error: two sharp falling triples; pause: falling ding-dong; question from the machine: two rising tones; print finished: short rising fanfare; print cancelled: two low falling tones. While an error, pause or question window stays open, its sound repeats every minute.
+- **Sounds and windows also in a background tab** – the panel keeps checking the machine every 2 s when its tab is in the background (the browser no longer slows it down to once a minute).
+- "SOUND OFF · CLICK" in the header until the browser allows sound (one click anywhere on the page).
+
 ## Revo OS 1.4.73 (all machines)
 
 _2026-11-17_

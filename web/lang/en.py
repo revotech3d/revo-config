@@ -467,6 +467,7 @@ E.update({
 "Maszyna pyta": "The machine asks",
 "BŁĄD · SPRAWDŹ MASZYNĘ": "ERROR · CHECK THE MACHINE",
 "DRUK WSTRZYMANY · SPRAWDŹ MASZYNĘ": "PRINT PAUSED · CHECK THE MACHINE", "jeszcze %d": "%d more",
+"DŹWIĘK WYŁĄCZONY · KLIKNIJ": "SOUND OFF · CLICK", "Kliknij, żeby panel mógł grać dźwięki – też w karcie w tle": "Click so the panel can play sounds – also in a background tab",
 "Później – przypomnij za minutę": "Later – remind me in a minute",
 "Wstrzymano z ekranu maszyny, z Revo Panel, ze slicera albo poleceniem w pliku. Sprawdź maszynę i naciśnij WZNÓW.": "Paused on the machine screen, in Revo Panel, from the slicer or by a command in the file. Check the machine and press RESUME.",
 "Błąd": "Error",

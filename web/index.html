@@ -232,7 +232,7 @@ header{position:relative;width:auto;height:44px;margin:-18px -18px 0 -18px;paddi
 header .l{display:flex;align-items:center;gap:18px}header .l img{height:24px;filter:drop-shadow(0 0 6px rgba(90,169,230,.35))}
 header #mid{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.2em;color:#5E7586!important}header #osver{font-family:var(--mono);font-weight:400;font-size:11px;color:#4E6272!important}
 header #state,header #lang{display:none!important}header #opchip{font-size:11px;color:#9FB1BF!important}
-.lmsg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;max-width:min(560px,46vw);height:30px;padding:0 10px;background:transparent;border:1px solid var(--line);border-radius:0;color:#C9D4DD;font-family:var(--mono);font-size:12px;cursor:pointer}.lmsg i{font-style:normal;color:var(--c)}.lmsg time{color:#5E7586}.lmsg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmsg:hover{border-color:var(--c)}
+.lmsg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;max-width:min(560px,46vw);height:30px;padding:0 10px;background:transparent;border:1px solid var(--line);border-radius:0;color:#C9D4DD;font-family:var(--mono);font-size:12px;cursor:pointer}.lmsg i{font-style:normal;color:var(--c)}.lmsg time{color:#5E7586}.lmsg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmsg:hover{border-color:var(--c)}#sndon:not(.hide)+#lastmsg{margin-left:10px}
 header .pwr{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;margin-left:10px;padding:0;background:transparent;border:1px solid var(--line);border-radius:6px;color:#9FB1BF;cursor:pointer;flex:none}header .pwr:hover,header .pwr:focus-visible{color:#FF4D52;border-color:#FF4D52}
 .odash,.ofiles,.okon{height:calc(100vh - 156px)}
 .tctl{width:100%;height:28px;border:1px solid var(--accent);background:rgba(90,169,230,.12);color:#fff;font-family:var(--mono);font-size:12px;padding:0 6px;border-radius:0}
@@ -286,6 +286,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <button id="opchip" class="pill din hide" style="cursor:pointer;background:transparent;color:#C9CDD2" title="Operator"></button>
 </div>
     <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
+    <button id="sndon" class="lmsg hide" type="button" style="--c:#F0A04B" title="Kliknij, żeby panel mógł grać dźwięki – też w karcie w tle"><i>■</i><span>DŹWIĘK WYŁĄCZONY · KLIKNIJ</span></button>
     <button id="lastmsg" class="lmsg hide" type="button" title=""><i>■</i><time></time><span></span></button>
     <button id="b-power" class="pwr" type="button" title="Zasilanie" aria-label="Zasilanie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
   </header>
@@ -722,7 +723,7 @@ document.querySelectorAll("[data-svc]").forEach(b=>b.onclick=()=>ask("RESTART: "
 document.querySelectorAll("[data-kl]").forEach(b=>b.onclick=()=>ask(b.dataset.kl==="RESTART"?"RESTART KLIPPERA?":"RESTART FIRMWARE?","Trwający druk zostanie przerwany.",
   ()=>post(b.dataset.kl==="RESTART"?"/printer/restart":"/printer/firmware_restart").then(()=>toast("Restart…")).catch(e=>toast(e.message))));
 // zasilanie w prawym górnym rogu (jak na ekranie maszyny): wyłącz / uruchom ponownie, nie w trakcie druku
-$("lastmsg").onclick=()=>tab("konsola");
+$("lastmsg").onclick=()=>tab("konsola");setTimeout(sndPill,500);
 $("b-power").onclick=()=>{if(["drukowanie","nagrzewanie","pauza"].includes(state)){toast("Trwa wydruk – najpierw go zakończ albo przerwij.");return}$("pwrdlg").showModal()};
 $("pwr-off").onclick=()=>{$("pwrdlg").close();ask("WYŁĄCZYĆ MASZYNĘ?","Maszyna wyłączy system. Odczekaj 30 s przed odcięciem zasilania. Włączysz ją ponownie wyłącznikiem na maszynie.",
   ()=>post("/machine/shutdown").then(()=>toast("Maszyna się wyłącza. Odczekaj 30 s przed odcięciem zasilania.")).catch(e=>toast(e.message)))};
@@ -941,14 +942,31 @@ function toolRun(c,g){const go=async()=>{const t0=Date.now()/1000-1;toast("Wysy�
   if(QUIET.includes(g.split(/[ \n]/)[0].toUpperCase()))go();else ask(c.n+"?",esc(c.opis)+`<br><code style="color:#9AA0A8">${esc(g.replace(/\n/g," · "))}</code>`,go)}
 
 // powiadomienia: dźwięk + migający tytuł (+ systemowe, gdy przeglądarka pozwala – tylko https/localhost)
-let lastPs=null,ac=null,blink=null;document.addEventListener("click",()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
-function beep(ok){try{if(!ac)return;[0,.25,.5].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?[660,880,1100][i]:[440,330,220][i];
-  g.gain.setValueAtTime(.18,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.22);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.23)})}catch(e){}}
-function notify(title,body,ok){beep(ok);toast(title+" – "+body);navigator.vibrate?.([200,100,200]);
-  const base=document.title;clearInterval(blink);let k=0;blink=setInterval(()=>{document.title=k++%2?base:"● "+title;if((ok&&k>40)||document.hasFocus()){clearInterval(blink);document.title=base}},800);
+let lastPs=null,ac=null,blink=null,SND_KIND="",SND_AT=0;
+// dźwięk: przeglądarka pozwala grać dopiero po pierwszym kliknięciu / klawiszu na stronie; potem gra też w karcie w tle
+function acOn(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume().then(sndPill)}catch(e){}sndPill()}
+function sndPill(){const b=$("sndon");if(b)b.classList.toggle("hide",!!ac&&ac.state==="running")}
+["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,acOn,{passive:true}));
+// każdy rodzaj komunikatu brzmi inaczej – po samym dźwięku wiadomo, czy trzeba podejść do maszyny:
+// błąd – dwa razy trzy opadające ostre tony; pauza – ding-dong w dół; pytanie maszyny – dwa tony w górę;
+// koniec druku – krótka fanfara w górę; anulowanie – dwa niskie tony w dół
+const SND={err:[[880,0,.14],[660,.16,.14],[440,.32,.3],[880,.8,.14],[660,.96,.14],[440,1.12,.3]],pause:[[659,0,.22],[494,.26,.5]],
+  ask:[[523,0,.16],[784,.2,.4]],done:[[523,0,.12],[659,.14,.12],[784,.28,.12],[1047,.42,.5]],cancel:[[392,0,.2],[294,.24,.4]]};
+function beep(kind){try{if(!ac||ac.state!=="running")return;const sq=kind==="err";(SND[kind]||SND.err).forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;
+  o.type=sq?"square":"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(sq?.07:.22,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+d);
+  o.connect(g);g.connect(ac.destination);o.start(a);o.stop(a+d+.03)})}catch(e){}}
+function notify(title,body,kind){beep(kind);toast(title+" – "+body);navigator.vibrate?.(kind==="err"?[300,100,300,100,300]:[200,100,200]);
+  if(["err","pause","ask"].includes(kind)){SND_KIND=kind;SND_AT=Date.now()}
+  const base=document.title.replace(/^● .*? – /,"");clearInterval(blink);let k=0;blink=setInterval(()=>{document.title=k++%2?base:"● "+title+" – "+base;if((kind==="done"&&k>40)||document.hasFocus()){clearInterval(blink);document.title=base}},800);
   try{if(window.Notification&&Notification.permission==="granted")new Notification(title,{body,icon:"favicon.png"})}catch(e){}}
+// okno błędu / pauzy / pytania nadal otwarte: przypomnienie tym samym dźwiękiem co minutę
+function sndRemind(){if(SND_KIND&&$("promptdlg").open&&Date.now()-SND_AT>60000){SND_AT=Date.now();beep(SND_KIND)}if(!$("promptdlg").open)SND_KIND=""}
+// karta w tle: przeglądarka zwalnia zegary strony nawet do raz na minutę; zegar w osobnym wątku (Worker) nie jest tak zwalniany,
+// więc stan maszyny, okna i dźwięki przychodzą od razu także wtedy, gdy panel jest w innej karcie
+try{const wk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),2000)"],{type:"text/javascript"})));
+  wk.onmessage=()=>{sndRemind();if(!document.hidden||typeof SES==="undefined"||!SES)return;tick();tickPrompt()}}catch(e){setInterval(sndRemind,2000)}
 function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
-    if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),true);else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),false)}
+    if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),"done");else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),"cancel")}
   lastPs=ps}
 // pytanie z makra (action:prompt, np. REVO-0101 – plik dla innej dyszy): to samo okno co na ekranie maszyny,
 // odpowiedź (przyciski z makra) wysyłana do maszyny; okno znika, gdy maszyna zamknie pytanie (prompt_end)
@@ -972,14 +990,14 @@ async function tickPrompt(){if(typeof SES==="undefined"||!SES)return;let g;try{g
   $("prbtns").innerHTML=btns.map((x,i)=>`<button class="btn din ${x.st==="error"?"r":x.st==="primary"?"":"g"}" data-pr="${i}" type="button">${esc(tr(x.n).toUpperCase())}</button>`).join("");
   $("prbtns").querySelectorAll("[data-pr]").forEach(el=>el.onclick=()=>{const x=btns[+el.dataset.pr];PR_DONE=key;$("promptdlg").close();gc(x.g);toast(tr("Wysłano odpowiedź: ")+tr(x.n))});
   $("prhide").parentElement.classList.remove("hide");$("prhide").onclick=()=>{PR_LATER={key,until:Date.now()+60000};$("promptdlg").close()};
-  if(!$("promptdlg").open)$("promptdlg").showModal();notify(code||"Maszyna pyta",tr(title),false)}
+  if(!$("promptdlg").open)$("promptdlg").showModal();notify(code||"Maszyna pyta",tr(title),"ask")}
 // każdy błąd maszyny (odpowiedź „!! …”, z kodem REVO albo bez) i każda pauza / zatrzymanie – kolejka okien na wierzchu, każde do OK.
 // Kod REVO: z treści albo ze wzorca w kody.json. Po otwarciu panelu: bieżąca pauza / błąd maszyny też w oknie.
 let ERR_T=Date.now()/1000,ALERTS=[],LAST_ERR={t:0,m:""},ST_SEEN=null,ST_INIT=false,ST_READY=false,PAUSED_HERE=0;
 function kodFor(msg){for(const k of KODY||[])if(k.wzorzec){try{if(new RegExp(k.wzorzec,"i").test(msg))return k.kod}catch(e){}}return""}
 function splitMsg(msg){const m=/(REVO-\d{4})\s*·\s*(.+)$/.exec(msg);if(m){const i=m[2].indexOf(": ");return{code:m[1],title:i<0?m[2]:m[2].slice(0,i),text:i<0?"":m[2].slice(i+2)}}
   return{code:kodFor(msg),title:"",text:msg}}
-function queueAlert(a){if(ALERTS.some(x=>x.key===a.key||(x.text===a.text&&x.title===a.title)))return;ALERTS.push(a);notify(a.code||tr(a.head==="pause"?"Druk wstrzymany":"Błąd"),tr(a.title||a.text),false)}
+function queueAlert(a){if(ALERTS.some(x=>x.key===a.key||(x.text===a.text&&x.title===a.title)))return;ALERTS.push(a);notify(a.code||tr(a.head==="pause"?"Druk wstrzymany":"Błąd"),tr(a.title||a.text),a.head==="pause"?"pause":"err")}
 async function showErr(g){try{KODY=KODY||(await (await fetch("kody.json",{cache:"no-cache"})).json()).kody||[]}catch(e){}
   if(!g)return;const errs=g.filter(x=>x.type==="response"&&/^!! /.test(x.message));
   if(!ST_READY){const o=errs[errs.length-1];if(o&&Date.now()/1000-o.time<7200)LAST_ERR={t:o.time,m:o.message.slice(3).trim()};ST_READY=true}
