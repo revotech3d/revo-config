@@ -1437,7 +1437,10 @@ function tick(){
   set("tv-noz",noz?noz.replace(/\s.*/,""):"—");// temperatura teraz → cel (gdy grzeje), a w polu obok aktualny cel – wcześniej cel nie był nigdzie widoczny
   const tt=(id,g)=>tv(txt(id))+(g>0?`→${Math.round(g)}°`:"");set("tv-te",tt("te",TGT.e));set("tv-tb",tt("tb",TGT.b));
   for(const [id,g] of [["tc-te",TGT.e],["tc-tb",TGT.b]]){const e=$(id);if(e)e.placeholder=g>0?`target ${Math.round(g)}°C`:"target °C (off)"}set("tv-tc",tv(txt("tc")));
-  set("tv-sp",sp.replace(/\s*g$/,""));set("tv-mat",/not set|nieustaw/i.test(mat)||!mat?"—":mat.split(" · ")[0]);set("tv-h",txt("hours"));set("tv-pr",busy?pct||"0%":"—");set("tv-sv",sbOn?"DUE":"OK");
+  set("tv-sp",sp.replace(/\s*g$/,""));set("tv-mat",/not set|nieustaw/i.test(mat)||!mat?"—":mat.split(" · ")[0]);set("tv-h",txt("hours"));set("tv-pr",busy?pct||"0%":"—");
+  // live toolhead speed and volumetric flow (1.75 mm filament: π·0.875² ≈ 2.405 mm² per mm of filament)
+  const mr=fast.motion_report||{};set("tv-vel",busy?String(Math.round(mr.live_velocity||0)):"—");
+  set("tv-fl",busy?(Math.max(0,mr.live_extruder_velocity||0)*2.405).toFixed(1):"—");set("tv-sv",sbOn?"DUE":"OK");
   $("tn-tb").textContent=belt?"BELT":"BED";$("tr-sv").classList.toggle("al",sbOn);
   const ns=$("tc-noz");if(document.activeElement!==ns&&window.nozzle){const v=String(nozzle).trim().replace(/\s+/," ");if([...ns.options].some(o=>o.value===v))ns.value=v}
 }
@@ -1449,6 +1452,7 @@ function buildTele(){
   $("tele").innerHTML=r("noz","NOZZLE",`<select class="tctl" id="tc-noz" aria-label="Installed nozzle">${nopt}</select>`)+
     r("te","NOZZLE TEMP",'<input class="tctl" id="tc-te" inputmode="numeric" placeholder="target °C" aria-label="Nozzle target">')+
     r("tb","BED",'<input class="tctl" id="tc-tb" inputmode="numeric" placeholder="target °C" aria-label="Bed target">')+
+    r("vel","SPEED",'<i>mm/s</i>')+r("fl","FLOW",'<i>mm³/s</i>')+
     r("tc","CHAMBER",'<i>°C</i>')+
     r("mat","MATERIAL",`<select class="tctl" id="tc-mat" aria-label="Heat preset">${mopt}</select>`)+
     r("sp","SPOOL",'<input class="tctl" id="tc-sp" inputmode="numeric" placeholder="set g" aria-label="Filament left in grams">')+
@@ -1465,8 +1469,8 @@ function buildTele(){
 $("bigsub").onclick=()=>$("opchip").click();
 let fast={},fsName=null;
 async function quick(){try{if(fsName===null){const l=(await (await fetch('/printer/objects/list')).json()).result.objects;fsName=l.find(o=>/^filament_(switch|motion)_sensor /.test(o))||''}
-  const q=['extruder','heater_bed','fan'].concat(fsName?[fsName]:[]).map(encodeURIComponent).join('&');fast=(await (await fetch('/printer/objects/query?'+q)).json()).result.status}catch(e){}}
-quick();setInterval(quick,3000);
+  const q=['extruder','heater_bed','fan','motion_report'].concat(fsName?[fsName]:[]).map(encodeURIComponent).join('&');fast=(await (await fetch('/printer/objects/query?'+q)).json()).result.status}catch(e){}}
+quick();setInterval(quick,1000);
 slow();setInterval(slow,60000);setInterval(tick,1000);setTimeout(tick,300);
 })();
 </script>

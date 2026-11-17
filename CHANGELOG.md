@@ -9,6 +9,16 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.2 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel telemetry: live speed and flow** – while printing, TELEMETRY shows the toolhead speed (mm/s) and the volumetric flow (mm³/s), refreshed every second.
+
+### Fixes
+- **Revon Belt template: Z, Z1, Z3 back in stealthChop** – at 48 V the small 0.4 A Z motors were loud, vibrated and jumped in spreadCycle. stealthChop with the lowered run and hold current keeps them quiet and cool; Z2 (2 A motor) stays in spreadCycle. Applies to new installations; the Revotech Belt got it in printer.cfg.
+
 ## Revo OS 1.5.1 (all machines)
 
 _2026-11-17_
