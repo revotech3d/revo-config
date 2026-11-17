@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.77 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel rings a bell for errors and pauses** – a double bell strike every 1.25 s for up to 10 s, or until the first click or key press on the panel page. It plays evenly also in a background tab.
+- **The browser tab blinks until you come back to it** – the title alternates with the message and the tab icon turns red with "!", also when the tab is in the background.
+
 ## Revo OS 1.4.76 (all machines)
 
 _2026-11-17_
