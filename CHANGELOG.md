@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.0 (all machines)
+
+_2026-11-17_
+
+### Fixes
+- **Revon Belt template: Z motors no longer energised all the time** – `idle_timeout` was 991800 s (11.5 days), so the Z motors held current non-stop and overheated. Now after 15 min idle the heaters and motors go off (the gantry does not drop); during a pause they stay on so the print can resume. Z hold current 0.10 A (17HS13), Z2 (17HS19 with a 10:1 gearbox) 0.6 / 0.3 A, the same torque as the other corners. Applies to new installations; the Revotech Belt got it in printer.cfg.
+
 ## Revo OS 1.4.99 (all machines)
 
 _2026-11-17_
