@@ -545,6 +545,12 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 <dialog id="pwrdlg" style="max-width:420px"><div class="wt" style="margin:-22px -22px 18px"><span><i>■</i> ZASILANIE</span><span class="wr">SYSTEM</span></div>
   <div class="sub" style="margin-bottom:14px">Wybierz, co zrobić z maszyną. Każdą akcję trzeba potwierdzić.</div>
   <div style="display:grid;gap:8px"><button class="btn r din" id="pwr-off">WYŁĄCZ MASZYNĘ</button><button class="btn din" id="pwr-re">URUCHOM PONOWNIE</button><button class="btn g din" data-close>ANULUJ</button></div></dialog>
+<dialog id="promptdlg" style="max-width:560px"><div class="wt" style="margin:-22px -22px 16px"><span><i style="color:#F0A04B">■</i> AKCJA WYMAGANA · MASZYNA CZEKA</span><span class="wr" id="prcode"></span></div>
+  <h3 class="din" id="prtitle" style="margin:0 0 8px;letter-spacing:.1em;color:#F0A04B;font-size:24px"></h3>
+  <div id="prtext" style="font-size:17px;color:#FFFFFF;line-height:1.45;margin-bottom:10px"></div>
+  <div id="prhelpw" class="hide"><div class="sub" style="letter-spacing:.14em;font-size:11px;margin:12px 0 4px">CO ZROBIĆ</div><div id="prhelp" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div></div>
+  <div id="prbtns" class="acts" style="margin-top:18px"></div>
+  <div style="text-align:right;margin-top:8px"><button class="lnk" id="prhide" type="button">Ukryj – zapytam na ekranie maszyny</button></div></dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
 <dialog id="opdlg" style="max-width:520px"><div class="wt" style="margin:-22px -22px 18px"><span><i>■</i> CREW SIGN-IN</span><span class="wr">LOCAL NETWORK ONLY</span></div><h3 class="din" id="lgt" style="margin:0 0 6px;letter-spacing:.14em;font-size:30px">[r]evo PANEL</h3>
@@ -941,6 +947,30 @@ function notify(title,body,ok){beep(ok);toast(title+" – "+body);navigator.vibr
 function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
     if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),true);else if(ps==="error")notify("Błąd druku",f.replace(/\.gcode$/,""),false);else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),false)}
   if(lastPs==="printing"&&ps==="paused")notify("Druk wstrzymany","sprawdź maszynę",false);lastPs=ps}
+// pytanie z makra (action:prompt, np. REVO-0101 – plik dla innej dyszy): to samo okno co na ekranie maszyny,
+// odpowiedź (przyciski z makra) wysyłana do maszyny; okno znika, gdy maszyna zamknie pytanie (prompt_end)
+let PR_KEY="",PR_DONE="",KODY=null;
+async function kodHelp(code){try{KODY=KODY||(await (await fetch("kody.json",{cache:"no-cache"})).json()).kody||[];
+  const k=KODY.find(x=>x.kod===code);return k?(LANG==="en"?k.rozwiazanie_en:k.rozwiazanie_pl)||"":""}catch(e){return""}}
+async function tickPrompt(){if(typeof SES==="undefined"||!SES)return;let g;try{g=(await j("/server/gcode_store?count=80")).result.gcode_store}catch(e){return}
+  const L=g.filter(x=>x.type==="response").map(x=>({t:x.time,m:x.message.replace(/^\/\/ ?/,"")}));
+  let b=-1;for(let i=L.length-1;i>=0;i--)if(/^action:prompt_begin/.test(L[i].m)){b=i;break}
+  const close=()=>{if($("promptdlg").open)$("promptdlg").close()};
+  if(b<0){close();return}
+  const rest=L.slice(b);if(rest.some(x=>/^action:prompt_end/.test(x.m))){close();return}
+  if(!rest.some(x=>/^action:prompt_show/.test(x.m)))return;
+  const key=String(L[b].t);if(key===PR_DONE||(key===PR_KEY&&$("promptdlg").open))return;
+  PR_KEY=key;const head=L[b].m.replace(/^action:prompt_begin\s*/,""),m=/^(REVO-\d{4})\s*·\s*(.*)$/.exec(head);
+  const code=m?m[1]:"",title=m?m[2]:head,text=(rest.find(x=>/^action:prompt_text /.test(x.m))||{m:""}).m.replace(/^action:prompt_text /,"");
+  const btns=rest.filter(x=>/^action:prompt_(footer_)?button /.test(x.m)).map(x=>{const [n,gcode,st]=x.m.replace(/^action:prompt_(footer_)?button /,"").split("|");return{n,g:gcode||n,st:st||""}});
+  $("prcode").innerHTML=code?`<a class="din" href="https://revo3d.pl/kody-bledow/#${code}" target="_blank" rel="noopener" style="color:#F0A04B">${code}</a>`:"";
+  $("prtitle").textContent=tr(title).toUpperCase();$("prtext").textContent=tr(text);
+  const help=code?await kodHelp(code):"";$("prhelp").textContent=help;$("prhelpw").classList.toggle("hide",!help);
+  $("prbtns").innerHTML=btns.map((x,i)=>`<button class="btn din ${x.st==="error"?"r":x.st==="primary"?"":"g"}" data-pr="${i}" type="button">${esc(tr(x.n).toUpperCase())}</button>`).join("");
+  $("prbtns").querySelectorAll("[data-pr]").forEach(el=>el.onclick=()=>{const x=btns[+el.dataset.pr];PR_DONE=key;$("promptdlg").close();gc(x.g);toast(tr("Wysłano odpowiedź: ")+tr(x.n))});
+  $("prhide").onclick=()=>{PR_DONE=key;$("promptdlg").close()};
+  if(!$("promptdlg").open)$("promptdlg").showModal();notify(code||"Maszyna pyta",tr(title),false)}
+setInterval(tickPrompt,2000);setTimeout(tickPrompt,1500);
 // kolejka wydruków: różne pliki po kolei. Belt: pas wysuwa wydruk między nimi (REVO_SERIA_PRZERWA).
 // Stół: kolejka staje po każdym wydruku i czeka, aż klient potwierdzi, że stół jest pusty.
 let Q={queued_jobs:[],queue_state:"ready"};

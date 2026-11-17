@@ -458,6 +458,14 @@ E.update({
 "– dotknij, żeby przejść do testu": "– tap to go to the test",
 "Wpisz numer licencji na ekranie drukarki: Menu → Więcej → Licencja.": "Enter the licence number on the printer screen: Menu → More → Licence."
 })
+# --- pytanie maszyny (action:prompt) w Revo Panel ---
+E.update({
+"AKCJA WYMAGANA · MASZYNA CZEKA": "ACTION REQUIRED · THE MACHINE IS WAITING",
+"CO ZROBIĆ": "WHAT TO DO",
+"Ukryj – zapytam na ekranie maszyny": "Hide – I will answer on the machine screen",
+"Wysłano odpowiedź: ": "Answer sent: ",
+"Maszyna pyta": "The machine asks",
+})
 # --- przycisk zasilania w nagłówku Revo Panel ---
 E.update({
 "Zasilanie": "Power",

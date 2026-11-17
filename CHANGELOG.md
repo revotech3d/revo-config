@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.71 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel shows questions from the machine** – e.g. REVO-0101 "File prepared for nozzle 0.4 – Installed nozzle is 0.6. Print anyway?": the same window as on the machine screen (code, question, what to do) with the answers; the answer goes to the machine. The window closes by itself when the question is answered on the machine.
+- Machine screen 1.4.65–1.4.67: the question stays on the screen when a print pauses, messages stay until tapped, questions in the Revo OS look.
+
 ## Revo OS 1.4.70 (all machines)
 
 _2026-11-16_
