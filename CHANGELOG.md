@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.92 (all machines)
+
+_2026-11-17_
+
+### New
+- **Revo Panel: filament against the Belt series** – the print bar shows FILAMENT x % and whether the spool lasts to the end of the series ("enough for the rest"), or how many pieces / plates / metres it covers and when to change the spool (highlighted). With no quantity limit (∞): how many pieces / plates / metres the loaded spool is enough for and when it runs out. Based on the spool kept by the Revo agent and the filament per unit from the file.
+
 ## Revo OS 1.4.91 (all machines)
 
 _2026-11-17_
