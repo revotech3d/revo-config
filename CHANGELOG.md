@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.84 (all machines)
+
+_2026-11-17_
+
+### New
+- **Belt mode in the Revo Panel print bar** – during a belt print: the mode (SEQUENTIAL, PLATES, LONG PARTS, ENDLESS, FIXED BED), which piece / plate / segment is printing out of how many (e.g. PIECE 4 / 10), how many are done, the measured time per piece and when the series will be ready; Endless shows the metres printed.
+
 ## Revo OS 1.4.83 (all machines)
 
 _2026-11-17_
