@@ -9,6 +9,14 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.94 (all machines)
+
+_2026-11-17_
+
+### Fixes
+- **Revo Panel, Belt series: percent and REMAINING** – the panel took them from the file position, which means nothing when the file repeats one piece (e.g. piece 9 / 9 showed 20 % and 3 h 38 min left). Now they come from the pieces: done + the current one against the quantity, and the measured time per piece. With no limit (∞): SPOOL x % and the time until the spool is empty.
+- **Revo Panel: the stage after PRINTING** only shows start steps – a leftover filament sensor message (Runout Detected) no longer sticks there.
+
 ## Revo OS 1.4.93 (all machines)
 
 _2026-11-17_

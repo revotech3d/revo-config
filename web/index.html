@@ -705,12 +705,14 @@ async function tick(){
     $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300,s.extruder?.power);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120,s.heater_bed?.power);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;$("b-light").textContent="OŚWIETLENIE: "+(lightOn?"WŁĄCZONE":"WYŁĄCZONE")}else $("b-light").classList.add("hide");
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";stateAlert(ps,s);watchJob(ps,f);
-    const stg=(s.display_status&&s.display_status.message||"").trim();$("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active&&stg?tr("DRUKUJE")+" · ▸ "+stg.toUpperCase():active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
+    const stg=(s.display_status&&s.display_status.message||"").trim();$("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active&&stg&&SEQ.some(x=>x[1].test(stg))?tr("DRUKUJE")+" · ▸ "+stg.toUpperCase():active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
     seqLive(stg,ps,s);
-    $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";$("jobpct").textContent=f?Math.floor(progress*100)+"%":"";
+    $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";
+    const bp=active?beltProg(s["gcode_macro FLAT_BELT"],s.print_stats,f):null;if(bp)progress=bp.p;
+    $("jobpct").textContent=bp?bp.txt:f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";beltLive(s["gcode_macro FLAT_BELT"],active,s.print_stats);spdLive(s.gcode_move,active);
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
-    const est=meta[f+"#m"]?.estimated_time;$("left").textContent=active?(progress>0.02&&dur?fmt(dur/progress-dur):est?fmt(est-dur):"–"):"–";
+    const est=meta[f+"#m"]?.estimated_time;$("left").textContent=active?(bp?bp.left:progress>0.02&&dur?fmt(dur/progress-dur):est?fmt(est-dur):"–"):"–";
     const inf=s.print_stats.info||{};$("layer").textContent=active&&inf.current_layer!=null?`${inf.current_layer} / ${inf.total_layer??"?"}`:"–";
     $("b-pause").classList.toggle("hide",ps!=="printing");$("b-resume").classList.toggle("hide",ps!=="paused");
     $("b-cancel").classList.toggle("hide",!active);$("b-files").classList.toggle("hide",active);
@@ -856,6 +858,15 @@ function beltLive(fb,active,ps){const box=$("sbelt");if(!box)return;const mode=f
   if(SBQ.pending==null)SBQ.val=target;$("sbqv").textContent=sbqTxt(SBQ.val);$("sbqi").classList.toggle("on",!SBQ.val);
   $("sbqf").textContent="STOP AFTER THIS "+one;$("sbqf").disabled=!!fb.finishing}
 let SBQ={val:0,min:1,pending:null,t:null};
+// Belt w pętli: plik powtarza jedną jednostkę, więc pozycja w pliku nic nie znaczy – postęp i czas z jednostek,
+// a bez limitu (∞) z filamentu na szpuli
+function beltProg(fb,ps,f){if(!fb||!fb.loop||!SB_MODE[fb.mode])return null;const done=+fb.done||0,target=+fb.target||0,m=meta[f+"#m"]||{};
+  const per=done>0&&+fb.unit_sum>0?fb.unit_sum/done:m.estimated_time&&+fb.file_units?m.estimated_time/fb.file_units:0;
+  const cur=Math.max(0,(+ps?.print_duration||0)-(+fb.unit_mark||0)),fr=per?Math.min(1,cur/per):0;
+  if(target>0)return{p:Math.min(1,(done+fr)/target),txt:Math.floor(Math.min(1,(done+fr)/target)*100)+"%",left:per?fmt(Math.max(0,(target-done)*per-cur)):"–"};
+  const ug=+m.filament_weight_total&&+fb.file_units?m.filament_weight_total/fb.file_units:0,gl=SZ&&SZ.zostalo_g;
+  if(ug&&gl!=null&&SZ.pelna_g){const l=Math.max(0,Math.min(1,gl/SZ.pelna_g));return{p:l,txt:"SPOOL "+Math.round(l*100)+"%",left:per?"spool ~"+fmt(gl/ug*per):"∞"}}
+  return{p:0,txt:"∞",left:"∞"}}
 // prędkość (M220) i przepływ (M221) druku – jak Fine Tuning na ekranie maszyny
 let SPD={s:100,f:100,hold:0};
 function spdLive(gm,active){$("sspd").classList.toggle("hide",!active);if(!gm||Date.now()<SPD.hold)return;
