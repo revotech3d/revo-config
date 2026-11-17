@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.1 (all machines)
+
+_2026-11-17_
+
+### Fixes
+- **Revon Belt template: Z motors in spreadCycle** – in stealthChop the Z motors overheated. `stealthchop_threshold` is left out: in Kalico 0 still keeps stealthChop at standstill. Applies to new installations; the Revotech Belt got it in printer.cfg.
+
 ## Revo OS 1.5.0 (all machines)
 
 _2026-11-17_
