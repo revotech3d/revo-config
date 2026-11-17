@@ -594,13 +594,25 @@ const enc=p=>p.split("/").map(encodeURIComponent).join("/");
 const fmt=s=>{if(s==null||isNaN(s)||s<0)return"–";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
 // skąd plik: nagłówek G-code (Moonraker: slicer) – [r]evo Slicer, Orca Slicer albo inny
 const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"?"[r]evo Slicer":n==="orcaslicer"?"Orca Slicer":m?"⛔ "+(m.slicer||"unknown slicer")+" – will not print":""};
-// Kontrola połączenia: każde zapytanie ma limit czasu; gdy maszyna nie odpowiada >8 s – pasek „łączę ponownie”,
-// a po powrocie strona sama się odświeża (np. po restarcie maszyny), żeby nikt nie czekał na nieaktualny obraz.
-let LAST_OK=Date.now(),CONN_DOWN=false;
-setInterval(()=>{if(document.hidden||typeof SES==="undefined"||!SES){LAST_OK=Date.now();return}
-  const down=Date.now()-LAST_OK>8000,b=$("connbar");if(!b)return;
-  if(down&&!CONN_DOWN){CONN_DOWN=true;b.textContent="Brak połączenia z maszyną – łączę ponownie…";b.classList.remove("hide")}
-  else if(!down&&CONN_DOWN){b.textContent="Połączono – odświeżam…";setTimeout(()=>location.reload(),800)}},2000);
+// Kontrola połączenia: każde zapytanie ma limit czasu; gdy maszyna nie odpowiada >8 s – pasek „łączę ponownie”.
+// Po powrocie połączenia dane odświeżają się na miejscu, bez przeładowania strony; przeładowanie tylko wtedy,
+// gdy na maszynie jest nowa wersja panelu (np. po aktualizacji / restarcie maszyny).
+// Karta w tle: zegar w osobnym wątku (niżej) dalej sprawdza maszynę. Powrót do karty, wybudzenie komputera,
+// powrót sieci: od razu nowe zapytanie i 10 s cierpliwości, zanim pasek się pokaże (sieć po uśpieniu wstaje kilka sekund).
+let LAST_OK=Date.now(),CONN_DOWN=false,GRACE=0,PANEL_VER=null;
+const panelVer=()=>fetch("index.html",{method:"HEAD",cache:"no-store",signal:AbortSignal.timeout(5000)}).then(r=>r.headers.get("etag")||r.headers.get("last-modified")||"").catch(()=>null);
+panelVer().then(v=>PANEL_VER=v);
+function refreshAll(){try{tick();tickPrompt();tickQueue();quick();if(!$("t-pliki").classList.contains("hide"))loadFiles()}catch(e){}}
+function wake(){GRACE=Date.now()+10000;LAST_OK=Math.max(LAST_OK,Date.now()-1000);if(typeof SES!=="undefined"&&SES)refreshAll()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
+["pageshow","online","focus","resume"].forEach(ev=>(ev==="resume"?document:window).addEventListener(ev,wake));
+async function connCheck(){if(typeof SES==="undefined"||!SES){LAST_OK=Date.now();return}
+  const down=Date.now()-LAST_OK>8000&&Date.now()>GRACE,b=$("connbar");if(!b)return;
+  if(down&&!CONN_DOWN){CONN_DOWN=true;b.textContent=tr("Brak połączenia z maszyną – łączę ponownie…");b.classList.remove("hide")}
+  else if(!down&&CONN_DOWN){CONN_DOWN=false;const v=await panelVer();
+    if(v&&PANEL_VER&&v!==PANEL_VER){b.textContent=tr("Nowa wersja panelu – odświeżam…");setTimeout(()=>location.reload(),800);return}
+    b.textContent=tr("Połączono");setTimeout(()=>{if(!CONN_DOWN)b.classList.add("hide")},1200);refreshAll()}}
+setInterval(()=>{if(!document.hidden)connCheck()},2000);
 // Kody błędów Revo (REVO-0101…): kod jako link do instrukcji naprawy, tytuł osobno (tłumaczy się słownikiem)
 const kodLink=t=>{const m=/^(REVO-\d{4}) · ([\s\S]*)$/.exec(t||"");return m?`<a class="din" href="https://revo3d.pl/kody-bledow/#${m[1]}" target="_blank" rel="noopener" style="color:#5BA8FF">${m[1]}</a> · <span>${esc(m[2])}</span>`:esc(t)};
 async function j(u,o){let r;try{r=await fetch(u,{...(o||{}),signal:o?.signal||(o?.method&&o.method!=="GET"?undefined:AbortSignal.timeout(10000))})}
@@ -964,7 +976,7 @@ function sndRemind(){if(SND_KIND&&$("promptdlg").open&&Date.now()-SND_AT>60000){
 // karta w tle: przeglądarka zwalnia zegary strony nawet do raz na minutę; zegar w osobnym wątku (Worker) nie jest tak zwalniany,
 // więc stan maszyny, okna i dźwięki przychodzą od razu także wtedy, gdy panel jest w innej karcie
 try{const wk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),2000)"],{type:"text/javascript"})));
-  wk.onmessage=()=>{sndRemind();if(!document.hidden||typeof SES==="undefined"||!SES)return;tick();tickPrompt()}}catch(e){setInterval(sndRemind,2000)}
+  wk.onmessage=()=>{sndRemind();if(!document.hidden||typeof SES==="undefined"||!SES)return;tick();tickPrompt();connCheck()}}catch(e){setInterval(sndRemind,2000)}
 function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
     if(ps==="complete")notify("Druk zakończony",f.replace(/\.gcode$/,""),"done");else if(ps==="cancelled")notify("Druk anulowany",f.replace(/\.gcode$/,""),"cancel")}
   lastPs=ps}

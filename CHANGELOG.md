@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.4.75 (all machines)
+
+_2026-11-17_
+
+### Changes
+- **Revo Panel keeps the connection in a background tab** – it checks the machine every 2 s also when its tab is in the background.
+- **No more "reconnecting" after returning to the tab or waking the computer** – the panel asks the machine at once and waits 10 s for the network before it shows the bar.
+- **After a reconnect the data refreshes in place, without reloading the page**; the page reloads only when the machine has a new panel version.
+
 ## Revo OS 1.4.74 (all machines)
 
 _2026-11-17_
