@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.5 (all machines)
+
+_2026-11-20_
+
+### New
+- **Inline filament dryer** – a heated chamber the filament passes through right before the extruder. PRINT_START sets its temperature from the material sent by [r]evo Slicer (PLA 45, PETG 60, ABS/ASA 70, PA/PC 80, TPU 50 °C; a family such as PA-CF uses its base; an unknown material is not dried), never above the heater's limit minus 5 °C. It keeps heating after the print (the next one usually uses the same spool) and turns off after 10 min without printing. By hand: `REVO_DRYER MATERIAL=PETG`, `TEMP=60` or `OFF=1`. Needs a `[heater_generic]` and `dryer` in `_REVO_CFG`; without them nothing happens.
+- **Chamber air: filter, cold air in, warm air out** – PRINT_START picks the mode for the material: PLA, PETG, TPU and PVA keep the chamber below their limit (35–45 °C) with intake and exhaust fans that ramp up smoothly above it (full speed 5 °C over); ABS, ASA, PC, PA and PP keep the warm chamber with intake and exhaust off and the HEPA + carbon filter on; anything else runs the filter at 50 % and cools only above 50 °C. After the print the filter cleans the air for 10 more minutes, then everything turns off. By hand: `REVO_AIR MATERIAL=PLA` or `OFF=1`. Fans that are not configured are skipped.
+- Machine templates: PRINT_START calls both, and commented blocks show the dryer heater and the three fans to fill in after fitting.
+
 ## Revo OS 1.5.4 (all machines)
 
 _2026-11-19_

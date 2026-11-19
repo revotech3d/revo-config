@@ -661,3 +661,71 @@ def test_orbita_collects_tmc_warnings_and_evaluates():
     p["gcode_macro _REVO_ORBITA"]["tmc"] = {"stepper_z:otpw": 1}
     out = MACROS["_REVO_ORBITA_EVAL"].render(printer=p, params={"PROBE": "1"})
     assert "WYNIK=problem" in out and "stepper_z:otpw" in out
+
+
+# ---------- suszarka przelotowa ----------
+def _dryer_printer(installed=True, target=0.0, state="standby", idle=0):
+    p = printer(state=state)
+    p["gcode_macro _REVO_CFG"]["dryer"] = "filament_dryer" if installed else ""
+    p["gcode_macro _REVO_DRYER"].update(idle=idle)
+    if installed:
+        p["configfile"]["settings"]["heater_generic filament_dryer"] = {"max_temp": 95.0}
+        p["heater_generic filament_dryer"] = {"target": target, "temperature": 30.0}
+    return p
+
+
+def test_dryer_heats_for_the_material_and_its_family():
+    out = MACROS["REVO_DRYER"].render(printer=_dryer_printer(), params={"MATERIAL": "PETG"})
+    assert "SET_HEATER_TEMPERATURE HEATER=filament_dryer TARGET=60" in out
+    out = MACROS["REVO_DRYER"].render(printer=_dryer_printer(), params={"MATERIAL": "pa-cf"})
+    assert "TARGET=80" in out
+    out = MACROS["REVO_DRYER"].render(printer=_dryer_printer(), params={"MATERIAL": "PEEK"})
+    assert "TARGET=0" in out and "no drying set for PEEK" in out
+    out = MACROS["REVO_DRYER"].render(printer=_dryer_printer(), params={"TEMP": "120"})
+    assert "TARGET=90.0" in out  # nigdy powyżej max_temp - 5
+
+
+def test_dryer_does_nothing_without_one():
+    assert "not installed" in MACROS["REVO_DRYER"].render(printer=_dryer_printer(False), params={"MATERIAL": "PLA"})
+    assert "REVO_DRYER" not in MACROS["_REVO_DRYER_START"].render(printer=_dryer_printer(False), params={"MATERIAL": "PLA"})
+    assert 'REVO_DRYER MATERIAL="PLA"' in MACROS["_REVO_DRYER_START"].render(printer=_dryer_printer(), params={"MATERIAL": "PLA"})
+
+
+def test_dryer_turns_off_after_ten_idle_minutes():
+    out = MACROS["_REVO_DRYER_WATCH"].render(printer=_dryer_printer(target=60, idle=3), params={})
+    assert "VARIABLE=idle VALUE=4" in out and "TARGET=0" not in out
+    out = MACROS["_REVO_DRYER_WATCH"].render(printer=_dryer_printer(target=60, idle=9), params={})
+    assert "TARGET=0" in out
+    out = MACROS["_REVO_DRYER_WATCH"].render(printer=_dryer_printer(target=60, idle=9, state="printing"), params={})
+    assert "TARGET=0" not in out and "VALUE=0" in out
+
+
+# ---------- powietrze w komorze ----------
+def _air_printer(mode="", limit=0, after=0, chamber=40.0, state="printing"):
+    p = printer(state=state)
+    p["gcode_macro _REVO_CFG"].update(air_filter="air_filter", air_exhaust="air_exhaust", air_intake="air_intake")
+    p["gcode_macro _REVO_AIR"].update(mode=mode, limit=limit, after=after)
+    p["temperature_sensor chamber"] = {"temperature": chamber}
+    return p
+
+
+def test_air_modes_by_material():
+    out = MACROS["REVO_AIR"].render(printer=_air_printer(), params={"MATERIAL": "PLA"})
+    assert values(out, "mode") == ["cool"] and values(out, "limit") == [35] and "keep below 35" in out
+    out = MACROS["REVO_AIR"].render(printer=_air_printer(), params={"MATERIAL": "ASA"})
+    assert values(out, "mode") == ["warm"] and "FAN=air_filter SPEED=1.0" in out and "FAN=air_exhaust SPEED=0" in out
+    out = MACROS["REVO_AIR"].render(printer=_air_printer(), params={"MATERIAL": "PA-CF"})
+    assert values(out, "mode") == ["warm"]
+    out = MACROS["REVO_AIR"].render(printer=_air_printer(), params={"MATERIAL": "PEEK"})
+    assert values(out, "mode") == ["mixed"] and "FAN=air_filter SPEED=0.5" in out
+
+
+def test_air_watch_cools_proportionally_and_purges_after_print():
+    out = MACROS["_REVO_AIR_WATCH"].render(printer=_air_printer("cool", 35, chamber=37.5), params={})
+    assert "FAN=air_exhaust SPEED=0.5" in out and "FAN=air_intake SPEED=0.5" in out
+    out = MACROS["_REVO_AIR_WATCH"].render(printer=_air_printer("cool", 35, chamber=30), params={})
+    assert "FAN=air_exhaust SPEED=0" in out
+    out = MACROS["_REVO_AIR_WATCH"].render(printer=_air_printer("warm", state="standby"), params={})
+    assert "FAN=air_filter SPEED=1" in out and "VARIABLE=after VALUE=1" in out
+    out = MACROS["_REVO_AIR_WATCH"].render(printer=_air_printer("warm", after=59, state="standby"), params={})
+    assert "REVO_AIR OFF=1" in out
