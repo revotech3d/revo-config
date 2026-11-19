@@ -267,7 +267,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 .fth{position:relative;width:64px;height:56px;background:#070B0F;border:1px solid var(--line);display:block}.fth img{width:100%;height:100%;object-fit:contain;display:block}
 .fth em{position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#33495A;box-shadow:0 0 0 2px #0B1219}
 .temps.hx{flex-wrap:nowrap;gap:clamp(4px,1.5vw,16px)}.temps.hx>div{width:clamp(150px,30%,220px)}.temps.hx b{font-size:clamp(28px,2.6vw,40px)}
-#adv .btn{height:auto;min-height:44px;padding:6px 10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}#t-historia{overflow-x:hidden}
+#adv .btn{height:auto;min-height:44px;padding:6px 10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}#t-historia{overflow-x:hidden}.fmlist{display:grid;gap:8px}.fm{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.fm b{display:block;letter-spacing:.06em}.fm .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:6px}.fm .bar i{display:block;height:100%;background:var(--ok)}.fm.off{opacity:.55}@media(max-width:700px){.fm{grid-template-columns:1fr 1fr}}
 @media(max-width:1100px){.odash>*{min-height:0}#w-schem{min-height:700px}.mach{width:min(400px,80%)}}
 @media(max-width:1250px) and (min-width:701px){.odash{grid-template-columns:minmax(0,1fr) 340px!important;height:auto!important}#w-schem{min-height:720px}#w-status{grid-column:1/-1;order:3}.stl{flex-direction:row;flex-wrap:wrap}.stl .it{flex:1 1 200px}.okon{grid-template-columns:1fr!important;height:auto!important}.okon #log{height:60vh!important}}
 @media(max-width:700px){main{padding:12px 8px 96px}header{margin:-12px -8px 0}.odash,.ofiles,.ohist,.omot,.okon,.osvc,#t-mapa.grid,#t-filament.grid,#lib{grid-template-columns:minmax(0,1fr)!important;height:auto!important}
@@ -296,7 +296,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span>
       <button id="opchip" class="pill din hide" style="cursor:pointer;background:transparent;color:#C9CDD2" title="Operator"></button>
 </div>
-    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
+    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="farma">Farma</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
     <button id="sndon" class="lmsg hide" type="button" style="--c:#F0A04B" title="Kliknij, żeby panel mógł grać dźwięki – też w karcie w tle"><i>■</i><span>DŹWIĘK WYŁĄCZONY · KLIKNIJ</span></button>
     <button id="lastmsg" class="lmsg hide" type="button" title=""><i>■</i><time></time><span></span></button>
     <button id="b-mute" class="pwr" type="button" title="Wycisz dźwięki" aria-label="Wycisz dźwięki" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
@@ -388,6 +388,20 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
         <div class="pfc" id="pfc"><div class="empty">Select a file from the library.</div></div>
         <div class="tbtn" style="grid-template-columns:120px 1fr"><button class="btn g din" id="pfq" disabled>+ QUEUE</button><button class="btn din" id="pfgo" disabled>▸ LAUNCH PRINT</button></div></section>
     </div>
+  </section>
+  <section id="t-farma" class="col hide">
+    <section class="win"><div class="wt"><span><i>■</i> FLEET · REVON MACHINES IN THIS NETWORK</span><span class="wr" id="fmsum"></span></div>
+      <div id="fmlist" class="fmlist"><div class="empty">Loading…</div></div>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px">
+        <button class="btn g din" id="fmref">REFRESH</button>
+        <button class="btn g din" id="fmscan">SEARCH THE NETWORK</button>
+        <input id="fmaddr" placeholder="IP address, e.g. 192.168.0.41" style="flex:1;min-width:180px">
+        <button class="btn din" id="fmadd">ADD</button>
+      </div>
+      <div id="fmfound"></div>
+      <span class="sub" id="fmmsg"></span>
+      <span class="sub" style="display:block;margin-top:8px">Each machine shows only its public card: number, model, nozzle, state, progress and Revo OS version. Files and controls stay in that machine's own Revo Panel, after login. Adding and removing machines needs the manager.</span>
+    </section>
   </section>
   <section id="t-historia" class="col hide">
     <section class="win"><div class="wt"><span><i>■</i> MISSION LOG · LAST 24 H</span><span class="wr" id="mlnow"></span></div>
@@ -658,7 +672,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";cle
 function ask(title,body,fn){$("asky").classList.remove("hide");$("askt").textContent=title;$("askb").innerHTML=body;$("asky").onclick=()=>{$("ask").close();fn()};$("ask").showModal()}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function tab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
-  ["pulpit","pliki","historia","ruch","filament","mapa","konsola","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="mapa")loadMesh();if(t==="historia")loadHist();if(t==="info")loadTools();if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
+  ["pulpit","pliki","historia","ruch","filament","mapa","konsola","farma","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="farma")loadFarma();if(t==="mapa")loadMesh();if(t==="historia")loadHist();if(t==="info")loadTools();if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $("b-files").onclick=()=>tab("pliki");
 
@@ -1335,6 +1349,25 @@ $("admin").onclick=()=>$("dlg").showModal();
 $("yes").onclick=async()=>{try{await fetch("/revo/logowanie",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"panel-www",user:navigator.userAgent.slice(0,60)})})}catch(e){}
   location.href=location.protocol+"//"+location.hostname+":8088/"};
 sesStan().then(st=>{SES=st&&st.zalogowany;drawOps();if(!SES){showLogin();return}licLoad();loadCfg().then(tick);setInterval(tick,2000)});
+// ---------- Farma: maszyny Revon klienta w tej sieci (wizytówki z agentów, bez danych klienta) ----------
+const FM_ST={gotowa:["READY","var(--ok)"],drukowanie:["PRINTING","var(--svc)"],nagrzewanie:["HEATING","#E0A33A"],pauza:["PAUSED","#E0A33A"],blad:["ERROR","var(--err)"],start:["STARTING","var(--muted)"],wylaczona:["OFF","var(--muted)"]};
+const FM_MOD={belt:"Revon Belt","600x600x600":"Revon 600×600×600","600x600x400":"Revon 600×600×400","1200x600x500":"Revon 1200×600×500"};
+let FM=[];
+function fmRow(m){if(m.offline)return `<div class="fm off"><span><b class="din">${esc(m.adres)}</b><span class="sub">not responding</span></span><span></span><span></span><button class="btn g din" data-fmdel="${esc(m.adres)}">REMOVE</button></div>`;
+  const[st,col]=FM_ST[m.state]||[String(m.state||"?").toUpperCase(),"var(--muted)"],pr=m.state==="drukowanie"||m.state==="pauza";
+  return `<div class="fm"><span><b class="din">${esc(m.machine_id)}</b><span class="sub">${esc(FM_MOD[m.model]||m.model||"Revon")}${m.dysza?` · ${esc(m.dysza)} mm`:""}</span></span>
+    <span><b class="din" style="color:${col}">${st}</b><span class="sub">Revo OS ${esc(m.revo_os||"?")}</span></span>
+    <span>${pr?`<span class="sub">${m.postep||0}%</span><div class="bar"><i style="width:${Math.min(100,m.postep||0)}%"></i></div>`:""}</span>
+    ${m.ja?`<span class="sub din">THIS MACHINE</span>`:`<span class="row" style="gap:6px"><a class="btn din" href="http://${esc(m.adres)}/" target="_blank" rel="noopener">OPEN</a><button class="btn g din" data-fmdel="${esc(m.adres)}">REMOVE</button></span>`}</div>`}
+async function loadFarma(){try{const d=await j("/revo/farma");FM=d.maszyny||[];const on=FM.filter(m=>!m.offline),pr=on.filter(m=>m.state==="drukowanie").length;
+  $("fmsum").textContent=`${on.length} ONLINE · ${pr} PRINTING`;$("fmlist").innerHTML=FM.map(fmRow).join("");
+  $("fmlist").querySelectorAll("[data-fmdel]").forEach(b=>b.onclick=()=>fmSave(FM.filter(m=>!m.ja&&m.adres!==b.dataset.fmdel).map(m=>m.adres)))}catch(e){$("fmlist").innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+async function fmSave(adresy){$("fmmsg").textContent="";try{await j("/revo/farma/zapisz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({adresy})});$("fmfound").innerHTML="";loadFarma()}catch(e){$("fmmsg").textContent=e.message}}
+$("fmref").onclick=loadFarma;
+$("fmadd").onclick=()=>{const a=$("fmaddr").value.trim();if(a){$("fmaddr").value="";fmSave(FM.filter(m=>!m.ja).map(m=>m.adres).concat(a))}};
+$("fmscan").onclick=async()=>{$("fmfound").innerHTML='<div class="empty">Searching the network (up to 30 s)…</div>';try{const d=await j("/revo/farma/szukaj",{signal:AbortSignal.timeout(60000)});const f=d.znalezione||[];
+  $("fmfound").innerHTML=f.length?`<div class="sub" style="margin:10px 0 6px">FOUND</div><div class="fmlist">`+f.map(m=>`<div class="fm"><span><b class="din">${esc(m.machine_id)}</b><span class="sub">${esc(m.adres)}</span></span><span class="sub">${esc(FM_MOD[m.model]||m.model||"")}</span><span></span><button class="btn din" data-fmadd="${esc(m.adres)}">ADD</button></div>`).join("")+"</div>":'<div class="empty">No other Revon machines found in this network.</div>';
+  $("fmfound").querySelectorAll("[data-fmadd]").forEach(b=>b.onclick=()=>fmSave(FM.filter(m=>!m.ja).map(m=>m.adres).concat(b.dataset.fmadd)))}catch(e){$("fmfound").innerHTML=`<div class="empty">${esc(e.message)}</div>`}};
 // ---------- Test maszyny (stan z makra _REVO_TEST; ta sama logika co na ekranie) ----------
 const T_ACT=["run","ask","reason","repeat"],T_REASONS=["Nie rusza","Zły kierunek","Hałas / drgania","Inne"];let tKey=null,tT0=Date.now(),tSig="";
 function tEta(plan,st,el){if(st<0||st>=plan.length)return 0;return Math.max(5,plan[st][5]-el)+plan.slice(st+1).reduce((a,s)=>a+s[5],0)}
@@ -1367,7 +1400,7 @@ function diagHtml(d){if(!d||!d.kontrole)return"";const C={ok:"var(--ok)",uwaga:"
 </script>
 <script>
 // OrionUI: ikony dolnego menu i heksagony z kropek
-(()=>{const I={pulpit:"M3 12l9-8 9 8M5 10v10h14V10",pliki:"M6 3h8l4 4v14H6zM14 3v4h4",historia:"M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18",ruch:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3",filament:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",mapa:"M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",konsola:"M4 5h16v14H4zM7 9l3 3-3 3M12 15h5",biblioteka:"M4 4h6v16H4zM10 4h6v16h-6zM16 6l4 1-3 14-4-1",info:"M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-2 2-3-3z"};
+(()=>{const I={pulpit:"M3 12l9-8 9 8M5 10v10h14V10",pliki:"M6 3h8l4 4v14H6zM14 3v4h4",historia:"M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18",ruch:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3",filament:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",mapa:"M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",konsola:"M4 5h16v14H4zM7 9l3 3-3 3M12 15h5",farma:"M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v4H3zM14 15h7v4h-7z",biblioteka:"M4 4h6v16H4zM10 4h6v16h-6zM16 6l4 1-3 14-4-1",info:"M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-2 2-3-3z"};
 document.querySelectorAll("nav.tabs button[data-t]").forEach(b=>{const d=I[b.dataset.t];if(d)b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>')});
 const N=44;
 document.querySelectorAll("#hexy>div").forEach(c=>{const w=c.clientWidth||150,h=122,P=[[w*.22,3],[w*.78,3],[w-3,h/2],[w*.78,h-3],[w*.22,h-3],[3,h/2],[w*.22,3]];let L=[],T=0;for(let i=0;i<6;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);L.push(l);T+=l}

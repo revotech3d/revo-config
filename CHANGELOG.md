@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.6 (all machines)
+
+_2026-11-20_
+
+### New
+- **Revo Panel → Fleet** – all the client's Revon machines in this network in one view: number, model, nozzle, state (ready, printing with progress, paused, error) and Revo OS version, with OPEN to go to that machine's own Revo Panel. SEARCH THE NETWORK finds Revon machines in the local network; the manager adds or removes them (or types an IP address). Only each machine's public card is shown – files and controls stay behind that machine's login. Needs Revo agent 1.9.38.
+
 ## Revo OS 1.5.5 (all machines)
 
 _2026-11-20_
