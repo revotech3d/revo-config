@@ -84,6 +84,7 @@ def tp(step=0, faza="run", plan=None, cfg=None, **kw):
     p["query_endstops"] = {"last_query": {"x": 1, "y": 0}}
     p["webhooks"] = {"state": "ready"}
     p["configfile"]["settings"].update({"stepper_x": {"endstop_pin": "^PG6"}, "stepper_y": {"endstop_pin": "^PG9"}})
+    p["toolhead"].update({"axis_minimum": {"x": 0, "y": 0, "z": 0}, "axis_maximum": {"x": 351, "y": 351, "z": 300}})
     return p
 
 
@@ -129,6 +130,9 @@ def test_each_step_kind():
     assert "revo_selftest_live" in out["Thermistors"]
     assert "G1 E25.0 F150" in out["Extrude 50 mm"]
     assert "_REVO_TEST_FINISH" in MACROS["_REVO_TEST_STEP"].render(printer=tp(len(plan), plan=plan), params={})
+    o = lines(out["ORBITA load test"])
+    assert o.count("PROBE") == 2 and "REVO_TEST_ORBITA HOME=0" in o and o[-1] == "_REVO_ORBITA_EVAL PROBE=1"
+    assert o.index("_REVO_ORBITA_MARK") < o.index("REVO_TEST_ORBITA HOME=0") < len(o) - 2
 
 
 def test_ask_sets_phase_and_question():
@@ -632,3 +636,28 @@ def test_orbita_refuses_while_printing_and_without_arcs():
     del p["configfile"]["settings"]["gcode_arcs"]
     with pytest.raises(Exception):
         MACROS["REVO_TEST_ORBITA"].render(printer=p, params={})
+
+
+def test_selftest_ends_with_orbita_and_motor_temperature():
+    plan, _ = full_plan()
+    assert [p[0] for p in plan[-2:]] == ["ORBITA load test", "Motor temperature"]
+    assert plan[-2][1] == "orbita" and plan[-1][1] == "ask" and "belt manoeuvres" in plan[-2][7]
+
+
+def test_orbita_collects_tmc_warnings_and_evaluates():
+    p = printer()
+    p["configfile"]["settings"].update({"tmc5160 stepper_z": {}, "tmc5160 stepper_x": {}, "autotune_tmc stepper_x": {}})
+    p["tmc5160 stepper_z"] = {"drv_status": {"otpw": 1, "cs_actual": 9}}
+    p["tmc5160 stepper_x"] = {"drv_status": None}
+    p["gcode_macro _REVO_ORBITA"] = {"tmc": {"stepper_z:otpw": 2}, "z0": 1.0}
+    assert values(MACROS["_REVO_ORBITA_TMC"].render(printer=p, params={}), "tmc") == [{"stepper_z:otpw": 3}]
+    p["probe"] = {"last_z_result": 1.03}
+    p["gcode_macro _REVO_ORBITA"]["tmc"] = {}
+    out = MACROS["_REVO_ORBITA_EVAL"].render(printer=p, params={"PROBE": "1"})
+    assert "WYNIK=ok" in out and "Z drift 0.03 mm" in out and "no warnings" in out
+    p["probe"] = {"last_z_result": 1.2}
+    assert "WYNIK=problem" in MACROS["_REVO_ORBITA_EVAL"].render(printer=p, params={"PROBE": "1"})
+    p["probe"] = {"last_z_result": 1.0}
+    p["gcode_macro _REVO_ORBITA"]["tmc"] = {"stepper_z:otpw": 1}
+    out = MACROS["_REVO_ORBITA_EVAL"].render(printer=p, params={"PROBE": "1"})
+    assert "WYNIK=problem" in out and "stepper_z:otpw" in out

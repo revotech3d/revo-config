@@ -115,9 +115,14 @@ def test_pause_on_an_unhomed_machine_pauses_without_moving(cfg):
 @pytest.mark.parametrize("cfg", ["belt.cfg", "stol-600x600x600.cfg"])
 def test_print_start_heats_the_bed_before_leveling_and_mesh(cfg):
     out = gcode(macros(cfg)["PRINT_START"].render(printer=state("printing", False), params={"BED": "90", "EXTRUDER": "240"}))
-    i = out.index
+    i = lambda cmd: next(n for n, l in enumerate(out) if l == cmd or l.startswith(cmd + " "))
     assert i("M190 S90") < i("CQGL") < i("BED_MESH_CALIBRATE") < i("M109 S240")
-    assert "M104 S150" in out and "M104 S240" not in out
+    assert i("M104 S150") < i("M190 S90")
+    # Belt (since 1.4.95): the nozzle heats to print temperature during the contactless mesh scan
+    if cfg == "belt.cfg":
+        assert i("CQGL") < i("M104 S240") < i("BED_MESH_CALIBRATE")
+    else:
+        assert "M104 S240" not in out
 
 
 @pytest.mark.parametrize("cfg", ["belt.cfg", "stol-600x600x600.cfg"])

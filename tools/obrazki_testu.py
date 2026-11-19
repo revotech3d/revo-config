@@ -217,6 +217,19 @@ def build(key):
                 c.line([(x + 9 * math.cos(a), 200 + 9 * math.sin(a)), (x + 18 * math.cos(a), 200 + 18 * math.sin(a))], HI, 2)
             c.circ(x, 200, 6, HI, 2, fill=HI)
         return c
+    if key == "orbita":
+        c = base({"head", "gantry", "allz", "mx", "my"})
+        for r in (88, 64, 40):
+            c.d.ellipse([(220 - r) * S, (140 - r * 0.62) * S, (220 + r) * S, (140 + r * 0.62) * S], outline=HI, width=2 * S)
+        c.circ(220 + 88, 140, 5, HI, 2, fill=HI)
+        c.text(220, 274, "ORBITA", HI, 14)
+        return c
+    if key == "temp_motors":
+        c = base({"allz", "mx", "my"})
+        for x, y in list(ZM.values()) + list(MOT.values()):
+            c.circ(x, y, 22, HEAT, 2)
+        c.text(220, 200, "MOTORS WARM,\nNOT HOT", HEAT, 15)
+        return c
     if key == "touch":
         c = C()
         c.rect(150, 30, 290, 270, LINE, 3, r=10)
@@ -229,7 +242,7 @@ def build(key):
 
 KEYS = ["intro", "conn", "temps", "motor_x", "motor_y", "motor_z", "motor_z1", "motor_z2", "motor_z3", "motor_e",
         "belt", "endstop_x", "endstop_y", "home", "move_x", "move_y", "move_z", "qgl", "probe",
-        "heat_nozzle", "heat_bed", "fan_part", "fan_hotend", "extrude", "filament_sensor", "light", "touch"]
+        "heat_nozzle", "heat_bed", "fan_part", "fan_hotend", "extrude", "filament_sensor", "light", "touch", "orbita", "temp_motors"]
 
 if __name__ == "__main__":
     base_out = Path(sys.argv[1] if len(sys.argv) > 1 else "web/test")

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protokół testu maszyny · Revo OS</title>
+<!-- Protokół testu maszyny do wydruku i podpisu (Revo Panel → Test maszyny → PROTOKÓŁ).
+     Dane: wynik testu z makra _REVO_TEST (summary, plan) i stan agenta Revo (/revo/status). Dwujęzyczny PL / EN. -->
+<style>
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(fonts/BarlowSemiCondensed-Medium.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;src:url(fonts/BarlowSemiCondensed-SemiBold.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(fonts/BarlowSemiCondensed-Bold.ttf) format("truetype")}
+:root{--ink:#16181b;--mid:#4a4f56;--dim:#7a8088;--line:#c9cdd2;--soft:#eef0f2;--ok:#1f8a3c;--bad:#c62828;--skip:#a07000}
+*{box-sizing:border-box}
+html,body{margin:0;background:#d7dade;color:var(--ink);font:13px/1.45 "Barlow Semi Condensed",Arial,sans-serif}
+.bar{display:flex;gap:10px;justify-content:center;padding:14px}
+.bar button{font:600 14px "Barlow Semi Condensed",Arial,sans-serif;letter-spacing:.08em;padding:10px 18px;border-radius:6px;border:1px solid #9aa0a8;background:#fff;cursor:pointer}
+.bar button.p{background:#16181b;color:#fff;border-color:#16181b}
+.page{width:210mm;min-height:297mm;margin:0 auto 24px;background:#fff;padding:16mm 16mm 14mm;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:10px}
+header img{height:30px;filter:invert(1)}
+header .co{text-align:right;color:var(--mid);font-size:11px;line-height:1.35}
+h1{font:700 22px/1.1 "Barlow Semi Condensed",Arial,sans-serif;letter-spacing:.06em;margin:14px 0 2px;text-transform:uppercase}
+h1 small{display:block;font-size:13px;font-weight:500;color:var(--dim);letter-spacing:.04em;margin-top:3px}
+h2{font:700 13px "Barlow Semi Condensed",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:16px 0 6px;color:var(--mid)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:4px;margin-top:12px}
+.grid div{padding:7px 9px;border-left:1px solid var(--line)}
+.grid div:first-child{border-left:0}
+.grid span{display:block;font-size:10px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.grid b{font-size:14px}
+.verdict{margin-top:12px;padding:10px 12px;border-radius:4px;font-weight:700;font-size:15px;letter-spacing:.04em}
+.verdict.ok{background:#e6f4ea;color:var(--ok);border:1px solid #9fd3ad}
+.verdict.bad{background:#fdecea;color:var(--bad);border:1px solid #f1a9a3}
+.verdict small{display:block;font-weight:500;font-size:12px;color:var(--mid);letter-spacing:0;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--ink);padding:4px 6px}
+td{border-bottom:1px solid var(--soft);padding:4px 6px;vertical-align:top}
+td.n{width:26px;color:var(--dim);font-variant-numeric:tabular-nums}
+td.s{width:84px;font-weight:700}
+.s-ok{color:var(--ok)}.s-bad{color:var(--bad)}.s-skip{color:var(--skip)}.s-none{color:var(--dim)}
+tr.orb td{background:#f4f6f8}
+.orbita{border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:4px;padding:8px 12px;margin-top:6px}
+.orbita b{font-size:14px;letter-spacing:.04em}
+.notes{border:1px solid var(--line);border-radius:4px;height:22mm;margin-top:4px}
+.decl{font-size:11.5px;color:var(--mid);margin:14px 0 0}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:16mm;margin-top:16mm}
+.sign div{border-top:1px solid var(--ink);padding-top:4px;font-size:11px;color:var(--mid)}
+.sign b{display:block;color:var(--ink);font-size:12px}
+footer{margin-top:10mm;font-size:10px;color:var(--dim);display:flex;justify-content:space-between}
+.keep{break-inside:avoid;page-break-inside:avoid}
+tr{break-inside:avoid}
+.msg{max-width:210mm;margin:30px auto;background:#fff;padding:24px;border-radius:6px;font-size:15px}
+@media print{html,body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;width:auto;min-height:auto;padding:0}@page{size:A4;margin:14mm}}
+@media (max-width:820px){.page{width:auto;min-height:auto;padding:16px}.grid{grid-template-columns:repeat(2,1fr)}.grid div:nth-child(3){border-left:0}}
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" onclick="history.length>1?history.back():window.close()">← WRÓĆ / BACK</button><button type="button" class="p" onclick="window.print()">DRUKUJ / PRINT</button></div>
+<div id="root"><div class="msg">Wczytuję wynik testu… / Loading the test result…</div></div>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PL={"Electronics link":"Łączność elektroniki","Thermistors":"Termistory","Belt drive":"Napęd pasa","Homing X Y Z":"Bazowanie X Y Z",
+  "Belt travel 100 mm":"Przesuw pasa 100 mm","Gantry leveling":"Poziomowanie bramy","Probe repeatability":"Powtarzalność sondy",
+  "Nozzle heating 200°C":"Grzanie dyszy 200°C","Belt heating 60°C":"Grzanie pasa 60°C","Bed heating 60°C":"Grzanie stołu 60°C",
+  "Part cooling fan":"Wentylator chłodzenia modelu","Hotend fan":"Wentylator hotendu","Extrude 50 mm":"Ekstruzja 50 mm",
+  "Filament sensor":"Czujnik filamentu","Lights":"Oświetlenie","Touchscreen":"Ekran dotykowy","ORBITA load test":"Test obciążeniowy ORBITA",
+  "Motor temperature":"Temperatura silników"};
+function plName(n){if(PL[n])return PL[n];let m;
+  const MOT={stepper_x:"A (X/Y)",stepper_y:"B (X/Y)",stepper_x1:"A2 (4WD)",stepper_y1:"B2 (4WD)",stepper_z:"Z przedni lewy",stepper_z1:"Z tylny lewy",stepper_z2:"Z tylny prawy",stepper_z3:"Z przedni prawy",extruder:"ekstrudera"};
+  if((m=n.match(/^Motor (.+)$/)))return "Silnik "+(MOT[m[1]]||m[1]);if((m=n.match(/^Axis move (.)$/)))return "Ruch osi "+m[1];
+  if((m=n.match(/^Sensorless homing (.)$/)))return "Bazowanie bezczujnikowe "+m[1];if((m=n.match(/^Endstop (.)$/)))return "Krańcówka "+m[1];return n}
+function stat(r){const s=String(r||"");if(!s)return["s-none","—","not done"];if(s.startsWith("ok"))return["s-ok","OK",""];
+  if(s.startsWith("pominiety"))return["s-skip","POMINIĘTY","SKIPPED"];return["s-bad","PROBLEM",""]}
+function detail(r){const s=String(r||"");const i=s.indexOf(" · ");return i>=0?s.slice(i+3):""}
+async function j(u){const r=await fetch(u,{credentials:"same-origin"});if(!r.ok)throw new Error(r.status);return r.json()}
+(async()=>{let t={},a={};
+  try{t=(await j("/printer/objects/query?gcode_macro%20_REVO_TEST")).result.status["gcode_macro _REVO_TEST"]||{}}catch(e){}
+  try{a=await j("/revo/status")}catch(e){}
+  const sm=t.summary||{},plan=t.plan||[],res=sm.results||{};
+  if(!sm.total){document.getElementById("root").innerHTML='<div class="msg"><b>Brak wyniku testu.</b> Najpierw przeprowadź test maszyny (Revo Panel → Test maszyny).<br><span style="color:#7a8088">No test result yet. Run the machine test first.</span></div>';return}
+  const names=plan.length?plan.map(p=>p[0]):Object.keys(res);
+  const bad=names.filter(n=>res[n]&&stat(res[n])[1]==="PROBLEM");
+  const done=!sm.stopped&&(sm.done||0)>=(sm.total||0),pass=done&&!bad.length;
+  const sys=a.system||{},belt=String(sys.linia||"").toLowerCase().includes("belt")||names.includes("Belt drive");
+  const now=new Date(),d=now.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric"});
+  const orb=res["ORBITA load test"];
+  const rows=names.map((n,i)=>{const[c,l,l2]=stat(res[n]);return`<tr class="${n==="ORBITA load test"?"orb":""}"><td class="n">${i+1}</td><td>${esc(plName(n))}<br><span style="color:#7a8088">${esc(n)}</span></td><td class="s ${c}">${l}${l2?`<br><span style="font-weight:500;font-size:10px">${l2}</span>`:""}</td><td>${esc(detail(res[n]))}</td></tr>`}).join("");
+  document.getElementById("root").innerHTML=`<div class="page">
+  <header><img src="logo.png" alt="[r]evo3d"><div class="co"><b>Revotech Sp. z o.o.</b><br>Czeladź · revo3d.pl · biuro@revo3d.pl</div></header>
+  <h1>Protokół testu maszyny<small>Machine test report · Revo OS</small></h1>
+  <div class="grid">
+    <div><span>Maszyna / Machine</span><b>${esc(belt?"Revon Belt":"Revon")}</b></div>
+    <div><span>Numer / Machine ID</span><b>${esc(a.machine_id||"—")}</b></div>
+    <div><span>Revo OS</span><b>${esc(sys.revo_os&&sys.revo_os!=="?"?sys.revo_os:"—")}</b></div>
+    <div><span>Test nr / Test no.</span><b>${esc(sm.finished_at||"—")}</b></div>
+  </div>
+  <div class="verdict ${pass?"ok":"bad"}">${pass?"TEST ZALICZONY · PASSED":done?"TEST Z UWAGAMI · PASSED WITH ISSUES":"TEST NIEUKOŃCZONY · NOT COMPLETED"}
+    <small>Wynik / Result: ${sm.ok||0} / ${sm.total} OK${sm.skipped?` · pominięte / skipped: ${sm.skipped}`:""}${sm.stopped?` · powód przerwania / stopped: ${esc(sm.stopped)}`:""}</small></div>
+  ${orb?`<h2>Finał: test obciążeniowy ORBITA · Final: ORBITA load test</h2>
+  <div class="orbita"><b class="${stat(orb)[0]}">${stat(orb)[1]}</b> · ${esc(detail(orb))}<br><span style="color:#4a4f56">Wszystkie osie jednocześnie, 3 rundy 100 / 200 / 300 mm/s${belt?", z manewrami pasa":""}. Dryf Z – pomiar sondą w tym samym miejscu przed i po teście (limit 0,05 mm). TMC – ostrzeżenia sterowników silników w trakcie testu.<br>All axes at once, 3 rounds${belt?", with belt manoeuvres":""}. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.</span></div>`:""}
+  <h2>Kroki testu · Test steps</h2>
+  <table><thead><tr><th>#</th><th>Krok / Step</th><th>Wynik / Result</th><th>Szczegóły / Details</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="keep"><h2>Uwagi · Notes</h2><div class="notes"></div>
+  <p class="decl">Odbierający potwierdza, że maszyna została uruchomiona i przetestowana w jego obecności, a wyniki są zgodne z powyższym protokołem.<br>The recipient confirms that the machine was started and tested in their presence and that the results match this report.</p>
+  <div class="sign"><div><b>Przekazujący (Revotech)</b>Handed over by · data, podpis / date, signature</div><div><b>Odbierający (Klient)</b>Received by · data, podpis, pieczęć / date, signature, stamp</div></div></div>
+  <footer><span>Wygenerowano / Generated: ${d} · Revo Panel</span><span>Wynik zapisany w maszynie i przekazany do Revotech · Result stored on the machine and sent to Revotech</span></footer>
+  </div>`;
+})();
+</script>
+</body>
+</html>

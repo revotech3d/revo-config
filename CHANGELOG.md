@@ -9,6 +9,21 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.4 (all machines)
+
+_2026-11-19_
+
+### New
+- **Machine test ends with ORBITA** – the last steps of REVO_SELFTEST are the ORBITA load test (3 rounds, all axes at once) and a motor temperature check. Before and after ORBITA the probe measures Z at the same spot: more than 0.05 mm of drift fails the step (lost Z steps). During ORBITA the motor drivers are sampled for TMC warnings (over-temperature pre-warning, short to ground and the like); any warning fails the step and is named in the result. The test now takes about 25–35 min.
+- **Test report for signature** – Revo Panel → Machine test → REPORT opens a printable report (Polish / English): machine, machine ID, Revo OS version, verdict, every step with its result and details, the ORBITA result, notes and signature fields for Revotech and the client.
+- `REVO_TEST_ORBITA` reports TMC driver warnings in the console at the end; `HOME=0` skips its own homing (used by the machine test).
+
+### Changes
+- **Revon Belt template = the Revotech Belt as it runs now**: all four Z motors 17HS19-2004S1 with a 10:1 gearbox at 0.4 A, no hold current, spreadCycle; Z front left on socket S5 and front right on S6; `max_z_velocity` 15, `max_z_accel` 50; X/Y autotune in performance (spreadCycle) with `driver_SGT: -2` on X; belt `rotation_distance` 14.56 from BELT_CALIBRATE; belt PID heating with the Revotech Belt values and the gentle `verify_heater`. Applies to new installations.
+
+### Fixes
+- Test of the Belt template's PRINT_START brought up to date with 1.4.95 (the nozzle heats during the mesh scan).
+
 ## Revo OS 1.5.3 (all machines)
 
 _2026-11-19_
