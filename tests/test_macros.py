@@ -571,3 +571,64 @@ def test_quantity_chosen_on_the_screen_survives_a_long_warm_up():
     # a choice left from a print that never started is not claimed by a later one
     p["gcode_macro FLAT_BELT_NEXT"].update(armed=True, at=148.0 - 1500)
     assert "MACRO=FLAT_BELT_NEXT VARIABLE=armed VALUE=False" in render_belt("FLAT_BELT_START", p)
+
+
+# ---------- test serwisowy ORBITA ----------
+def _orbita_printer(size, zmax, vz, vmax, belt):
+    p = printer()
+    p["gcode_macro _REVO_CFG"].update(machine_type="belt" if belt else "stol", belt_stepper="belt_drives" if belt else "")
+    p["toolhead"] = {"axis_minimum": {"x": 0, "y": 0, "z": 0}, "axis_maximum": {"x": size, "y": size, "z": zmax},
+                     "max_velocity": vmax, "position": {"z": zmax * 0.23}}
+    p["configfile"] = {"settings": {"printer": {"max_z_velocity": vz}, "gcode_arcs": {"resolution": 1.0}}}
+    return p
+
+
+def _orbita_moves(p, rundy=3):
+    """Rozwija makra ORBITA w ruchy i sprawdza łuki: start/koniec na tym samym promieniu, w osiach, Z w granicach."""
+    import math
+    ax = p["toolhead"]["axis_maximum"]
+    z_lo = ax["z"] * 0.08
+    x, y, z, f = ax["x"] / 2, ax["y"] / 2, z_lo, 6000
+    vz_max, belt = 0.0, []
+    zs = [round(ax["z"] * (0.13 + 0.033 * r), 1) for r in range(1, rundy + 1)]
+    text = "".join(MACROS["_REVO_ORBITA_RUNDA"].render(printer=p, params={"R": r, "F": [6000, 12000, 18000][r - 1], "Z": zz})
+                   for r, zz in zip(range(1, rundy + 1), zs))
+    text += MACROS["_REVO_ORBITA_FINAL"].render(printer=p, params={})
+    for l in lines(text):
+        if l.startswith("MANUAL_STEPPER"):
+            belt.append(l)
+            continue
+        if not l.startswith(("G1 ", "G2 ", "G3 ")):
+            continue
+        w = {t[0]: float(t[1:]) for t in l.split()[1:] if t[0] in "XYZIJF" and len(t) > 1}
+        f = w.get("F", f)
+        nx, ny, nz = w.get("X", x), w.get("Y", y), w.get("Z", z)
+        if l[1] != "1":
+            cx, cy = x + w["I"], y + w.get("J", 0)
+            r0, r1 = math.hypot(x - cx, y - cy), math.hypot(nx - cx, ny - cy)
+            assert abs(r0 - r1) < 0.01, l
+            assert cx - r0 >= 0 and cx + r0 <= ax["x"] and cy - r0 >= 0 and cy + r0 <= ax["y"], l
+            length = math.pi * r0 if math.hypot(nx - x, ny - y) > 1 else 2 * math.pi * r0
+            vz_max = max(vz_max, abs(nz - z) / (length / (f / 60)))
+        assert 0 < nz < ax["z"], l
+        x, y, z = nx, ny, nz
+    return vz_max, belt, text
+
+
+@pytest.mark.parametrize("size,zmax,vz,vmax,belt", [(351, 300, 15, 500, True), (600, 600, 5, 300, False), (351, 300, 15, 150, False)])
+def test_orbita_fits_the_machine_and_keeps_z_under_its_limit(size, zmax, vz, vmax, belt):
+    vz_max, belt_moves, text = _orbita_moves(_orbita_printer(size, zmax, vz, vmax, belt))
+    assert vz_max <= vz * 0.95
+    assert bool(belt_moves) == belt
+    assert max(int(m) for m in re.findall(r" F(\d+)", text)) <= vmax * 60
+
+
+def test_orbita_refuses_while_printing_and_without_arcs():
+    p = _orbita_printer(351, 300, 15, 500, True)
+    p["print_stats"] = {"state": "printing"}
+    with pytest.raises(Exception):
+        MACROS["REVO_TEST_ORBITA"].render(printer=p, params={})
+    p = _orbita_printer(351, 300, 15, 500, True)
+    del p["configfile"]["settings"]["gcode_arcs"]
+    with pytest.raises(Exception):
+        MACROS["REVO_TEST_ORBITA"].render(printer=p, params={})

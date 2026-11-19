@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.3 (all machines)
+
+_2026-11-19_
+
+### New
+- **ORBITA service load test** – `REVO_TEST_ORBITA [RUNDY=1..3]` moves all axes at once without heating or filament: tilted orbits, a climbing spiral, transfer orbits, a figure eight and a helix down, all as G2/G3 arcs with Z moving along the arc; on a Belt with the Belt module on, belt manoeuvres too. Ends with a spiral re-entry, a gantry bow and G28 XY. Rounds at 100 / 200 / 300 mm/s (never above the machine limit). The geometry comes from the machine's axes and every Z change is spread over the arcs so Z stays under 80 % of `max_z_velocity` and XY never slows down for Z. Needs `[gcode_arcs]` (both machine templates have it). Run it at the machine; stop with E-STOP.
+
 ## Revo OS 1.5.2 (all machines)
 
 _2026-11-17_
