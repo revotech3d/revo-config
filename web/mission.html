@@ -50,7 +50,7 @@ textarea{resize:vertical;min-height:60px}
 <body>
 <main>
 <header><h1>[R]EVO MISSION<small>PRODUCTION · ORDERS · QUEUE</small></h1><a class="btn" href="./">← REVO PANEL</a></header>
-<div class="tabs"><button data-t="zl" class="on">Orders</button><button data-t="kol">Queue</button><button data-t="kl">Clients</button></div>
+<div class="tabs"><button data-t="zl" class="on">Orders</button><button data-t="kol">Queue</button><button data-t="kl">Clients</button><button data-t="sk">Shops</button></div>
 
 <section id="v-zl">
   <div class="win" id="zledit" hidden></div>
@@ -65,6 +65,20 @@ textarea{resize:vertical;min-height:60px}
 <section id="v-kl" class="hide">
   <div class="win" id="kledit" hidden></div>
   <div class="win"><div class="wt"><span><i>■</i> CLIENTS</span><button class="p sm" id="klnew">+ New client</button></div><div id="kllist"></div></div>
+</section>
+<section id="v-sk" class="hide">
+  <div class="win"><div class="wt"><span><i>■</i> BASE.COM (BASELINKER) · ALLEGRO · WOOCOMMERCE · SHOPIFY</span><span id="skerr" class="mono" style="color:var(--err)"></span></div>
+    <p class="dim" style="margin-top:0">The machine asks Base.com every 3 minutes for orders in the chosen status and turns them into orders here; products are recognised by SKU. When an order is ready, its status in Base.com changes by itself. Only outgoing connections – the machine is not exposed to the internet. Manager only.</p>
+    <form id="skform"><div class="f"><label>Base.com API token<input name="base_token" type="password" autocomplete="off" placeholder="Base.com → My account → API"></label>
+      <label>Take orders in status<select name="base_status_nowe"></select></label><label>When ready, set status<select name="base_status_gotowe"></select></label></div>
+      <div class="row"><button type="button" class="sm" id="skstat">Load statuses from Base.com</button></div>
+      <div class="wt" style="margin-top:14px"><span>SKU → PART</span><button type="button" class="sm" id="skuadd">+ SKU</button></div>
+      <table class="items"><thead><tr><th>SKU</th><th>Part name</th><th>G-code file</th><th>Material</th><th></th></tr></thead><tbody id="skubody"></tbody></table>
+      <div class="wt" style="margin-top:18px"><span><i>■</i> NOTIFICATIONS (WEBHOOKS)</span></div>
+      <p class="dim" style="margin-top:0">JSON POST to up to 5 addresses – Make, Zapier, n8n, Slack or Discord incoming webhooks.</p>
+      <label>Addresses (one per line)<textarea name="webhooki" placeholder="https://hook.eu1.make.com/…"></textarea></label>
+      <div class="row" id="skev"></div>
+      <div class="row"><button class="ok">Save</button><button type="button" id="skget">Fetch orders now</button><button type="button" id="sktest">Send test notification</button></div></form></div>
 </section>
 </main>
 <div id="toast"></div>
@@ -145,7 +159,29 @@ function editKl(k){const e=$("kledit"),nowy=!k;k=k||{};e.hidden=false;const F=[[
   $("klform").onsubmit=async ev=>{ev.preventDefault();const b=Object.fromEntries(new FormData(ev.target));if(!nowy)b.id=k.id;try{await j("/revo/mission/klient",b);toast("Saved");e.hidden=true;load()}catch(x){toast(x.message)}}}
 $("klnew").onclick=()=>editKl(null);
 
-function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["zl","kol","kl"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==t));try{localStorage.setItem("revo_mission_tab",t)}catch(e){}}
+// ---------- sklepy i powiadomienia (kierownik) ----------
+const EV={druk_koniec:"Print finished",druk_pauza:"Print paused",druk_blad:"Print failed / cancelled",zlecenie_gotowe:"Order ready",zamowienie_nowe:"New shop order"};
+let SK=null,STATUSY=[];
+function skuRow(x){x=x||{};const o=['<option value="">—</option>',...PLIKI.map(f=>`<option ${f===x.plik?"selected":""}>${esc(f)}</option>`)];if(x.plik&&!PLIKI.includes(x.plik))o.push(`<option selected>${esc(x.plik)}</option>`);
+  return `<tr><td><input name="sku" value="${esc(x.sku||"")}"></td><td><input name="nazwa" value="${esc(x.nazwa||"")}"></td><td><select name="plik">${o.join("")}</select></td><td style="width:110px"><input name="material" value="${esc(x.material||"")}"></td><td style="width:50px"><button type="button" class="sm x" onclick="this.closest('tr').remove()">✕</button></td></tr>`}
+function stOpts(sel){return ['<option value="0">—</option>',...STATUSY.map(s=>`<option value="${s.id}" ${+s.id===+sel?"selected":""}>${esc(s.name)}</option>`),
+  ...(sel&&!STATUSY.some(s=>+s.id===+sel)?[`<option value="${sel}" selected>status ${sel}</option>`]:[])].join("")}
+async function loadSk(){const f=$("skform");try{SK=await j("/revo/sklepy")}catch(e){$("v-sk").querySelector(".win").innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}
+  if(!PLIKI.length)await loadFiles();$("skerr").textContent=SK.blad||"";f.base_token.value="";f.base_token.placeholder=SK.base_token_set?"•••••••• saved (type to replace)":"Base.com → My account → API";
+  f.base_status_nowe.innerHTML=stOpts(SK.base_status_nowe);f.base_status_gotowe.innerHTML=stOpts(SK.base_status_gotowe);
+  $("skubody").innerHTML=(SK.sku.length?SK.sku:[null]).map(skuRow).join("");f.webhooki.value=(SK.webhooki||[]).join("\n");
+  $("skev").innerHTML=Object.entries(EV).map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" value="${k}" ${SK.zdarzenia.includes(k)?"checked":""} style="width:auto">${v}</label>`).join("")}
+$("skuadd").onclick=()=>$("skubody").insertAdjacentHTML("beforeend",skuRow());
+$("skstat").onclick=async()=>{const f=$("skform");try{if(f.base_token.value)await j("/revo/sklepy/ustawienia",{base_token:f.base_token.value});STATUSY=(await j("/revo/sklepy/statusy",{})).statusy;
+  f.base_status_nowe.innerHTML=stOpts(f.base_status_nowe.value);f.base_status_gotowe.innerHTML=stOpts(f.base_status_gotowe.value);toast(STATUSY.length+" statuses loaded")}catch(e){toast(e.message)}};
+$("skform").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={base_status_nowe:+f.base_status_nowe.value,base_status_gotowe:+f.base_status_gotowe.value,
+  sku:[...$("skubody").querySelectorAll("tr")].map(r=>({sku:r.querySelector("[name=sku]").value,nazwa:r.querySelector("[name=nazwa]").value,plik:r.querySelector("[name=plik]").value,material:r.querySelector("[name=material]").value})),
+  webhooki:f.webhooki.value.split(/\s+/).filter(Boolean),zdarzenia:[...$("skev").querySelectorAll("input:checked")].map(x=>x.value)};
+  if(f.base_token.value)b.base_token=f.base_token.value;try{await j("/revo/sklepy/ustawienia",b);toast("Saved");loadSk()}catch(e){toast(e.message)}};
+$("skget").onclick=async()=>{try{const r=await j("/revo/sklepy/pobierz",{});toast(r.nowe+" new orders");load()}catch(e){toast(e.message)}};
+$("sktest").onclick=async()=>{try{await j("/revo/sklepy/test",{});toast("Test sent")}catch(e){toast(e.message)}};
+
+function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="sk")loadSk();["zl","kol","kl","sk"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==t));try{localStorage.setItem("revo_mission_tab",t)}catch(e){}}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 try{const t=localStorage.getItem("revo_mission_tab");if(t)tab(t)}catch(e){}
 load().then(()=>{const h=decodeURIComponent(location.hash.slice(1));const z=h&&D.zlecenia.find(x=>x.numer===h||x.id===h);if(z){tab("zl");editZ(z)}});setInterval(()=>{if(document.visibilityState==="visible"&&$("zledit").hidden&&$("kledit").hidden)load()},20000);

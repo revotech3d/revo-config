@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.0 (all machines)
+
+_2026-11-20_
+
+### New
+- **[r]evo Mission → Shops**: connect Base.com (BaseLinker) with the API token, choose which order status the machine takes and which status it sets when the order is ready, and map SKUs to parts and G-code files. Orders from Allegro, WooCommerce, Shopify and other shops in Base.com appear as [r]evo Mission orders with the client.
+- **Notifications**: up to 5 webhook addresses (Make, Zapier, n8n, Slack, Discord) for print finished, paused, failed, order ready and new shop order, with a test button.
+- Manager only. Needs Revo agent 1.9.44.
+
 ## Revo OS 1.5.9 (all machines)
 
 _2026-11-20_
