@@ -1068,11 +1068,13 @@ $("fset").onclick=async()=>{const f=$("fform");if(f.classList.toggle("hide"))ret
     .map(([n,l,m])=>`<label class="sub">${l}<input name="${n}" maxlength="${m}" value="${esc(F[n]||"")}" style="width:100%"></label>`).join("")+
     `<label class="sub">Logo (PNG, JPEG, SVG ≤ 300 kB; puste = revo3d)<input name="logo" type="file" accept="image/png,image/jpeg,image/svg+xml" style="width:100%"></label>
      <div style="display:flex;gap:8px;align-items:end"><img id="flogo" src="${F.logo||"logo.png"}" style="max-height:34px;max-width:140px;background:${F.logo?"#fff":"transparent"}"><button type="button" class="lnk" id="fdel">REVO3D LOGO</button></div>
+     <label class="sub" style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="wer" ${F.weryfikacja_wlaczona!==false?"checked":""}>QR verification on revo3d.pl (report number, checksum, date, quantities, company name)</label>
+     <label class="sub" style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="werc" ${F.weryfikacja_czesc?"checked":""}>Show the part name on the verification page</label>
      <button class="btn din" style="background:var(--ok);color:#0E0F11">ZAPISZ</button>`;
   let logo;f.logo.onchange=e=>{const x=e.target.files[0];if(!x)return;if(x.size>300*1024){toast("Logo too large (max 300 kB)");e.target.value="";return}
     const rd=new FileReader();rd.onload=()=>{logo=rd.result;$("flogo").src=logo;$("flogo").style.background="#fff"};rd.readAsDataURL(x)};
   $("fdel").onclick=()=>{logo="";$("flogo").src="logo.png";$("flogo").style.background="transparent"};
-  f.onsubmit=ev=>{ev.preventDefault();const b={};for(const n of ["nazwa","adres","nip","kontakt"])b[n]=f[n].value;if(logo!==undefined)b.logo=logo;
+  f.onsubmit=ev=>{ev.preventDefault();const b={};for(const n of ["nazwa","adres","nip","kontakt"])b[n]=f[n].value;if(logo!==undefined)b.logo=logo;b.weryfikacja_wlaczona=f.wer.checked;b.weryfikacja_czesc=f.werc.checked;
     jpost("/revo/firma",b).then(()=>{f.classList.add("hide");toast("Zapisano dane firmy")}).catch(e=>toast(e.message))}};
 // narzędzia serwisowe: katalog komend wspólny z ekranem maszyny (komendy.json)
 const QUIET=["GET_POSITION","QUERY_ENDSTOPS","QUERY_FILAMENT_SENSOR","DUMP_TMC","STATUS","MEASURE_AXES_NOISE"];

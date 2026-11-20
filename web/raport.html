@@ -73,7 +73,7 @@ footer{margin-top:8mm;font-size:10px;color:var(--dim);display:flex;justify-conte
 </style>
 </head>
 <body>
-<div class="bar"><button class="p" onclick="print()">PRINT / SAVE PDF</button><button id="other"></button><button onclick="history.length>1?history.back():close()">BACK</button></div>
+<div class="bar"><button class="p" onclick="print()">PRINT / SAVE PDF</button><button id="other"></button><button id="serwis">SEND TO REVOTECH SERVICE</button><button onclick="history.length>1?history.back():close()">BACK</button></div>
 <div id="out"></div>
 <script src="vendor/qrcode.js"></script>
 <script>
@@ -167,6 +167,9 @@ function sekcje(pg){let sec=null;for(const el of [...pg.children]){if(el.tagName
   else if(el.matches(".foot,.sign,footer"))sec=null;if(sec)sec.appendChild(el)}
   const end=document.createElement("div");end.className="end";pg.querySelectorAll(".foot,.sign,footer").forEach(e=>end.appendChild(e));pg.appendChild(end)}
 (async()=>{const out=document.getElementById("out"),other=document.getElementById("other");
+  document.getElementById("serwis").onclick=async()=>{const u=prompt("Send the full report to Revotech service (serwis@revo3d.pl). What should we look at?","");if(u===null)return;
+    try{const r=await fetch("/revo/raporty/"+encodeURIComponent(ID)+"/serwis",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({uwagi:u})});
+      alert(r.ok?"Sent. Revotech service will get the report with the next connection.":"Not sent: "+((await r.json().catch(()=>({}))).message||r.status))}catch(e){alert(e.message)}};
   other.textContent=FULL?"BASIC REPORT":"FULL REPORT";other.onclick=()=>{Q.set("typ",FULL?"odbiorca":"pelny");location.search=Q.toString()};
   try{const [r,f]=await Promise.all([j("/revo/raporty/"+encodeURIComponent(ID)),j("/revo/firma").catch(()=>({}))]);
     document.title=`${r.id} · ${FULL?"raport pełny":"raport dla odbiorcy"}`;out.innerHTML=render(r,f);sekcje(out.querySelector(".page"))}

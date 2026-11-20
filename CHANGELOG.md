@@ -9,6 +9,16 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.2 (all machines)
+
+_2026-11-20_
+
+### New
+- **QR codes verify online**: scanning the QR on a report or label opens revo3d.pl and shows whether the report is authentic. Settings in History → PRINT REPORTS → COMPANY ON REPORTS (on by default; the part name only if you allow it).
+- **Order report** in [r]evo Mission: items with ordered and good quantities and every print report with its QR code and checksum – one document for the client.
+- **SEND TO REVOTECH SERVICE** on the full report sends it with your note to Revotech service.
+- Needs Revo agent 1.9.46.
+
 ## Revo OS 1.6.1 (all machines)
 
 _2026-11-20_
