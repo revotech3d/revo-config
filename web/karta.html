@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karta zlecenia · [r]evo Mission</title>
+<!-- Karta zlecenia A4 na start realizacji ([r]evo Mission → zlecenie → ORDER SHEET). ?id=<id zlecenia>.
+     Pozycje z polem „gotowe ___ / n”, plan wydruków z kolejki, czas i filament z metadanych plików (Moonraker),
+     materiał do przygotowania z 10% zapasu, podpisy „wydał” i „przyjął”. Kod QR otwiera zlecenie w Revo Panel. -->
+<style>
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(fonts/BarlowSemiCondensed-Medium.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(fonts/BarlowSemiCondensed-Bold.ttf) format("truetype")}
+:root{--ink:#16181b;--mid:#4a4f56;--dim:#7a8088;--line:#c9cdd2;--soft:#eef0f2;--f:"Barlow Semi Condensed",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#d7dade;color:var(--ink);font:13px/1.45 var(--f)}
+.bar{display:flex;gap:10px;justify-content:center;padding:14px}
+.bar button{font:700 14px var(--f);letter-spacing:.08em;padding:10px 18px;border-radius:6px;border:1px solid #9aa0a8;background:#fff;cursor:pointer}
+.bar button.p{background:var(--ink);color:#fff}
+.page{max-width:210mm;margin:0 auto 24px;background:#fff;padding:16mm 16mm 14mm;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+header img{max-height:34px;max-width:60mm}header img.rv{filter:invert(1)}
+header .co{text-align:right;color:var(--mid);font-size:11px;line-height:1.35}header .co b{color:var(--ink);font-size:12px}
+.top{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;margin-top:12px}
+h1{font:700 26px/1.05 var(--f);letter-spacing:.04em;margin:0}h1 small{display:block;font-size:13px;font-weight:500;color:var(--dim);letter-spacing:.04em;margin-top:4px}
+.top svg{width:30mm;height:30mm;display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:4px;margin-top:10px}
+.grid div{padding:7px 9px;border-left:1px solid var(--line)}.grid div:first-child{border-left:0}
+.grid span{display:block;font-size:10px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}.grid b{font-size:14px}
+h2{font:700 13px var(--f);letter-spacing:.1em;text-transform:uppercase;margin:16px 0 6px;color:var(--mid)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--ink);padding:4px 6px}
+td{border-bottom:1px solid var(--soft);padding:6px;vertical-align:top}td.r,th.r{text-align:right}
+.box{display:inline-block;width:14mm;border-bottom:1px solid var(--ink);height:5mm}
+.chk{display:inline-block;width:4mm;height:4mm;border:1px solid var(--ink);margin-right:4px;vertical-align:-1px}
+.dim{color:var(--dim)}
+.notes{border:1px solid var(--line);border-radius:4px;min-height:22mm;padding:6px;white-space:pre-wrap}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:16mm;margin-top:14mm;break-inside:avoid}
+.sign div{border-top:1px solid var(--ink);padding-top:4px;font-size:11px;color:var(--mid)}.sign b{display:block;color:var(--ink);font-size:12px}
+footer{margin-top:8mm;font-size:10px;color:var(--dim);display:flex;justify-content:space-between}
+@media screen and (max-width:720px){.page{padding:18px 14px}.grid{grid-template-columns:1fr 1fr}}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff}.bar{display:none}.page{box-shadow:none;padding:0;margin:0;max-width:none}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="bar"><button class="p" onclick="print()">PRINT / SAVE PDF</button><button onclick="history.length>1?history.back():close()">BACK</button></div>
+<div id="out"></div>
+<script src="vendor/qrcode.js"></script>
+<script>
+const ID=new URLSearchParams(location.search).get("id")||"";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dur=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
+const num=(x,d=0)=>(+x||0).toLocaleString("pl-PL",{maximumFractionDigits:d});
+async function j(u){const r=await fetch(u,{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
+function qr(t){const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let d="";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path d="${d}"/></svg>`}
+(async()=>{const out=document.getElementById("out");try{
+  const [D,F]=await Promise.all([j("/revo/mission"),j("/revo/firma").catch(()=>({}))]),z=D.zlecenia.find(x=>x.id===ID);if(!z)throw new Error("no order");
+  const k=D.klienci.find(x=>x.id===z.klient_id)||{},Q=D.kolejka.filter(q=>q.zlecenie_id===z.id);
+  const pliki=[...new Set(z.pozycje.map(p=>p.plik).concat(Q.map(q=>q.plik)).filter(Boolean))],M={};
+  await Promise.all(pliki.map(async f=>{try{M[f]=(await j("/server/files/metadata?filename="+encodeURIComponent(f))).result}catch(e){M[f]={}}}));
+  let T=0;const mat={};
+  const rows=z.pozycje.map((p,i)=>{const q=Q.filter(x=>x.pozycja_id===p.id),f=q[0]?q[0].plik:p.plik,m=M[f]||{},n=q.length;
+    const t=(m.estimated_time||0)*n,g=(m.filament_weight_total||0)*n,mt=p.material||m.filament_type||"?";T+=t;mat[mt]=(mat[mt]||0)+g;
+    return `<tr><td>${i+1}</td><td><b>${esc(p.nazwa)}</b>${p.uwagi?`<br><span class="dim">${esc(p.uwagi)}</span>`:""}</td><td>${esc(mt)}</td><td class="r"><b>${p.sztuk}</b></td>
+      <td>${f?esc(f.split("/").pop()):"<span class='dim'>—</span>"}${n?`<br><span class="dim">${n} × wydruk po ${q[0].sztuk_w_pliku} szt.${m.estimated_time?" · "+dur(m.estimated_time):""}</span>`:""}</td>
+      <td class="r">${t?dur(t):"—"}</td><td class="r">${g?num(g)+" g":"—"}</td><td class="r"><span class="box"></span> / ${p.sztuk}</td></tr>`}).join("");
+  const logo=F.logo?`<img src="${esc(F.logo)}" alt="">`:`<img class="rv" src="logo.png" alt="revo3d">`;
+  const firma=[F.nazwa&&`<b>${esc(F.nazwa)}</b>`,esc(F.adres),F.nip&&"NIP "+esc(F.nip),esc(F.kontakt)].filter(Boolean).join("<br>")||"<b>Revotech</b><br>revo3d.pl";
+  const url=`${location.origin}/mission.html#${encodeURIComponent(z.numer)}`;document.title=`${z.numer} · karta zlecenia`;
+  out.innerHTML=`<div class="page"><header>${logo}<div class="co">${firma}</div></header>
+  <div class="top"><div><h1>Karta zlecenia ${esc(z.numer)}<small>order sheet · ${z.pozycje.length} poz. · ${z.pozycje.reduce((a,p)=>a+p.sztuk,0)} szt.${Q.length?` · ${Q.length} wydruków w kolejce`:""}</small></h1>
+    <div class="grid">${[["Klient / Client",esc(k.nazwa||"—")],["Zamówienie klienta / PO",esc(z.po||"—")],["Data / Date",esc(z.data)],["Termin / Due",esc(z.termin||"—")]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}</div></div>${qr(url)}</div>
+  <h2>Pozycje <i class="dim" style="font-style:normal;font-weight:500;text-transform:none">/ items · wpisz gotowe sztuki</i></h2>
+  <table><thead><tr><th>#</th><th>Detal / Part</th><th>Materiał</th><th class="r">Sztuk</th><th>Plik i wydruki</th><th class="r">Czas</th><th class="r">Filament</th><th class="r">Gotowe</th></tr></thead><tbody>${rows}</tbody></table>
+  <h2>Do przygotowania <i class="dim" style="font-style:normal;font-weight:500;text-transform:none">/ preparation</i></h2>
+  <table><tbody>${Object.entries(mat).map(([m,g])=>`<tr><td><span class="chk"></span><b>${esc(m)}</b></td><td>${g?`${num(g)} g + 10% zapasu = <b>${num(g*1.1)} g</b> (${num(Math.ceil(g*1.1/1000))} × szpula 1 kg)`:"ilość po pocięciu pliku"}</td><td class="dim">suszenie wg profilu filamentu</td></tr>`).join("")}
+    <tr><td><span class="chk"></span><b>Czas maszyny</b></td><td>${T?dur(T):"—"}${T?` <span class="dim">· bez przerw i chłodzenia</span>`:""}</td><td class="dim">etykiety: ${({brak:"bez etykiet",zbiorcza:"zbiorcza",sztuki:"na każdą sztukę",obie:"zbiorcza + na sztuki"})[z.etykiety]||"—"}</td></tr></tbody></table>
+  ${k.osoba||k.telefon||k.email||k.adres?`<h2>Kontakt klienta <i class="dim" style="font-style:normal;font-weight:500;text-transform:none">/ client contact</i></h2><div>${esc([k.osoba,k.telefon,k.email,k.adres].filter(Boolean).join(" · "))}</div>`:""}
+  <h2>Uwagi <i class="dim" style="font-style:normal;font-weight:500;text-transform:none">/ notes</i></h2><div class="notes">${esc(z.uwagi||"")}</div>
+  <div class="sign"><div><b>Wydał / Issued by</b>podpis i data</div><div><b>Przyjął do realizacji / Accepted by</b>podpis i data</div></div>
+  <footer><span>${esc(z.numer)} · [r]evo Mission</span><span>Revo OS · revo3d.pl</span></footer></div>`}
+  catch(e){out.innerHTML=`<div class="page">Nie udało się wczytać zlecenia (${esc(e.message)}).</div>`}})();
+</script>
+</body>
+</html>

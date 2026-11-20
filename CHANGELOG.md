@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.9 (all machines)
+
+_2026-11-20_
+
+### New
+- **[r]evo Mission in Revo Panel** (MISSION button): orders, print queue and clients on the machine, without cloud. An order has a client, automatic or own number, client PO, due date, label mode, notes and items (part, quantity, material, G-code file); progress counts the good parts confirmed on the screen. From an item you queue its prints; the queue can be reordered and the next print started from the panel or the machine screen. Option: the next print only after part removal is confirmed.
+- **Order sheet** – A4 to start production: items with a "ready ___ / n" field, planned prints from the queue, machine time and filament from the files, material to prepare with 10% reserve, client contact, notes, signatures and a QR code that opens the order.
+- Reports, labels and order sheets are reachable from the order. Needs Revo agent 1.9.43 and screen 1.4.91.
+
 ## Revo OS 1.5.8 (all machines)
 
 _2026-11-20_

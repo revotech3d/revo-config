@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[r]evo Mission</title>
+<!-- [r]evo Mission w Revo Panel: zlecenia (klient, numer, PO, termin, pozycje), kolejka druku, klienci.
+     Dane trzyma agent Revo na maszynie (/revo/mission…); ta sama strona otwiera się w zakładce [r]evo Mission slicera.
+     Karta zlecenia: karta.html?id=<zlecenie>. Raporty i etykiety: raport.html, etykiety.html. -->
+<style>
+@font-face{font-family:Rajdhani;font-weight:600;src:url(fonts/rajdhani-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Rajdhani;font-weight:700;src:url(fonts/rajdhani-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Share Tech Mono";src:url(fonts/share-tech-mono-latin-400-normal.woff2) format("woff2")}
+:root{--bg:#050607;--panel:#131518;--panel2:#0F1114;--line:#23262B;--line2:#1E2125;--text:#F2F3F5;--muted:#9AA0A8;--dim:#6E747C;--accent:#D9DCE0;--ok:#3ED663;--warn:#E0A33A;--err:#FF4D52;--svc:#5BA8FF;--mono:"Share Tech Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+h1{font:700 24px Rajdhani,sans-serif;letter-spacing:.12em;margin:0}h1 small{color:var(--dim);font-size:13px;letter-spacing:.08em;margin-left:8px}
+a{color:var(--svc)}
+.tabs{display:flex;gap:6px;margin:14px 0}.tabs button{flex:1;max-width:200px}
+button,.btn{font:700 13px Rajdhani,sans-serif;letter-spacing:.12em;height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.on,button.p{background:var(--accent);color:#131518;border-color:var(--accent)}button.ok{background:var(--ok);color:#0E0F11;border-color:var(--ok)}
+button.sm{height:30px;padding:0 10px;font-size:12px}button.x{color:var(--err)}
+.win{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:14px;margin-bottom:14px}
+.wt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font:700 13px Rajdhani,sans-serif;letter-spacing:.14em;color:var(--muted)}
+.wt i{font-style:normal;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font:600 11px var(--mono);letter-spacing:.08em;color:var(--dim);border-bottom:1px solid var(--line);padding:6px 8px;text-transform:uppercase;white-space:nowrap}
+td{border-bottom:1px solid var(--line2);padding:7px 8px;vertical-align:middle}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--panel2)}
+.mono{font-family:var(--mono)}.dim{color:var(--dim)}.r{text-align:right}
+.st{font:600 11px var(--mono);letter-spacing:.06em;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.st.nowe{color:var(--muted)}.st.w_realizacji{color:var(--svc)}.st.gotowe{color:var(--ok)}.st.wydane{color:var(--dim)}.st.anulowane{color:var(--err)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;min-width:70px}.bar b{display:block;height:100%;background:var(--ok)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font:600 11px var(--mono);letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+input,select,textarea{font:14px Inter,system-ui,sans-serif;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:60px}
+.items td input,.items td select{padding:6px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.empty{color:var(--dim);padding:18px;text-align:center}
+.next{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.next b{font:700 18px Rajdhani,sans-serif;letter-spacing:.06em}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none;z-index:9}
+.hide{display:none!important}
+@media(max-width:720px){.hm{display:none}main{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>[R]EVO MISSION<small>PRODUCTION · ORDERS · QUEUE</small></h1><a class="btn" href="./">← REVO PANEL</a></header>
+<div class="tabs"><button data-t="zl" class="on">Orders</button><button data-t="kol">Queue</button><button data-t="kl">Clients</button></div>
+
+<section id="v-zl">
+  <div class="win" id="zledit" hidden></div>
+  <div class="win"><div class="wt"><span><i>■</i> ORDERS</span><span class="row" style="margin:0"><select id="zfil" style="width:auto"><option value="aktywne">Open</option><option value="">All</option><option value="gotowe">Ready</option><option value="wydane">Delivered</option></select><button class="p sm" id="znew">+ New order</button></span></div>
+    <div id="zlist"></div></div>
+</section>
+<section id="v-kol" class="hide">
+  <div id="knext"></div>
+  <div class="win"><div class="wt"><span><i>■</i> PRINT QUEUE</span><label style="flex-direction:row;align-items:center;gap:8px;text-transform:none"><input type="checkbox" id="kblok" style="width:auto"> Next print only after part removal is confirmed</label></div>
+    <div id="klist"></div></div>
+</section>
+<section id="v-kl" class="hide">
+  <div class="win" id="kledit" hidden></div>
+  <div class="win"><div class="wt"><span><i>■</i> CLIENTS</span><button class="p sm" id="klnew">+ New client</button></div><div id="kllist"></div></div>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ST={nowe:"New",w_realizacji:"In progress",gotowe:"Ready",wydane:"Delivered",anulowane:"Cancelled"},ET={brak:"No labels",zbiorcza:"Batch label",sztuki:"Label per part",obie:"Batch + per part"};
+let D={klienci:[],zlecenia:[],kolejka:[],ustawienia:{}},PLIKI=[],RAP={};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+async function j(u,b){const r=await fetch(u,b===undefined?{credentials:"same-origin",cache:"no-store"}:{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+  const d=await r.json().catch(()=>({}));if(r.status===401){location.href="./";throw new Error("Sign in")}if(!r.ok)throw new Error(d.message||r.status);return d}
+const kl=id=>D.klienci.find(k=>k.id===id)||{};
+const prog=z=>{const s=z.pozycje.reduce((a,p)=>a+p.sztuk,0),d=z.pozycje.reduce((a,p)=>a+Math.min(p.dobre,p.sztuk),0);return [d,s]};
+async function load(){try{D=await j("/revo/mission");$("kblok").checked=!!D.ustawienia.blokada_startu}catch(e){toast(e.message)}
+  try{RAP=Object.fromEntries(((await j("/revo/raporty")).raporty||[]).map(r=>[r.id,r]))}catch(e){}
+  draw()}
+async function loadFiles(){try{PLIKI=((await j("/server/files/list?root=gcodes")).result||[]).map(f=>f.path).filter(p=>/\.gcode$/i.test(p)&&!p.startsWith(".")).sort()}catch(e){PLIKI=[]}}
+function draw(){drawZ();drawK();drawKl()}
+
+// ---------- zlecenia ----------
+function drawZ(){const f=$("zfil").value,Z=D.zlecenia.filter(z=>!f||(f==="aktywne"?["nowe","w_realizacji","gotowe"].includes(z.status):z.status===f));
+  $("zlist").innerHTML=Z.length?`<table><thead><tr><th>Order</th><th>Client</th><th class="hm">Client PO</th><th class="hm">Date</th><th>Due</th><th>Progress</th><th>Status</th></tr></thead><tbody>${Z.map(z=>{const [d,s]=prog(z),late=z.termin&&z.termin<new Date().toISOString().slice(0,10)&&!["gotowe","wydane","anulowane"].includes(z.status);
+    return `<tr class="cl" data-z="${z.id}"><td class="mono">${esc(z.numer)}</td><td>${esc(kl(z.klient_id).nazwa||"—")}</td><td class="hm">${esc(z.po||"")}</td><td class="hm mono dim">${esc(z.data)}</td><td class="mono" style="${late?"color:var(--err)":""}">${esc(z.termin||"")}</td>
+    <td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><b style="width:${s?d/s*100:0}%"></b></div><span class="mono dim">${d}/${s}</span></div></td><td><span class="st ${z.status}">${ST[z.status]}</span></td></tr>`}).join("")}</tbody></table>`:'<div class="empty">No orders yet. Create the first one with + NEW ORDER.</div>';
+  document.querySelectorAll("[data-z]").forEach(r=>r.onclick=()=>editZ(D.zlecenia.find(z=>z.id===r.dataset.z)))}
+function itemRow(p){p=p||{nazwa:"",sztuk:1,material:"",plik:"",uwagi:"",dobre:0,wadliwe:0};const opts=['<option value="">— file —</option>',...PLIKI.map(f=>`<option ${f===p.plik?"selected":""}>${esc(f)}</option>`)];
+  if(p.plik&&!PLIKI.includes(p.plik))opts.push(`<option selected>${esc(p.plik)}</option>`);
+  return `<tr data-p="${p.id||""}"><td><input name="nazwa" value="${esc(p.nazwa)}" placeholder="Part name"></td><td style="width:90px"><input name="sztuk" type="number" min="1" value="${p.sztuk}"></td>
+    <td style="width:110px"><input name="material" value="${esc(p.material||"")}" placeholder="PETG"></td><td><select name="plik">${opts.join("")}</select></td>
+    <td class="mono r" style="width:90px">${p.id?`<span style="color:var(--ok)">${p.dobre}</span>${p.wadliwe?` <span style="color:var(--err)">+${p.wadliwe}</span>`:""}`:""}</td>
+    <td style="width:150px;white-space:nowrap">${p.id?'<button type="button" class="sm" data-q>Queue</button> ':""}<button type="button" class="sm x" data-del>✕</button></td></tr>`}
+async function editZ(z){if(!PLIKI.length)await loadFiles();const e=$("zledit"),nowe=!z;z=z||{numer:"",klient_id:"",po:"",termin:"",etykiety:"brak",uwagi:"",status:"nowe",pozycje:[]};
+  const raps=z.pozycje.flatMap(p=>(p.raporty||[]).map(r=>[p.nazwa,r]));
+  e.hidden=false;e.innerHTML=`<div class="wt"><span><i>■</i> ${nowe?"NEW ORDER":"ORDER "+esc(z.numer)}</span><button class="sm" id="zclose">Close</button></div>
+  <form id="zform"><div class="f"><label>Order number<input name="numer" value="${esc(z.numer)}" placeholder="automatic (ZL/${new Date().getFullYear()}/…)"></label>
+    <label>Client<select name="klient_id"><option value="">—</option>${D.klienci.map(k=>`<option value="${k.id}" ${k.id===z.klient_id?"selected":""}>${esc(k.nazwa)}</option>`).join("")}</select></label>
+    <label>Client PO<input name="po" value="${esc(z.po||"")}" maxlength="80"></label><label>Due date<input name="termin" type="date" value="${esc(z.termin||"")}"></label>
+    <label>Labels<select name="etykiety">${Object.entries(ET).map(([k,v])=>`<option value="${k}" ${k===z.etykiety?"selected":""}>${v}</option>`).join("")}</select></label>
+    <label>Status<select name="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===z.status?"selected":""}>${v}</option>`).join("")}</select></label></div>
+    <div class="wt" style="margin-top:14px"><span>ITEMS</span><button type="button" class="sm" id="padd">+ Item</button></div>
+    <table class="items"><thead><tr><th>Part</th><th>Qty</th><th>Material</th><th>G-code file</th><th class="r">Good</th><th></th></tr></thead><tbody id="pbody">${(z.pozycje.length?z.pozycje:[null]).map(itemRow).join("")}</tbody></table>
+    <label style="margin-top:12px">Notes<textarea name="uwagi" maxlength="2000">${esc(z.uwagi||"")}</textarea></label>
+    <div class="row"><button class="ok">Save</button>${nowe?"":`<a class="btn" href="karta.html?id=${encodeURIComponent(z.id)}" target="_blank">Order sheet</a><button type="button" class="x" id="zdel">Delete</button>`}</div></form>
+  ${raps.length?`<div class="wt" style="margin-top:14px"><span>PRINT REPORTS</span></div><table><tbody>${raps.map(([n,r])=>{const x=RAP[r]||{};return `<tr><td class="mono">${esc(r)}</td><td>${esc(n)}</td><td class="mono">${x.dobre??"—"} OK${x.wadliwe?" · "+x.wadliwe+" NG":""}</td>
+    <td class="r"><a href="raport.html?id=${r}&typ=odbiorca" target="_blank">Basic</a> · <a href="raport.html?id=${r}&typ=pelny" target="_blank">Full</a> · <a href="etykiety.html?id=${r}${z.etykiety!=="brak"?"&tryb="+z.etykiety:""}" target="_blank">Labels</a></td></tr>`}).join("")}</tbody></table>`:""}`;
+  const pb=$("pbody"),bind=()=>{pb.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>b.closest("tr").remove());
+    pb.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>doKolejki(z,z.pozycje.find(p=>p.id===b.closest("tr").dataset.p)))};bind();
+  $("padd").onclick=()=>{pb.insertAdjacentHTML("beforeend",itemRow());bind()};$("zclose").onclick=()=>e.hidden=true;
+  if(!nowe)$("zdel").onclick=async()=>{if(!confirm(`Delete order ${z.numer}? This cannot be undone.`))return;try{await j("/revo/mission/zlecenie/usun",{id:z.id});e.hidden=true;load()}catch(x){toast(x.message)}};
+  $("zform").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={numer:f.numer.value.trim(),klient_id:f.klient_id.value,po:f.po.value,termin:f.termin.value,etykiety:f.etykiety.value,status:f.status.value,uwagi:f.uwagi.value,
+      pozycje:[...pb.querySelectorAll("tr")].map(r=>({id:r.dataset.p||undefined,nazwa:r.querySelector("[name=nazwa]").value,sztuk:+r.querySelector("[name=sztuk]").value||1,material:r.querySelector("[name=material]").value,plik:r.querySelector("[name=plik]").value})).filter(p=>p.nazwa.trim())};
+    if(!nowe)b.id=z.id;if(!b.numer)delete b.numer;try{const r=await j("/revo/mission/zlecenie",b);toast("Saved "+r.numer);await load();editZ(D.zlecenia.find(x=>x.id===r.id))}catch(x){toast(x.message)}};
+  e.scrollIntoView({behavior:"smooth"})}
+async function doKolejki(z,p){if(!p)return;if(!p.plik){toast("Choose and save the G-code file for this item first.");return}
+  const per=+prompt(`How many parts of "${p.nazwa}" does one print of ${p.plik.split("/").pop()} make?`,"1");if(!per)return;
+  const left=Math.max(0,p.sztuk-p.dobre),n=+prompt(`Queue how many prints? (${left} parts left)`,String(Math.max(1,Math.ceil(left/per))));if(!n)return;
+  try{await j("/revo/mission/kolejka",{akcja:"dodaj",zlecenie_id:z.id,pozycja_id:p.id,sztuk_w_pliku:per,powtorzen:n});toast(`${n} × queued`);load()}catch(x){toast(x.message)}}
+$("znew").onclick=()=>editZ(null);$("zfil").onchange=drawZ;
+
+// ---------- kolejka ----------
+function drawK(){const Q=D.kolejka,info=q=>{const z=D.zlecenia.find(x=>x.id===q.zlecenie_id)||{},p=(z.pozycje||[]).find(x=>x.id===q.pozycja_id)||{};return [z,p]};
+  if(Q.length){const [z,p]=info(Q[0]);$("knext").innerHTML=`<div class="next"><div><span class="mono dim">NEXT IN QUEUE</span><br><b>${esc(p.nazwa||"?")}</b> <span class="mono dim">${esc(z.numer||"")} · ${esc(kl(z.klient_id).nazwa||"")} · ${esc(Q[0].plik.split("/").pop())} · ${Q[0].sztuk_w_pliku} pcs</span></div><button class="ok" id="kstart">Start print</button></div>`;
+    $("kstart").onclick=async()=>{try{await j("/revo/mission/start",{});toast("Print started");setTimeout(load,3000)}catch(x){toast(x.message)}}}else $("knext").innerHTML="";
+  $("klist").innerHTML=Q.length?`<table><thead><tr><th>#</th><th>Part</th><th>Order</th><th class="hm">File</th><th class="r">Parts</th><th></th></tr></thead><tbody>${Q.map((q,i)=>{const [z,p]=info(q);
+    return `<tr><td class="mono dim">${i+1}</td><td>${esc(p.nazwa||"?")}</td><td class="mono">${esc(z.numer||"")}</td><td class="hm mono dim">${esc(q.plik)}</td><td class="r mono">${q.sztuk_w_pliku}</td>
+    <td class="r" style="white-space:nowrap"><button class="sm" data-a="gora" data-id="${q.id}">↑</button> <button class="sm" data-a="dol" data-id="${q.id}">↓</button> <button class="sm x" data-a="usun" data-id="${q.id}">✕</button></td></tr>`}).join("")}</tbody></table>`:'<div class="empty">The queue is empty. Add prints from an order item (QUEUE).</div>';
+  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{try{D.kolejka=(await j("/revo/mission/kolejka",{akcja:b.dataset.a,id:b.dataset.id})).kolejka;drawK()}catch(x){toast(x.message)}})}
+$("kblok").onchange=async e=>{try{await j("/revo/mission/ustawienia",{blokada_startu:e.target.checked})}catch(x){e.target.checked=!e.target.checked;toast(x.message)}};
+
+// ---------- klienci ----------
+function drawKl(){$("kllist").innerHTML=D.klienci.length?`<table><thead><tr><th>Client</th><th class="hm">VAT ID</th><th>Contact</th><th class="r">Orders</th></tr></thead><tbody>${[...D.klienci].sort((a,b)=>a.nazwa.localeCompare(b.nazwa)).map(k=>`<tr class="cl" data-k="${k.id}"><td>${esc(k.nazwa)}</td><td class="hm mono dim">${esc(k.nip||"")}</td><td>${esc([k.osoba,k.email,k.telefon].filter(Boolean).join(" · "))}</td><td class="r mono">${D.zlecenia.filter(z=>z.klient_id===k.id).length}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No clients yet.</div>';
+  document.querySelectorAll("[data-k]").forEach(r=>r.onclick=()=>editKl(D.klienci.find(k=>k.id===r.dataset.k)))}
+function editKl(k){const e=$("kledit"),nowy=!k;k=k||{};e.hidden=false;const F=[["nazwa","Company / name",160],["nip","VAT ID (NIP)",30],["osoba","Contact person",120],["email","E-mail",160],["telefon","Phone",40],["adres","Address",240]];
+  const Z=nowy?[]:D.zlecenia.filter(z=>z.klient_id===k.id);
+  e.innerHTML=`<div class="wt"><span><i>■</i> ${nowy?"NEW CLIENT":esc(k.nazwa)}</span><button class="sm" id="klclose">Close</button></div><form id="klform"><div class="f">${F.map(([n,l,m])=>`<label>${l}<input name="${n}" maxlength="${m}" value="${esc(k[n]||"")}"></label>`).join("")}</div>
+    <label style="margin-top:10px">Notes<textarea name="uwagi" maxlength="1000">${esc(k.uwagi||"")}</textarea></label><div class="row"><button class="ok">Save</button></div></form>
+    ${Z.length?`<div class="wt" style="margin-top:14px"><span>ORDERS</span></div><table><tbody>${Z.map(z=>`<tr class="cl" data-zk="${z.id}"><td class="mono">${esc(z.numer)}</td><td class="mono dim">${esc(z.data)}</td><td>${z.pozycje.map(p=>esc(p.nazwa)).join(", ")}</td><td><span class="st ${z.status}">${ST[z.status]}</span></td></tr>`).join("")}</tbody></table>`:""}`;
+  $("klclose").onclick=()=>e.hidden=true;e.querySelectorAll("[data-zk]").forEach(r=>r.onclick=()=>{tab("zl");editZ(D.zlecenia.find(z=>z.id===r.dataset.zk))});
+  $("klform").onsubmit=async ev=>{ev.preventDefault();const b=Object.fromEntries(new FormData(ev.target));if(!nowy)b.id=k.id;try{await j("/revo/mission/klient",b);toast("Saved");e.hidden=true;load()}catch(x){toast(x.message)}}}
+$("klnew").onclick=()=>editKl(null);
+
+function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["zl","kol","kl"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==t));try{localStorage.setItem("revo_mission_tab",t)}catch(e){}}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+try{const t=localStorage.getItem("revo_mission_tab");if(t)tab(t)}catch(e){}
+load().then(()=>{const h=decodeURIComponent(location.hash.slice(1));const z=h&&D.zlecenia.find(x=>x.numer===h||x.id===h);if(z){tab("zl");editZ(z)}});setInterval(()=>{if(document.visibilityState==="visible"&&$("zledit").hidden&&$("kledit").hidden)load()},20000);
+</script>
+</body>
+</html>
