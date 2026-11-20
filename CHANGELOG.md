@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.8 (all machines)
+
+_2026-11-20_
+
+### New
+- **Labels with a QR code** – Revo Panel → History → PRINT REPORTS → LABELS: a batch label for the box and/or one label per part, for the label printer you have on your computer – Dymo LabelWriter (89×36, 57×32), Brother QL (62×40, 54×17), Zebra / TSC / Xprinter / Munbyn / Rollo (102×51, 50×30) and the 100×150 shipping label. Part name, quantity or part number, parameter pill (layer height, infill, walls, material), date and report number. The QR code opens and verifies the print report. The chosen printer and mode are remembered.
+- Reports show the print settings from the slicer file (process profile, print sequence, walls, infill, top/bottom layers, supports, outer wall speed) and, in the full report, the filament profile (temperatures, flow ratio, pressure advance, max volumetric speed). The report for the recipient fits one A4 page.
+- Needs Revo agent 1.9.42.
+
 ## Revo OS 1.5.7 (all machines)
 
 _2026-11-20_

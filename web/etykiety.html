@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etykiety · Revo OS</title>
+<!-- Etykiety z kodem QR do wydruku (Revo Panel → History → Print reports → LABELS).
+     ?id=R-…&f=<format>&tryb=zbiorcza|sztuki|obie. Drukuje przeglądarka na drukarce etykiet klienta
+     (Dymo, Brother QL, Zebra / TSC / Xprinter / Munbyn / Rollo – sterownik systemowy, rozmiar strony = rozmiar etykiety).
+     Kod QR: https://revo3d.pl/r/<raport>[-<sztuka>]?h=<12 znaków SHA-256> – otwiera i weryfikuje raport. -->
+<style>
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(fonts/BarlowSemiCondensed-Medium.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(fonts/BarlowSemiCondensed-Bold.ttf) format("truetype")}
+:root{--f:"Barlow Semi Condensed",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#d7dade;color:#000;font-family:var(--f)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;justify-content:center;padding:14px 16px;font-size:13px}
+.bar label{display:flex;flex-direction:column;gap:3px;color:#4a4f56;letter-spacing:.04em}
+.bar select,.bar button{font:600 14px var(--f);padding:9px 12px;border-radius:6px;border:1px solid #9aa0a8;background:#fff}
+.bar button.p{background:#16181b;color:#fff;border-color:#16181b;letter-spacing:.08em;cursor:pointer}
+.hint{text-align:center;color:#4a4f56;font-size:12px;margin:0 16px 12px}
+#out{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:0 16px 30px}
+.lab{background:#fff;width:var(--w);height:var(--h);padding:var(--pad);display:flex;gap:var(--gap);align-items:center;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+.lab svg{height:var(--qr);width:var(--qr);flex:none;display:block}
+.tx{min-width:0;display:flex;flex-direction:column;gap:calc(var(--fs)*.18);line-height:1.1}
+.co{font-size:calc(var(--fs)*.7);font-weight:500}
+.nm{font-size:var(--fs);font-weight:700;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.q{font-size:calc(var(--fs)*.78);font-weight:700}
+.pill{display:inline-flex;flex-wrap:wrap;border:.3mm solid #000;border-radius:99px;font-size:calc(var(--fs)*.66);font-weight:500;align-self:flex-start;overflow:hidden}
+.pill span{padding:.25mm 1.4mm;border-left:.3mm solid #000;white-space:nowrap}.pill span:first-child{border-left:0}
+.sm{font-size:calc(var(--fs)*.62);font-weight:500}
+.lab.v{flex-direction:column;align-items:stretch;justify-content:flex-start}
+.lab.v .co{border-bottom:.4mm solid #000;padding-bottom:1mm;font-weight:700;font-size:calc(var(--fs)*.8)}
+.lab.v svg{align-self:center;margin:2mm 0}
+.err{background:#fff;padding:20px;border-radius:6px}
+@media print{html,body{background:#fff}.bar,.hint{display:none}#out{display:block;padding:0}.lab{box-shadow:none;break-after:page;page-break-after:always}.lab:last-child{break-after:auto}}
+</style>
+<style id="pg"></style>
+</head>
+<body>
+<div class="bar">
+  <label>DRUKARKA / LABEL<select id="f"></select></label>
+  <label>ETYKIETY / LABELS<select id="tryb"><option value="zbiorcza">Zbiorcza – na paczkę / batch</option><option value="sztuki">Na każdą sztukę / per part</option><option value="obie">Zbiorcza + na sztuki / both</option></select></label>
+  <button class="p" onclick="print()">PRINT</button>
+</div>
+<p class="hint">W oknie drukowania wybierz drukarkę etykiet, rozmiar papieru jak etykieta, skala 100%, bez marginesów. / Choose the label printer, paper size as the label, scale 100%, no margins.</p>
+<div id="out"></div>
+<script src="vendor/qrcode.js"></script>
+<script>
+// [w, h mm, rodzaj: z = zbiorcza (pudełko), s = na sztukę, k = kurierska (pionowa)]
+const F={"dymo-99012":["Dymo LabelWriter 99012 · 89×36",89,36,"z"],"brother-62x40":["Brother QL DK-22205 · 62×40",62,40,"z"],
+  "zebra-102x51":["Zebra / TSC / Xprinter · 102×51",102,51,"z"],"kurier-100x150":["Kurierska 100×150 · Zebra, Rollo, Munbyn, Dymo 5XL",100,150,"k"],
+  "dymo-11354":["Dymo LabelWriter 11354 · 57×32",57,32,"s"],"brother-54x17":["Brother QL DK-11204 · 54×17",54,17,"s"],"zebra-50x30":["Zebra / Xprinter · 50×30",50,30,"s"]};
+const Q=new URLSearchParams(location.search),ID=Q.get("id")||"";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pref=k=>{try{return localStorage.getItem("revo_et_"+k)}catch(e){return null}},save=(k,v)=>{try{localStorage.setItem("revo_et_"+k,v)}catch(e){}};
+function qr(t){const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let d="";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+  return `<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges"><path d="${d}"/></svg>`}
+function pill(r){const g=r.gcode||{},u=r.ustawienia||{},a=[];
+  if(g.layer_height)a.push((+g.layer_height).toLocaleString("pl-PL",{minimumFractionDigits:2})+" mm");
+  if(u.sparse_infill_density)a.push("infill "+u.sparse_infill_density);if(u.wall_loops)a.push(u.wall_loops+(+u.wall_loops===1?" ściana":+u.wall_loops<5?" ściany":" ścian"));
+  if(g.filament_type)a.push(g.filament_type);return a}
+function etykieta(r,f,firma,n,ile){const [, w,h,kind]=F[f],m=r.maszyna||{},o=r.odbior||{},name=r.plik.split("/").pop().replace(/\.gcode$/i,"");
+  const url=`https://revo3d.pl/r/${r.id}${n?"-"+n:""}?h=${r.sha256.slice(0,12)}`,P=pill(r);
+  const data=new Date((r.koniec&&r.koniec.at)||r.start).toLocaleDateString("pl-PL"),zl=r.zlecenie?esc(r.zlecenie)+" · ":"";
+  const vert=kind==="k",pad=h<20?1.2:2.2,qrmm=vert?w*.62:Math.min(h-2*pad,w*.4),fs=vert?8:Math.max(2.6,Math.min(5.4,h*.13));
+  const two=w<80&&!vert,pl=w<60&&!vert?(P.length?`<div class="sm" style="font-weight:700">${P.map(esc).join(" · ")}</div>`:""):P.length?(two&&P.length>2?[P.slice(0,2),P.slice(2)]:[P]).map(p=>`<span class="pill">${p.map(x=>`<span>${esc(x)}</span>`).join("")}</span>`).join(""):"";
+  const qty=n?`Sztuka ${n}/${ile}`:`${ile} szt.${o.wadliwe?"":" · wszystkie zgodne"}`;
+  const tiny=h<20;
+  return `<div class="lab${vert?" v":""}" style="--w:${w}mm;--h:${h}mm;--pad:${pad}mm;--gap:${pad}mm;--qr:${qrmm}mm;--fs:${fs}mm">
+    ${vert&&firma.nazwa?`<div class="co">${esc(firma.nazwa)}</div>`:""}${qr(url)}<div class="tx">
+    ${!vert&&w>=100&&firma.nazwa?`<div class="co">${esc(firma.nazwa)}</div>`:""}<div class="nm">${esc(name)}</div>
+    <div class="q">${qty}${tiny&&r.gcode&&r.gcode.filament_type?" · "+esc(r.gcode.filament_type):""}</div>${tiny?"":pl}
+    ${tiny?"":`<div class="sm">${zl}${data}</div>`}${tiny||n?"":`<div class="sm">${vert?"Raport ":""}${esc(r.id)}</div>`}
+    ${vert?`<div class="sm" style="margin-top:1mm">Zeskanuj, aby otworzyć raport i sprawdzić jego autentyczność</div>`:""}</div></div>`}
+let R=null,FI={};
+function draw(){const f=$f.value,t=$t.value,[, w,h,kind]=F[f];save("f",f);save("tryb",t);
+  document.getElementById("pg").textContent=`@page{size:${w}mm ${h}mm;margin:0}`;
+  const o=R.odbior||{},ile=o.dobre||((R.obiekty||[]).filter(x=>!x.wylaczony).length)||1;let h1="";
+  // jedna rolka w drukarce = jeden rozmiar: zbiorcza i etykiety sztuk w wybranym formacie
+  if(t!=="sztuki")h1+=etykieta(R,f,FI,0,ile);
+  if(t!=="zbiorcza")for(let n=1;n<=ile;n++)h1+=etykieta(R,f,FI,n,ile);
+  out.innerHTML=h1}
+const $f=document.getElementById("f"),$t=document.getElementById("tryb"),out=document.getElementById("out");
+$f.innerHTML=Object.entries(F).map(([k,v])=>`<option value="${k}">${v[0]} mm${v[3]==="s"?" · małe, na sztuki":""}</option>`).join("");
+$f.value=Q.get("f")||pref("f")||"dymo-99012";$t.value=Q.get("tryb")||pref("tryb")||"zbiorcza";
+$t.onchange=draw;$f.onchange=draw;
+(async()=>{try{const g=u=>fetch(u,{credentials:"same-origin",cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  [R,FI]=await Promise.all([g("/revo/raporty/"+encodeURIComponent(ID)),g("/revo/firma").catch(()=>({}))]);document.title=R.id+" · etykiety";draw()}
+  catch(e){out.innerHTML=`<div class="err">Nie udało się wczytać raportu ${esc(ID)} (${esc(e.message)}).</div>`}})();
+</script>
+</body>
+</html>

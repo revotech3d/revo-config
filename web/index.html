@@ -1061,7 +1061,7 @@ async function loadRaporty(){const box=$("raplist");try{const d=await j("/revo/r
   box.innerHTML=R.slice(0,60).map(r=>{const [n,c]=ST[r.stan]||[String(r.stan||"").toUpperCase(),"#9FB1BF"],u=t=>`raport.html?id=${encodeURIComponent(r.id)}&typ=${t}`;
     return `<div class="jr${c==="#FF6B6B"?" bad":""}"><span>${esc(r.id.slice(-4))}</span><b>${esc(r.plik.replace(/\.gcode$/,""))}</b><span>${new Date(r.start).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span>
       <span>${r.odbior?`${r.dobre} OK${r.wadliwe?" · "+r.wadliwe+" NG":""}`:r.stan==="druk"?"":"<span style='color:#E0A33A'>TO CONFIRM</span>"}</span><span style="color:${c}">${n}</span>
-      <span><a class="lnk" href="${u("odbiorca")}" target="_blank">BASIC</a></span><span><a class="lnk" href="${u("pelny")}" target="_blank">FULL</a></span></div>`}).join("")}
+      <span><a class="lnk" href="${u("odbiorca")}" target="_blank">BASIC</a></span><span><a class="lnk" href="${u("pelny")}" target="_blank">FULL</a> · <a class="lnk" href="etykiety.html?id=${encodeURIComponent(r.id)}" target="_blank">LABELS</a></span></div>`}).join("")}
   catch(e){box.innerHTML='<div class="empty">Raporty wymagają agenta Revo 1.9.39 lub nowszego.</div>'}}
 $("fset").onclick=async()=>{const f=$("fform");if(f.classList.toggle("hide"))return;let F={};try{F=await j("/revo/firma")}catch(e){}
   f.innerHTML=[["nazwa","Firma / Company",120],["adres","Adres / Address",200],["nip","NIP / VAT ID",30],["kontakt","Kontakt / Contact",120]]

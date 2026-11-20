@@ -69,7 +69,7 @@ footer{margin-top:8mm;font-size:10px;color:var(--dim);display:flex;justify-conte
 .err{max-width:210mm;margin:40px auto;padding:20px;background:#fff;border-radius:6px}
 @media screen and (max-width:720px){.page{padding:18px 16px}.grid{grid-template-columns:repeat(2,1fr)}.grid div:nth-child(odd){border-left:0}.grid div:nth-child(even){border-left:1px solid var(--line)}.grid div:nth-child(n+3){border-top:1px solid var(--line)}
   .two,.photos,.model{grid-template-columns:1fr}.sign{grid-template-columns:1fr;gap:12mm}.strip,.axis{grid-template-columns:70px 1fr}}
-@media print{@page{size:A4;margin:12mm}html,body{background:#fff}.bar{display:none}.page{box-shadow:none;padding:0;max-width:none;margin:0}}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff}.bar{display:none}.page{box-shadow:none;padding:0;max-width:none;margin:0}.sign{margin-top:9mm}footer{margin-top:4mm}h2{margin-top:12px}.model{grid-template-columns:130px 1fr}.foot{margin-top:10px;padding:8px}.foot svg{width:72px;height:72px}.two div{padding:2px 0}}
 </style>
 </head>
 <body>
@@ -97,6 +97,18 @@ function strip(name,key,r){const P=r.probki.filter(p=>p[key]!=null);if(P.length<
   return `<div class="strip"><div><b>${name}</b><small>${t.zadana?num(t.zadana,0)+"°C · ":""}${num(t.min)}–${num(t.max)}°C</small></div>
     <svg viewBox="0 0 1000 46" preserveAspectRatio="none">${pz}${tg}<polyline fill="none" stroke="#16181b" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${P.map(p=>X(p.t)+","+Y(p[key])).join(" ")}"/></svg></div>`}
 
+const SEQ={"by layer":"warstwami – wszystkie sztuki naraz / by layer","by object":"sekwencyjnie – sztuka po sztuce / by object"};
+function ustaw(u){const v=(k,f)=>u[k]!=null&&u[k]!==""?(f?f(u[k]):esc(u[k])):null,R=[
+  ["Profil procesu / Process",v("print_settings_id")],["Tryb druku / Print sequence",v("print_sequence",x=>SEQ[x]||esc(x))],
+  ["Ściany / Walls",v("wall_loops")],["Wypełnienie / Infill",u.sparse_infill_density?esc(u.sparse_infill_density)+(u.sparse_infill_pattern?" · "+esc(u.sparse_infill_pattern):""):null],
+  ["Góra / dół · Top / bottom",u.top_shell_layers?esc(u.top_shell_layers)+" / "+esc(u.bottom_shell_layers||"?")+" warstwy":null],
+  ["Podpory / Supports",u.enable_support!=null?(u.enable_support==="1"?"tak"+(u.support_type?" · "+esc(u.support_type):""):"brak / none"):null],
+  ["Ściana zewn. / Outer wall",v("outer_wall_speed",x=>esc(x)+" mm/s")],["Płyta / Plate",v("curr_bed_type")]].filter(x=>x[1]!=null);
+  const F=[["Profil filamentu / Filament",v("filament_settings_id")],["Głowica / Nozzle temp",v("nozzle_temperature",x=>esc(x)+"°C"+(u.nozzle_temperature_initial_layer?` <span class="dm">(1. ${esc(u.nozzle_temperature_initial_layer)}°C)</span>`:""))],
+  ["Współczynnik przepływu / Flow ratio",v("filament_flow_ratio")],["Pressure advance",v("pressure_advance")],["Maks. przepływ / Max volumetric",v("filament_max_volumetric_speed",x=>esc(x)+" mm³/s")],
+  ["Gęstość / Density",v("filament_density",x=>esc(x)+" g/cm³")]].filter(x=>x[1]!=null);
+  return (R.length?`<h2>Ustawienia druku <i>/ process · z pliku slicera</i></h2><div class="two">${R.map(x=>row(...x)).join("")}</div>`:"")+
+    (FULL&&F.length?`<h2>Profil filamentu <i>/ filament profile</i></h2><div class="two">${F.map(x=>row(...x)).join("")}</div>`:"")}
 function qrSvg(text){try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let d="";
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
   return `<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}catch(e){return""}}
@@ -117,10 +129,11 @@ function render(r,f,st){const g=r.gcode||{},k=r.koniec||{},o=r.odbior,m=r.maszyn
   h+=`<h2>Model <i>/ model · z pliku slicera</i></h2><div class="model">${r.miniatura?`<img src="/server/files/gcodes/${encodeURI(dir+r.miniatura)}" alt="" onerror="this.remove()">`:"<div></div>"}
     <div class="two one">${row("Plik / File",esc(plik))}${row("Sztuki w pliku / Objects",ob.length?ob.length+(wyl.length?` <span class="dm">(${wyl.length} wyłączone w trakcie)</span>`:""):"1")}
     ${g.object_height?row("Wysokość / Height",num(g.object_height)+" mm"):""}${g.layer_height?row("Warstwa / Layer",num(g.layer_height,2)+" mm"+(g.first_layer_height?` <span class="dm">(1. ${num(g.first_layer_height,2)} mm)</span>`:"")):""}
-    ${g.nozzle_diameter?row("Dysza / Nozzle",num(g.nozzle_diameter,2)+" mm"+(m.dysza&&FULL?` <span class="dm">· ${esc(m.dysza)}</span>`:"")):""}
+    ${g.nozzle_diameter&&FULL?row("Dysza / Nozzle",num(g.nozzle_diameter,2)+" mm"+(m.dysza&&FULL?` <span class="dm">· ${esc(m.dysza)}</span>`:"")):""}
     ${g.filament_weight_total?row("Masa / Mass",num(g.filament_weight_total,0)+" g"+(k.filament_mm?` · ${num(k.filament_mm/1000)} m`:"")):k.filament_mm?row("Filament",num(k.filament_mm/1000)+" m"):""}
-    ${g.estimated_time?row("Czas wg slicera / Estimated",dur(g.estimated_time)+` <span class="dm">(faktycznie ${dur(k.czas_druku_s)})</span>`):""}
-    ${g.slicer?row("Slicer",esc(g.slicer)+(g.slicer_version?" "+esc(g.slicer_version):"")):""}</div></div>
+    ${g.estimated_time&&FULL?row("Czas wg slicera / Estimated",dur(g.estimated_time)+` <span class="dm">(faktycznie ${dur(k.czas_druku_s)})</span>`):""}
+    ${g.slicer&&FULL?row("Slicer",esc(g.slicer)+(g.slicer_version?" "+esc(g.slicer_version):"")):""}</div></div>
+  ${Object.keys(r.ustawienia||{}).length?ustaw(r.ustawienia):""}
   <h2>Filament i temperatury <i>/ filament and temperatures</i></h2><div class="two">${row("Typ / Type",esc(g.filament_type||"—"))}${row("Profil / Profile",esc(g.filament_name||"—"))}
     ${["dysza","stol","komora"].map(n=>{const t=(r.temperatury||{})[n];return t&&t.srednia!=null?row({dysza:"Dysza / Nozzle",stol:"Stół / Bed",komora:"Komora / Chamber"}[n],(t.zadana?num(t.zadana,0)+"°C · ":"")+`${num(t.min)}–${num(t.max)}°C`):""}).join("")}</div>`;
   if(FULL){const P=r.przerwy||[],zf=P.filter(p=>p.powod==="filament"),zp=P.filter(p=>p.powod!=="filament");
@@ -142,7 +155,7 @@ function render(r,f,st){const g=r.gcode||{},k=r.koniec||{},o=r.odbior,m=r.maszyn
       ${row("Dysza – przebieg / Nozzle",num(L.dysza,0)+" h")}${row("Pasy / Belts",num(L.pasy,0)+" h")}${row("Łożyska / Bearings",num(L.lozyska,0)+" h")}${row("Ekstruder / Extruder",num(L.ekstruder,2)+" kg")}
       ${row("Wydruki ok / błąd",(m.wydruki?m.wydruki.ok+" / "+m.wydruki.fail:"—"))}${row("Ostatni test / Last self-test",m.test?dt(m.test):"—")}
       ${row("Autodiagnostyka / Diagnostics",m.diagnostyka?esc(m.diagnostyka.wynik||"—")+" · "+dt(m.diagnostyka.at):"—")}${row("Czujnik drzwi / Door sensor",m.czujnik_drzwi?"tak / yes":"nie / no")}</div>`}
-  const url=`https://revo3d.pl/r/${r.id}?m=${encodeURIComponent(m.id||"")}&h=${r.sha256.slice(0,16)}`;
+  const url=`https://revo3d.pl/r/${r.id}?h=${r.sha256.slice(0,12)}`;
   h+=`<div class="foot">${qrSvg(url)}<div><b>Suma kontrolna SHA-256 / checksum</b><div class="hash">${esc(r.sha256)}</div>
     <div class="dm" style="font-size:11px;margin-top:4px">Raport powstał z danych maszyny ${esc(m.id||"")}. Zmiana dowolnej wartości zmienia sumę. Weryfikacja: kod QR.</div></div></div>
   <div class="sign"><div><b>${FULL?"Operator":"Wykonawca / Producer"}</b>podpis / signature</div><div><b>${FULL?"Kontrola / Inspection":"Odbiorca / Recipient"}</b>podpis / signature</div></div>
