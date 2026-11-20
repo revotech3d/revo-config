@@ -43,6 +43,10 @@ textarea{resize:vertical;min-height:60px}
 .next{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .next b{font:700 18px Rajdhani,sans-serif;letter-spacing:.06em}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none;z-index:9}
+.msg{border-left:3px solid var(--line);padding:6px 10px;margin:6px 0;background:var(--panel2);border-radius:0 8px 8px 0;white-space:pre-wrap}
+.msg.do_klienta{border-color:var(--svc)}.msg.od_klienta{border-color:var(--ok)}
+#mform{margin-top:8px}#mform input{margin-bottom:6px}
+.note{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#2a2008;border:1px solid var(--warn);color:var(--warn);border-radius:12px;padding:10px 14px;margin:12px 0;white-space:pre-wrap}
 .hide{display:none!important}
 @media(max-width:720px){.hm{display:none}main{padding:10px}}
 </style>
@@ -50,6 +54,7 @@ textarea{resize:vertical;min-height:60px}
 <body>
 <main>
 <header><h1>[R]EVO MISSION<small>PRODUCTION · ORDERS · QUEUE</small></h1><a class="btn" href="./">← REVO PANEL</a></header>
+<div class="note" id="note"><span id="notetx">No shift handover note.</span><button class="sm" id="noteed">Shift note</button></div>
 <div class="tabs"><button data-t="zl" class="on">Orders</button><button data-t="kol">Queue</button><button data-t="kl">Clients</button><button data-t="sk">Shops</button></div>
 
 <section id="v-zl">
@@ -79,6 +84,13 @@ textarea{resize:vertical;min-height:60px}
       <label>Addresses (one per line)<textarea name="webhooki" placeholder="https://hook.eu1.make.com/…"></textarea></label>
       <div class="row" id="skev"></div>
       <div class="row"><button class="ok">Save</button><button type="button" id="skget">Fetch orders now</button><button type="button" id="sktest">Send test notification</button></div></form></div>
+  <div class="win"><div class="wt"><span><i>■</i> E-MAIL · COMPANY MAILBOX</span><span id="poerr" class="mono" style="color:var(--err)"></span></div>
+    <p class="dim" style="margin-top:0">Messages to clients go from your own mailbox (SMTP). Replies with the order number in the subject, e.g. [ZL/2026/0042], come back to the order (IMAP, every 5 min). The password stays on the machine.</p>
+    <form id="poform"><div class="f"><label>From (address)<input name="od" placeholder="office@company.com"></label><label>Login<input name="login" placeholder="usually the same address"></label>
+      <label>Password<input name="haslo" type="password" autocomplete="new-password"></label><label>SMTP server<input name="smtp_host" placeholder="smtp.company.com"></label><label>SMTP port<input name="smtp_port" type="number"></label>
+      <label>IMAP server (replies)<input name="imap_host" placeholder="imap.company.com"></label><label>IMAP port<input name="imap_port" type="number"></label><label>Bcc copy to<input name="kopia_do"></label>
+      <label>Template language<select name="jezyk"><option value="pl">Polski</option><option value="en">English</option></select></label></div>
+      <div class="row"><button class="ok">Save</button><button type="button" id="potest">Send test e-mail to myself</button></div></form></div>
 </section>
 </main>
 <div id="toast"></div>
@@ -91,7 +103,9 @@ async function j(u,b){const r=await fetch(u,b===undefined?{credentials:"same-ori
   const d=await r.json().catch(()=>({}));if(r.status===401){location.href="./";throw new Error("Sign in")}if(!r.ok)throw new Error(d.message||r.status);return d}
 const kl=id=>D.klienci.find(k=>k.id===id)||{};
 const prog=z=>{const s=z.pozycje.reduce((a,p)=>a+p.sztuk,0),d=z.pozycje.reduce((a,p)=>a+Math.min(p.dobre,p.sztuk),0);return [d,s]};
-async function load(){try{D=await j("/revo/mission");$("kblok").checked=!!D.ustawienia.blokada_startu}catch(e){toast(e.message)}
+async function loadNote(){try{const st=await j("/revo/status"),n=st.notatka;$("notetx").textContent=n?`${n.tekst}  — ${n.kto}, ${n.at}`:"No shift handover note.";$("note").style.opacity=n?1:.55;NOTE=n}catch(e){}}
+let NOTE=null;$("noteed").onclick=async()=>{const t=prompt("Shift handover note (what is running, what to watch). Empty = delete.",NOTE?NOTE.tekst:"");if(t===null)return;try{await j("/revo/notatka",{tekst:t});loadNote()}catch(e){toast(e.message)}};
+async function load(){loadNote();try{D=await j("/revo/mission");$("kblok").checked=!!D.ustawienia.blokada_startu}catch(e){toast(e.message)}
   try{RAP=Object.fromEntries(((await j("/revo/raporty")).raporty||[]).map(r=>[r.id,r]))}catch(e){}
   draw()}
 async function loadFiles(){try{PLIKI=((await j("/server/files/list?root=gcodes")).result||[]).map(f=>f.path).filter(p=>/\.gcode$/i.test(p)&&!p.startsWith(".")).sort()}catch(e){PLIKI=[]}}
@@ -121,8 +135,19 @@ async function editZ(z){if(!PLIKI.length)await loadFiles();const e=$("zledit"),n
     <table class="items"><thead><tr><th>Part</th><th>Qty</th><th>Material</th><th>G-code file</th><th class="r">Good</th><th></th></tr></thead><tbody id="pbody">${(z.pozycje.length?z.pozycje:[null]).map(itemRow).join("")}</tbody></table>
     <label style="margin-top:12px">Notes<textarea name="uwagi" maxlength="2000">${esc(z.uwagi||"")}</textarea></label>
     <div class="row"><button class="ok">Save</button>${nowe?"":`<a class="btn" href="karta.html?id=${encodeURIComponent(z.id)}" target="_blank">Order sheet</a><button type="button" class="x" id="zdel">Delete</button>`}</div></form>
+  ${nowe?"":`<div class="wt" style="margin-top:18px"><span><i>■</i> MESSAGES</span><span class="mono dim">@name tags a colleague · client e-mails go from the company mailbox</span></div>
+    <div id="msgs">${(z.wiadomosci||[]).map(w=>`<div class="msg ${w.typ}"><div class="mono dim">${esc(w.at)} · ${esc(w.kto)} · ${({wewn:"internal",do_klienta:"to client ✉",od_klienta:"from client ✉"})[w.typ]||""}${w.temat?" · "+esc(w.temat):""}</div><div>${esc(w.tekst).replace(/@([\w\-]+)/g,'<b>@$1</b>')}</div></div>`).join("")||'<div class="dim">No messages yet.</div>'}</div>
+    <form id="mform"><input name="temat" class="hide" placeholder="Subject"><textarea name="tekst" placeholder="Write a note for the team (@name) or a message to the client"></textarea>
+      <div class="row"><button class="p sm">Add internal note</button><button type="button" class="sm" id="mklient">Send to client ✉</button>
+      <span class="dim mono">templates:</span><button type="button" class="sm" data-sz="przyjete">Received</button><button type="button" class="sm" data-sz="termin">Due date</button><button type="button" class="sm" data-sz="gotowe">Ready</button></div></form>`}
   ${raps.length?`<div class="wt" style="margin-top:14px"><span>PRINT REPORTS</span></div><table><tbody>${raps.map(([n,r])=>{const x=RAP[r]||{};return `<tr><td class="mono">${esc(r)}</td><td>${esc(n)}</td><td class="mono">${x.dobre??"—"} OK${x.wadliwe?" · "+x.wadliwe+" NG":""}</td>
     <td class="r"><a href="raport.html?id=${r}&typ=odbiorca" target="_blank">Basic</a> · <a href="raport.html?id=${r}&typ=pelny" target="_blank">Full</a> · <a href="etykiety.html?id=${r}${z.etykiety!=="brak"?"&tryb="+z.etykiety:""}" target="_blank">Labels</a></td></tr>`}).join("")}</tbody></table>`:""}`;
+  if(!nowe){const mf=$("mform"),send=async(do_klienta)=>{const b={zlecenie_id:z.id,tekst:mf.tekst.value,do_klienta};if(do_klienta)b.temat=mf.temat.value;
+      try{await j("/revo/mission/wiadomosc",b);toast(do_klienta?"Sent to "+(kl(z.klient_id).email||"client"):"Saved");await load();editZ(D.zlecenia.find(x=>x.id===z.id))}catch(x){toast(x.message)}};
+    mf.onsubmit=ev=>{ev.preventDefault();send(false)};
+    $("mklient").onclick=()=>{if(!kl(z.klient_id).email){toast("The client has no e-mail address.");return}if(mf.temat.classList.contains("hide")){mf.temat.classList.remove("hide");mf.temat.value=mf.temat.value||`[${z.numer}] `;return}
+      if(confirm(`Send this e-mail to ${kl(z.klient_id).email}?`))send(true)};
+    mf.querySelectorAll("[data-sz]").forEach(b=>b.onclick=async()=>{try{const r=await j("/revo/mission/szablon",{zlecenie_id:z.id,nazwa:b.dataset.sz});mf.temat.classList.remove("hide");mf.temat.value=r.temat;mf.tekst.value=r.tekst}catch(x){toast(x.message)}})}
   const pb=$("pbody"),bind=()=>{pb.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>b.closest("tr").remove());
     pb.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>doKolejki(z,z.pozycje.find(p=>p.id===b.closest("tr").dataset.p)))};bind();
   $("padd").onclick=()=>{pb.insertAdjacentHTML("beforeend",itemRow());bind()};$("zclose").onclick=()=>e.hidden=true;
@@ -154,6 +179,7 @@ function editKl(k){const e=$("kledit"),nowy=!k;k=k||{};e.hidden=false;const F=[[
   const Z=nowy?[]:D.zlecenia.filter(z=>z.klient_id===k.id);
   e.innerHTML=`<div class="wt"><span><i>■</i> ${nowy?"NEW CLIENT":esc(k.nazwa)}</span><button class="sm" id="klclose">Close</button></div><form id="klform"><div class="f">${F.map(([n,l,m])=>`<label>${l}<input name="${n}" maxlength="${m}" value="${esc(k[n]||"")}"></label>`).join("")}</div>
     <label style="margin-top:10px">Notes<textarea name="uwagi" maxlength="1000">${esc(k.uwagi||"")}</textarea></label><div class="row"><button class="ok">Save</button></div></form>
+    ${Z.some(z=>(z.wiadomosci||[]).length)?`<div class="wt" style="margin-top:14px"><span>TIMELINE</span></div>${Z.flatMap(z=>(z.wiadomosci||[]).map(w=>[w.at,z.numer,w])).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,30).map(([at,n,w])=>`<div class="msg ${w.typ}"><div class="mono dim">${esc(at)} · ${esc(n)} · ${esc(w.kto)}</div>${esc(w.tekst)}</div>`).join("")}`:""}
     ${Z.length?`<div class="wt" style="margin-top:14px"><span>ORDERS</span></div><table><tbody>${Z.map(z=>`<tr class="cl" data-zk="${z.id}"><td class="mono">${esc(z.numer)}</td><td class="mono dim">${esc(z.data)}</td><td>${z.pozycje.map(p=>esc(p.nazwa)).join(", ")}</td><td><span class="st ${z.status}">${ST[z.status]}</span></td></tr>`).join("")}</tbody></table>`:""}`;
   $("klclose").onclick=()=>e.hidden=true;e.querySelectorAll("[data-zk]").forEach(r=>r.onclick=()=>{tab("zl");editZ(D.zlecenia.find(z=>z.id===r.dataset.zk))});
   $("klform").onsubmit=async ev=>{ev.preventDefault();const b=Object.fromEntries(new FormData(ev.target));if(!nowy)b.id=k.id;try{await j("/revo/mission/klient",b);toast("Saved");e.hidden=true;load()}catch(x){toast(x.message)}}}
@@ -171,6 +197,11 @@ async function loadSk(){const f=$("skform");try{SK=await j("/revo/sklepy")}catch
   f.base_status_nowe.innerHTML=stOpts(SK.base_status_nowe);f.base_status_gotowe.innerHTML=stOpts(SK.base_status_gotowe);
   $("skubody").innerHTML=(SK.sku.length?SK.sku:[null]).map(skuRow).join("");f.webhooki.value=(SK.webhooki||[]).join("\n");
   $("skev").innerHTML=Object.entries(EV).map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" value="${k}" ${SK.zdarzenia.includes(k)?"checked":""} style="width:auto">${v}</label>`).join("")}
+async function loadPo(){const f=$("poform");try{const P=await j("/revo/poczta");$("poerr").textContent=P.blad||"";for(const k of ["od","login","smtp_host","smtp_port","imap_host","imap_port","kopia_do","jezyk"])f[k].value=P[k]??"";
+  f.haslo.value="";f.haslo.placeholder=P.haslo_set?"•••••••• saved":""}catch(e){}}
+$("poform").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={};for(const k of ["od","login","smtp_host","imap_host","kopia_do","jezyk"])b[k]=f[k].value;b.smtp_port=+f.smtp_port.value||587;b.imap_port=+f.imap_port.value||993;if(f.haslo.value)b.haslo=f.haslo.value;
+  try{await j("/revo/poczta/ustawienia",b);toast("Saved");loadPo()}catch(e){toast(e.message)}};
+$("potest").onclick=async()=>{try{await j("/revo/poczta/test",{});toast("Test e-mail sent")}catch(e){toast(e.message)}};
 $("skuadd").onclick=()=>$("skubody").insertAdjacentHTML("beforeend",skuRow());
 $("skstat").onclick=async()=>{const f=$("skform");try{if(f.base_token.value)await j("/revo/sklepy/ustawienia",{base_token:f.base_token.value});STATUSY=(await j("/revo/sklepy/statusy",{})).statusy;
   f.base_status_nowe.innerHTML=stOpts(f.base_status_nowe.value);f.base_status_gotowe.innerHTML=stOpts(f.base_status_gotowe.value);toast(STATUSY.length+" statuses loaded")}catch(e){toast(e.message)}};
@@ -181,7 +212,7 @@ $("skform").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={base_st
 $("skget").onclick=async()=>{try{const r=await j("/revo/sklepy/pobierz",{});toast(r.nowe+" new orders");load()}catch(e){toast(e.message)}};
 $("sktest").onclick=async()=>{try{await j("/revo/sklepy/test",{});toast("Test sent")}catch(e){toast(e.message)}};
 
-function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="sk")loadSk();["zl","kol","kl","sk"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==t));try{localStorage.setItem("revo_mission_tab",t)}catch(e){}}
+function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="sk"){loadSk();loadPo()}["zl","kol","kl","sk"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==t));try{localStorage.setItem("revo_mission_tab",t)}catch(e){}}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 try{const t=localStorage.getItem("revo_mission_tab");if(t)tab(t)}catch(e){}
 load().then(()=>{const h=decodeURIComponent(location.hash.slice(1));const z=h&&D.zlecenia.find(x=>x.numer===h||x.id===h);if(z){tab("zl");editZ(z)}});setInterval(()=>{if(document.visibilityState==="visible"&&$("zledit").hidden&&$("kledit").hidden)load()},20000);

@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.1 (all machines)
+
+_2026-11-20_
+
+### New
+- **[r]evo Mission – messages on an order**: internal notes for the team with @name, e-mails to the client from your company mailbox with templates (order received, due date, ready), client replies back in the order. The client card shows a timeline of messages across orders.
+- **Shift handover note** at the top of [r]evo Mission and on the machine screen.
+- **Mission → Shops → E-mail**: company mailbox (SMTP for sending, IMAP for replies), template language, test e-mail. Needs Revo agent 1.9.45 and screen 1.4.92.
+
 ## Revo OS 1.6.0 (all machines)
 
 _2026-11-20_
