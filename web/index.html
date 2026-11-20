@@ -411,6 +411,9 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <section class="win"><div class="wt"><span><i>■</i> 30-DAY STATISTICS</span><span class="wr">VERIFIED LOG</span></div><div class="st30" id="st30"></div></section>
       <section class="win"><div class="wt"><span><i>■</i> RECENT JOBS</span><span class="wr" id="histsum"></span></div><div class="jobs" id="histlist"><div class="empty">Wczytuję…</div></div></section>
     </div>
+    <section class="win" style="margin-top:12px"><div class="wt"><span><i>■</i> PRINT REPORTS</span><span class="wr"><button class="lnk" id="fset">COMPANY ON REPORTS</button></span></div>
+      <form id="fform" class="hide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;padding:10px"></form>
+      <div class="jobs" id="raplist"><div class="empty">Wczytuję…</div></div></section>
     <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="lab din">STATYSTYKI MASZYNY</span>
       <span class="row" style="gap:6px"><button class="btn din" data-sm="godz">GODZINY</button><button class="btn din" data-sm="fil">FILAMENT</button><button class="btn din" data-sm="ok">UDANE %</button></span></div>
       <div id="stkpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div>
@@ -1028,7 +1031,7 @@ function loadCamPhotos(){const z=agent&&agent.zdjecia;const items=[["pierwsza","
   $("camcard").classList.toggle("hide",!items.length);
   $("camphotos").innerHTML=items.map(([k,t])=>{const x=z[k],u="/revo/zdjecie/"+encodeURIComponent(x.plik);
     return `<a href="${u}" target="_blank" style="display:grid;gap:6px;text-decoration:none;color:inherit"><img src="${u}" alt="" style="width:100%;border-radius:10px;border:1px solid ${k==="zmiana"?"#E0A33A":"var(--line)"}"><span class="lab din" style="${k==="zmiana"?"color:#E0A33A":""}">${t}</span><span class="sub">${esc(x.wydruk)} · ${new Date(x.at).toLocaleString("pl-PL",{dateStyle:"short",timeStyle:"short"})}</span></a>`}).join("")}
-async function loadHist(){loadTL();loadCamPhotos();loadStats();const box=$("histlist");
+async function loadHist(){loadTL();loadCamPhotos();loadStats();loadRaporty();const box=$("histlist");
   try{const r=(await j("/server/history/list?limit=200&order=desc")).result,jobs=r.jobs||[];
     const NAM={completed:["COMPLETE","#3ED663"],cancelled:["ABORTED","#FF6B6B"],error:["ERROR","#FF6B6B"],klippy_shutdown:["ERROR","#FF6B6B"],klippy_disconnect:["INTERRUPTED","#FF6B6B"],interrupted:["INTERRUPTED","#FF6B6B"],in_progress:["IN PROGRESS","#5AA9E6"]};
     const now=Date.now()/1000,d0=now-86400,pc=t=>Math.max(0,Math.min(100,(t-d0)/864));
@@ -1051,6 +1054,26 @@ async function loadHist(){loadTL();loadCamPhotos();loadStats();const box=$("hist
     box.querySelectorAll("[data-again]").forEach(b=>b.onclick=()=>ask("DRUKOWAĆ PONOWNIE?",esc(b.dataset.again)+`<div class="${BELT?"":"hide"}" style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="lab din">SZTUK</span><input id="ile" type="number" min="1" max="99" value="1" class="tin" style="width:90px"></div>`,
       ()=>startJob(b.dataset.again,Math.max(1,Math.min(99,parseInt($("ile").value)||1)))));
   }catch(e){box.innerHTML='<div class="empty">Nie udało się wczytać historii.</div>'}}
+// raporty wydruków – zapisuje agent Revo; PDF: raport.html (dla odbiorcy części albo pełny), drukowany w przeglądarce
+async function loadRaporty(){const box=$("raplist");try{const d=await j("/revo/raporty"),R=d.raporty||[];
+  if(!R.length){box.innerHTML='<div class="empty">Raport powstaje po każdym wydruku (agent Revo 1.9.39+).</div>';return}
+  const ST={complete:["COMPLETE","#3ED663"],cancelled:["ABORTED","#FF6B6B"],error:["ERROR","#FF6B6B"],standby:["INTERRUPTED","#FF6B6B"],druk:["PRINTING","#5AA9E6"]};
+  box.innerHTML=R.slice(0,60).map(r=>{const [n,c]=ST[r.stan]||[String(r.stan||"").toUpperCase(),"#9FB1BF"],u=t=>`raport.html?id=${encodeURIComponent(r.id)}&typ=${t}`;
+    return `<div class="jr${c==="#FF6B6B"?" bad":""}"><span>${esc(r.id.slice(-4))}</span><b>${esc(r.plik.replace(/\.gcode$/,""))}</b><span>${new Date(r.start).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span>
+      <span>${r.odbior?`${r.dobre} OK${r.wadliwe?" · "+r.wadliwe+" NG":""}`:r.stan==="druk"?"":"<span style='color:#E0A33A'>TO CONFIRM</span>"}</span><span style="color:${c}">${n}</span>
+      <span><a class="lnk" href="${u("odbiorca")}" target="_blank">BASIC</a></span><span><a class="lnk" href="${u("pelny")}" target="_blank">FULL</a></span></div>`}).join("")}
+  catch(e){box.innerHTML='<div class="empty">Raporty wymagają agenta Revo 1.9.39 lub nowszego.</div>'}}
+$("fset").onclick=async()=>{const f=$("fform");if(f.classList.toggle("hide"))return;let F={};try{F=await j("/revo/firma")}catch(e){}
+  f.innerHTML=[["nazwa","Firma / Company",120],["adres","Adres / Address",200],["nip","NIP / VAT ID",30],["kontakt","Kontakt / Contact",120]]
+    .map(([n,l,m])=>`<label class="sub">${l}<input name="${n}" maxlength="${m}" value="${esc(F[n]||"")}" style="width:100%"></label>`).join("")+
+    `<label class="sub">Logo (PNG, JPEG, SVG ≤ 300 kB; puste = revo3d)<input name="logo" type="file" accept="image/png,image/jpeg,image/svg+xml" style="width:100%"></label>
+     <div style="display:flex;gap:8px;align-items:end"><img id="flogo" src="${F.logo||"logo.png"}" style="max-height:34px;max-width:140px;background:${F.logo?"#fff":"transparent"}"><button type="button" class="lnk" id="fdel">REVO3D LOGO</button></div>
+     <button class="btn din" style="background:var(--ok);color:#0E0F11">ZAPISZ</button>`;
+  let logo;f.logo.onchange=e=>{const x=e.target.files[0];if(!x)return;if(x.size>300*1024){toast("Logo too large (max 300 kB)");e.target.value="";return}
+    const rd=new FileReader();rd.onload=()=>{logo=rd.result;$("flogo").src=logo;$("flogo").style.background="#fff"};rd.readAsDataURL(x)};
+  $("fdel").onclick=()=>{logo="";$("flogo").src="logo.png";$("flogo").style.background="transparent"};
+  f.onsubmit=ev=>{ev.preventDefault();const b={};for(const n of ["nazwa","adres","nip","kontakt"])b[n]=f[n].value;if(logo!==undefined)b.logo=logo;
+    jpost("/revo/firma",b).then(()=>{f.classList.add("hide");toast("Zapisano dane firmy")}).catch(e=>toast(e.message))}};
 // narzędzia serwisowe: katalog komend wspólny z ekranem maszyny (komendy.json)
 const QUIET=["GET_POSITION","QUERY_ENDSTOPS","QUERY_FILAMENT_SENSOR","DUMP_TMC","STATUS","MEASURE_AXES_NOISE"];
 async function loadTools(){const box=$("tools");

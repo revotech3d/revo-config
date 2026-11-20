@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.5.7 (all machines)
+
+_2026-11-20_
+
+### New
+- **Print reports** – Revo Panel → History → PRINT REPORTS lists every print with its report number, quantity confirmed on the screen and status. BASIC opens the report for the parts' recipient (operator shown as an internal ID, no costs or machine data), FULL the internal report for the operator and service (camera photos, pauses, filament runout and waiting time, door openings, temperature curves, cooling and part removal, events, machine state). Both print on A4 or save as PDF from the browser and carry a QR code and the report's SHA-256 checksum.
+- **Company on reports** – company name, address, VAT ID, contact and own logo (PNG, JPEG or SVG); without a logo reports carry the revo3d logo. Manager only.
+- Needs Revo agent 1.9.41 and screen 1.4.90 (part removal confirmation).
+
 ## Revo OS 1.5.6 (all machines)
 
 _2026-11-20_

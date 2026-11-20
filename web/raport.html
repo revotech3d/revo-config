@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raport wydruku · Revo OS</title>
+<!-- Raport wydruku do druku / PDF (Revo Panel → History → Print reports, [r]evo Mission).
+     ?id=R-RRRRMMDD-NNNN&typ=odbiorca|pelny. Dane: agent Revo (/revo/raporty/<id>, /revo/firma, /revo/status).
+     „odbiorca” – dla odbiorcy części: bez nazwiska operatora (identyfikator wewnętrzny, RODO), bez kosztów i danych maszyny.
+     „pelny” – dla operatora i serwisu: zdjęcia, przerwy, temperatury, chłodzenie, zdarzenia, stan maszyny. -->
+<style>
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(fonts/BarlowSemiCondensed-Medium.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;src:url(fonts/BarlowSemiCondensed-SemiBold.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(fonts/BarlowSemiCondensed-Bold.ttf) format("truetype")}
+:root{--desk:#d7dade;--ink:#16181b;--mid:#4a4f56;--dim:#7a8088;--line:#c9cdd2;--soft:#eef0f2;--ok:#1f8a3c;--warn:#a07000;--bad:#c62828;--f:"Barlow Semi Condensed",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--desk);color:var(--ink);font:13px/1.45 var(--f)}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px 16px}
+.bar button{font:600 14px var(--f);letter-spacing:.08em;padding:10px 18px;border-radius:6px;border:1px solid #9aa0a8;background:#fff;cursor:pointer}
+.bar button.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.page{max-width:210mm;margin:0 auto 24px;background:#fff;padding:16mm 16mm 14mm;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+header img{max-height:34px;max-width:60mm}
+header img.rv{filter:invert(1)}
+header .co{text-align:right;color:var(--mid);font-size:11px;line-height:1.35}
+header .co b{color:var(--ink);font-size:12px}
+h1{font:700 22px/1.1 var(--f);letter-spacing:.06em;margin:14px 0 2px;text-transform:uppercase}
+h1 small{display:block;font-size:13px;font-weight:500;color:var(--dim);letter-spacing:.04em;margin-top:3px;text-transform:none}
+h2{font:700 13px var(--f);letter-spacing:.1em;text-transform:uppercase;margin:18px 0 6px;color:var(--mid);break-after:avoid}
+h2 i{font-style:normal;font-weight:500;color:var(--dim);letter-spacing:.04em;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:4px;margin-top:10px}
+.grid div{padding:7px 9px;border-left:1px solid var(--line);min-width:0}
+.grid div:nth-child(4n+1){border-left:0}
+.grid div:nth-child(n+5){border-top:1px solid var(--line)}
+.grid span{display:block;font-size:10px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.grid b{font-size:14px;overflow-wrap:anywhere}
+.qty{margin-top:12px;padding:10px 12px;border-radius:4px;font-weight:700;font-size:15px;letter-spacing:.04em;border:1px solid var(--line);background:var(--soft)}
+.qty.ok{background:#eaf6ee;color:var(--ok);border-color:#9fd3ae}.qty.wa{background:#fff6e0;color:var(--warn);border-color:#e6c97a}
+.qty small{display:block;font-weight:500;font-size:12px;color:var(--mid);letter-spacing:0;margin-top:2px}
+.model{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:start;break-inside:avoid}
+.model img{width:100%;border:1px solid var(--line);border-radius:4px;background:#f4f6f8;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.two.one{grid-template-columns:1fr}
+.two div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--soft);padding:3px 0}
+.two span{color:var(--dim)}
+.two b{text-align:right;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--ink);padding:4px 6px;white-space:nowrap}
+td{border-bottom:1px solid var(--soft);padding:4px 6px;vertical-align:top}
+td.r,th.r{text-align:right}
+tr{break-inside:avoid}
+.dm{color:var(--dim)}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;break-inside:avoid}
+.photos figure{margin:0}.photos img{width:100%;border-radius:4px;border:1px solid var(--line);display:block}
+.photos figcaption{font-size:11px;color:var(--mid);margin-top:3px}
+.strip{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;margin-top:4px;break-inside:avoid}
+.strip b{font-size:12px}.strip small{display:block;color:var(--dim);font-size:10.5px}
+.strip svg{width:100%;height:46px;display:block}
+.axis{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:10px;color:var(--dim)}
+.axis div:last-child{display:flex;justify-content:space-between}
+.foot{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:14px;border:1px solid var(--line);border-radius:4px;padding:10px;break-inside:avoid}
+.foot svg{width:84px;height:84px;display:block}
+.hash{font:11px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:var(--mid)}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:16mm;margin-top:14mm;break-inside:avoid}
+.sign div{border-top:1px solid var(--ink);padding-top:4px;font-size:11px;color:var(--mid)}
+.sign b{display:block;color:var(--ink);font-size:12px}
+footer{margin-top:8mm;font-size:10px;color:var(--dim);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sec,.end{break-inside:avoid}
+.err{max-width:210mm;margin:40px auto;padding:20px;background:#fff;border-radius:6px}
+@media screen and (max-width:720px){.page{padding:18px 16px}.grid{grid-template-columns:repeat(2,1fr)}.grid div:nth-child(odd){border-left:0}.grid div:nth-child(even){border-left:1px solid var(--line)}.grid div:nth-child(n+3){border-top:1px solid var(--line)}
+  .two,.photos,.model{grid-template-columns:1fr}.sign{grid-template-columns:1fr;gap:12mm}.strip,.axis{grid-template-columns:70px 1fr}}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff}.bar{display:none}.page{box-shadow:none;padding:0;max-width:none;margin:0}}
+</style>
+</head>
+<body>
+<div class="bar"><button class="p" onclick="print()">PRINT / SAVE PDF</button><button id="other"></button><button onclick="history.length>1?history.back():close()">BACK</button></div>
+<div id="out"></div>
+<script src="vendor/qrcode.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),ID=Q.get("id")||"",TYP=Q.get("typ")==="pelny"?"pelny":"odbiorca",FULL=TYP==="pelny";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=(x,d=1)=>x==null||x===""?"—":Number(x).toLocaleString("pl-PL",{maximumFractionDigits:d});
+const dt=s=>{if(!s)return"—";const d=typeof s==="number"?new Date(s*1000):new Date(s);return isNaN(d)?esc(s):d.toLocaleString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};
+const tm=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?"—":d.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})};
+const dur=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h} h ${m} min`:m?`${m} min${x?" "+x+" s":""}`:`${x} s`};
+const STAN={complete:"Zakończony / Complete",cancelled:"Przerwany / Cancelled",error:"Błąd / Error",standby:"Przerwany / Interrupted",druk:"W toku / Printing"};
+const CO={predkosc:"Prędkość / Speed",przeplyw:"Przepływ / Flow"};
+const RODZ={drzwi:"Drzwi komory otwarte / Door opened",blad:"Błąd / Error"};
+async function j(u){const r=await fetch(u,{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
+const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+
+function strip(name,key,r){const P=r.probki.filter(p=>p[key]!=null);if(P.length<2)return"";
+  const T=r.koniec?r.koniec.czas_calkowity_s:P[P.length-1].t||1,t=r.temperatury[key]||{},vals=P.map(p=>p[key]).concat(t.zadana?[t.zadana]:[]);
+  const lo=Math.min(...vals)-3,hi=Math.max(...vals)+3,X=x=>(x/T*1000).toFixed(1),Y=v=>(44-(v-lo)/(hi-lo)*40).toFixed(1);
+  const pz=r.przerwy.map(p=>`<rect x="${X(p.t)}" y="0" width="${Math.max(2,p.czas_s/T*1000).toFixed(1)}" height="46" fill="rgba(160,112,0,.16)"/>`).join("");
+  const tg=t.zadana?`<line x1="0" x2="1000" y1="${Y(t.zadana)}" y2="${Y(t.zadana)}" stroke="#7a8088" stroke-dasharray="6 5" stroke-width="1.2"/>`:"";
+  return `<div class="strip"><div><b>${name}</b><small>${t.zadana?num(t.zadana,0)+"°C · ":""}${num(t.min)}–${num(t.max)}°C</small></div>
+    <svg viewBox="0 0 1000 46" preserveAspectRatio="none">${pz}${tg}<polyline fill="none" stroke="#16181b" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${P.map(p=>X(p.t)+","+Y(p[key])).join(" ")}"/></svg></div>`}
+
+function qrSvg(text){try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let d="";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}catch(e){return""}}
+
+function render(r,f,st){const g=r.gcode||{},k=r.koniec||{},o=r.odbior,m=r.maszyna||{},plik=r.plik.split("/").pop();
+  const dir=r.plik.includes("/")?r.plik.slice(0,r.plik.lastIndexOf("/")+1):"";
+  const logo=f.logo?`<img src="${esc(f.logo)}" alt="">`:`<img class="rv" src="logo.png" alt="revo3d">`;
+  const firma=[f.nazwa&&`<b>${esc(f.nazwa)}</b>`,esc(f.adres),f.nip&&"NIP "+esc(f.nip),esc(f.kontakt)].filter(Boolean).join("<br>")||"<b>Revotech</b><br>revo3d.pl";
+  const ob=(r.obiekty||[]).filter(x=>!x.wylaczony),wyl=(r.obiekty||[]).filter(x=>x.wylaczony);
+  const op=FULL?esc([r.operator,r.operator_id].filter(Boolean).join(" · "))||"—":esc(r.operator_id)||"—";
+  let h=`<div class="page"><header>${logo}<div class="co">${firma}</div></header>
+  <h1>Raport wydruku · ${FULL?"pełny":"dla odbiorcy"}<small>Nr ${esc(r.id)} · ${FULL?"print report – full · raport wewnętrzny wykonawcy i serwisu, nie przekazywać odbiorcy":"print report – for the parts' recipient"}</small></h1>
+  <div class="grid">${row("Nr raportu / Report","<span style='font:inherit;color:inherit;letter-spacing:0;text-transform:none'>"+esc(r.id)+"</span>")}${row("Start",dt(r.start))}${row("Koniec / End",dt(k.at))}${row("Czas druku / Print time",dur(k.czas_druku_s))}
+    ${row("Plik / File",esc(plik))}${row("Materiał / Material",esc(g.filament_name||g.filament_type||"—"))}${row("Operator",op)}${row("Status",STAN[k.stan]||esc(k.stan||"—"))}</div>`;
+  if(o){const bad=o.wadliwe>0;h+=`<div class="qty ${bad?"wa":"ok"}">${o.dobre} SZT. DOBRYCH${bad?` · ${o.wadliwe} WADLIWYCH`:""} · ${o.dobre} GOOD${bad?` · ${o.wadliwe} DEFECTIVE`:""}
+    <small>Odbiór potwierdzony na maszynie ${dt(o.at)}${o.operator?" · "+(FULL?esc(o.operator):esc(r.operator_id||"")):""}${bad&&o.powod?" · przyczyna / reason: "+esc(o.powod):""}</small></div>`}
+  else h+=`<div class="qty">ODBIÓR NIEPOTWIERDZONY · REMOVAL NOT CONFIRMED<small>Operator potwierdza zdjęcie części na ekranie maszyny.</small></div>`;
+  h+=`<h2>Model <i>/ model · z pliku slicera</i></h2><div class="model">${r.miniatura?`<img src="/server/files/gcodes/${encodeURI(dir+r.miniatura)}" alt="" onerror="this.remove()">`:"<div></div>"}
+    <div class="two one">${row("Plik / File",esc(plik))}${row("Sztuki w pliku / Objects",ob.length?ob.length+(wyl.length?` <span class="dm">(${wyl.length} wyłączone w trakcie)</span>`:""):"1")}
+    ${g.object_height?row("Wysokość / Height",num(g.object_height)+" mm"):""}${g.layer_height?row("Warstwa / Layer",num(g.layer_height,2)+" mm"+(g.first_layer_height?` <span class="dm">(1. ${num(g.first_layer_height,2)} mm)</span>`:"")):""}
+    ${g.nozzle_diameter?row("Dysza / Nozzle",num(g.nozzle_diameter,2)+" mm"+(m.dysza&&FULL?` <span class="dm">· ${esc(m.dysza)}</span>`:"")):""}
+    ${g.filament_weight_total?row("Masa / Mass",num(g.filament_weight_total,0)+" g"+(k.filament_mm?` · ${num(k.filament_mm/1000)} m`:"")):k.filament_mm?row("Filament",num(k.filament_mm/1000)+" m"):""}
+    ${g.estimated_time?row("Czas wg slicera / Estimated",dur(g.estimated_time)+` <span class="dm">(faktycznie ${dur(k.czas_druku_s)})</span>`):""}
+    ${g.slicer?row("Slicer",esc(g.slicer)+(g.slicer_version?" "+esc(g.slicer_version):"")):""}</div></div>
+  <h2>Filament i temperatury <i>/ filament and temperatures</i></h2><div class="two">${row("Typ / Type",esc(g.filament_type||"—"))}${row("Profil / Profile",esc(g.filament_name||"—"))}
+    ${["dysza","stol","komora"].map(n=>{const t=(r.temperatury||{})[n];return t&&t.srednia!=null?row({dysza:"Dysza / Nozzle",stol:"Stół / Bed",komora:"Komora / Chamber"}[n],(t.zadana?num(t.zadana,0)+"°C · ":"")+`${num(t.min)}–${num(t.max)}°C`):""}).join("")}</div>`;
+  if(FULL){const P=r.przerwy||[],zf=P.filter(p=>p.powod==="filament"),zp=P.filter(p=>p.powod!=="filament");
+    if(r.zdjecia&&(r.zdjecia.pierwsza||r.zdjecia.koniec))h+=`<h2>Zdjęcia z kamery <i>/ camera snapshots</i></h2><div class="photos">${r.zdjecia.pierwsza?`<figure><img src="/revo/zdjecie/${encodeURIComponent(r.zdjecia.pierwsza)}" alt=""><figcaption><b>Pierwsza warstwa</b> · first layer</figcaption></figure>`:""}${r.zdjecia.koniec?`<figure><img src="/revo/zdjecie/${encodeURIComponent(r.zdjecia.koniec)}" alt=""><figcaption><b>Koniec druku</b> · ${dt(k.at)}</figcaption></figure>`:""}</div>`;
+    h+=`<h2>Przerwy i dostęp do komory <i>/ interruptions and chamber access</i></h2><div class="grid" style="margin-top:4px">
+      ${row("Koniec filamentu / Runout",zf.length+(zf.length?" · "+dur(k.czekanie_na_filament_s):""))}${row("Pauzy / Pauses",zp.length+(zp.length?" · "+dur(zp.reduce((a,p)=>a+p.czas_s,0)):""))}
+      ${row("Otwarcia drzwi / Door",m.czujnik_drzwi===false&&!r.drzwi.otwarcia?"bez czujnika":r.drzwi.otwarcia+(r.drzwi.otwarcia?" · "+dur(r.drzwi.czas_s):""))}${row("Zmiany prędkości / Overrides",(r.zmiany||[]).length)}</div>`;
+    const strips=[["Dysza / Nozzle","dysza"],["Stół / Bed","stol"],["Komora","komora"]].map(([n,kk])=>strip(n,kk,r)).join("");
+    if(strips){const T=k.czas_calkowity_s||1,n=6;h+=`<h2>Przebieg temperatur <i>/ temperatures · co minutę, przerywana = zadana, żółte = przerwy</i></h2>${strips}<div class="axis"><div></div><div>${Array.from({length:n+1},(_,i)=>`<span>${dur(T*i/n).replace(/ \d+ s$/,"")}</span>`).join("")}</div></div>`}
+    const ch=r.chlodzenie||{};h+=`<h2>Po wydruku <i>/ after print · chłodzenie i odbiór</i></h2><div class="grid" style="margin-top:4px">
+      ${row("Koniec druku / End",tm(k.at)+(ch.stol&&ch.stol[0]?` · stół ${num(ch.stol[0][1],0)}°C`:""))}
+      ${row("Drzwi otwarte / Door opened",ch.drzwi?`${tm(ch.drzwi.at)} · po ${dur(ch.drzwi.po_s)}<br><span class="dm" style="font-size:11px;font-weight:500">stół ${num(ch.drzwi.stol_c,0)}°C${ch.drzwi.komora_c!=null?" · komora "+num(ch.drzwi.komora_c,0)+"°C":""}</span>`:"—")}
+      ${row("Wydruk zdjęty / Removed",o?`${tm(o.at)}${o.po_s!=null?" · po "+dur(o.po_s):""}${o.stol_c!=null?`<br><span class="dm" style="font-size:11px;font-weight:500">stół ${num(o.stol_c,0)}°C</span>`:""}`:"—")}
+      ${row("Koszt / Cost",k.koszt&&k.koszt.zl!=null?num(k.koszt.zl,2)+" zł":"—")}</div>`;
+    const ev=[...(r.zdarzenia||[]).map(z=>[z.t,RODZ[z.rodzaj]||esc(z.rodzaj),esc(z.tekst)]),...P.map(p=>[p.t,p.powod==="filament"?"Koniec filamentu / Runout":"Pauza / Pause",dur(p.czas_s)]),...(r.zmiany||[]).map(z=>[z.t,CO[z.co]||esc(z.co),z.procent+"%"])].sort((a,b)=>a[0]-b[0]);
+    if(ev.length)h+=`<h2>Zdarzenia <i>/ events · czas od startu</i></h2><table><thead><tr><th>Czas</th><th>Zdarzenie / Event</th><th>Szczegóły</th></tr></thead><tbody>${ev.slice(0,80).map(e=>`<tr><td>${dur(e[0])}</td><td>${e[1]}</td><td>${e[2]}</td></tr>`).join("")}</tbody></table>`;
+    const L=m.liczniki||{};h+=`<h2>Maszyna <i>/ machine at print start</i></h2><div class="two">${row("Numer / Machine",esc(m.id||"—"))}${row("Linia / Line",esc(m.linia||"—"))}
+      ${row("Revo OS · agent",esc(m.revo_os||"?")+" · "+esc(m.agent||"?"))}${row("Godziny druku / Print hours",num(m.godziny,0)+" h")}
+      ${row("Dysza – przebieg / Nozzle",num(L.dysza,0)+" h")}${row("Pasy / Belts",num(L.pasy,0)+" h")}${row("Łożyska / Bearings",num(L.lozyska,0)+" h")}${row("Ekstruder / Extruder",num(L.ekstruder,2)+" kg")}
+      ${row("Wydruki ok / błąd",(m.wydruki?m.wydruki.ok+" / "+m.wydruki.fail:"—"))}${row("Ostatni test / Last self-test",m.test?dt(m.test):"—")}
+      ${row("Autodiagnostyka / Diagnostics",m.diagnostyka?esc(m.diagnostyka.wynik||"—")+" · "+dt(m.diagnostyka.at):"—")}${row("Czujnik drzwi / Door sensor",m.czujnik_drzwi?"tak / yes":"nie / no")}</div>`}
+  const url=`https://revo3d.pl/r/${r.id}?m=${encodeURIComponent(m.id||"")}&h=${r.sha256.slice(0,16)}`;
+  h+=`<div class="foot">${qrSvg(url)}<div><b>Suma kontrolna SHA-256 / checksum</b><div class="hash">${esc(r.sha256)}</div>
+    <div class="dm" style="font-size:11px;margin-top:4px">Raport powstał z danych maszyny ${esc(m.id||"")}. Zmiana dowolnej wartości zmienia sumę. Weryfikacja: kod QR.</div></div></div>
+  <div class="sign"><div><b>${FULL?"Operator":"Wykonawca / Producer"}</b>podpis / signature</div><div><b>${FULL?"Kontrola / Inspection":"Odbiorca / Recipient"}</b>podpis / signature</div></div>
+  <footer><span>${esc(r.id)} · ${FULL?"pełny / full":"dla odbiorcy / for recipient"}</span><span>Revo OS · revo3d.pl</span></footer></div>`;
+  return h}
+
+// nagłówek sekcji nie zostaje sam na dole strony: h2 + treść do następnego h2 w jednym bloku bez łamania
+function sekcje(pg){let sec=null;for(const el of [...pg.children]){if(el.tagName==="H2"){sec=document.createElement("section");sec.className="sec";pg.insertBefore(sec,el)}
+  else if(el.matches(".foot,.sign,footer"))sec=null;if(sec)sec.appendChild(el)}
+  const end=document.createElement("div");end.className="end";pg.querySelectorAll(".foot,.sign,footer").forEach(e=>end.appendChild(e));pg.appendChild(end)}
+(async()=>{const out=document.getElementById("out"),other=document.getElementById("other");
+  other.textContent=FULL?"BASIC REPORT":"FULL REPORT";other.onclick=()=>{Q.set("typ",FULL?"odbiorca":"pelny");location.search=Q.toString()};
+  try{const [r,f]=await Promise.all([j("/revo/raporty/"+encodeURIComponent(ID)),j("/revo/firma").catch(()=>({}))]);
+    document.title=`${r.id} · ${FULL?"raport pełny":"raport dla odbiorcy"}`;out.innerHTML=render(r,f);sekcje(out.querySelector(".page"))}
+  catch(e){out.innerHTML=`<div class="err">Nie udało się wczytać raportu ${esc(ID)} (${esc(e.message)}). Zaloguj się w Revo Panel i spróbuj ponownie.</div>`}})();
+</script>
+</body>
+</html>
