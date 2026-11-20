@@ -64,6 +64,10 @@ textarea{resize:vertical;min-height:60px}
 </section>
 <section id="v-kol" class="hide">
   <div id="knext"></div>
+  <div class="win" id="farmwin"><div class="wt"><span><i>■</i> FARM</span><span class="mono dim" id="farminfo"></span></div>
+    <p class="dim" style="margin-top:0">One machine is the hub: it keeps the orders and every 30 s sends queued prints to free machines of the farm (Revo Panel → Fleet list) with the right material on the spool. Every machine of the farm needs the same farm key. Manager only.</p>
+    <div class="row"><label style="flex-direction:row;align-items:center;gap:8px;text-transform:none"><input type="checkbox" id="fhub" style="width:auto"> This machine is the hub</label>
+      <input id="fkey" class="mono" style="max-width:320px" placeholder="farm key (32 characters)"><button class="sm" id="fkeysave">Save key</button><button class="sm" id="fkeynew">New key</button></div></div>
   <div class="win"><div class="wt"><span><i>■</i> PRINT QUEUE</span><label style="flex-direction:row;align-items:center;gap:8px;text-transform:none"><input type="checkbox" id="kblok" style="width:auto"> Next print only after part removal is confirmed</label></div>
     <div id="klist"></div></div>
 </section>
@@ -109,7 +113,7 @@ async function load(){loadNote();try{D=await j("/revo/mission");$("kblok").check
   try{RAP=Object.fromEntries(((await j("/revo/raporty")).raporty||[]).map(r=>[r.id,r]))}catch(e){}
   draw()}
 async function loadFiles(){try{PLIKI=((await j("/server/files/list?root=gcodes")).result||[]).map(f=>f.path).filter(p=>/\.gcode$/i.test(p)&&!p.startsWith(".")).sort()}catch(e){PLIKI=[]}}
-function draw(){drawZ();drawK();drawKl()}
+function draw(){drawZ();drawK();drawKl();drawFarm()}
 
 // ---------- zlecenia ----------
 function drawZ(){const f=$("zfil").value,Z=D.zlecenia.filter(z=>!f||(f==="aktywne"?["nowe","w_realizacji","gotowe"].includes(z.status):z.status===f));
@@ -159,17 +163,23 @@ async function editZ(z){if(!PLIKI.length)await loadFiles();const e=$("zledit"),n
 async function doKolejki(z,p){if(!p)return;if(!p.plik){toast("Choose and save the G-code file for this item first.");return}
   const per=+prompt(`How many parts of "${p.nazwa}" does one print of ${p.plik.split("/").pop()} make?`,"1");if(!per)return;
   const left=Math.max(0,p.sztuk-p.dobre),n=+prompt(`Queue how many prints? (${left} parts left)`,String(Math.max(1,Math.ceil(left/per))));if(!n)return;
-  try{await j("/revo/mission/kolejka",{akcja:"dodaj",zlecenie_id:z.id,pozycja_id:p.id,sztuk_w_pliku:per,powtorzen:n});toast(`${n} × queued`);load()}catch(x){toast(x.message)}}
+  let maszyna="";if(D.ustawienia&&D.ustawienia.hub){maszyna=prompt("Only on one machine? Type its number (e.g. JUMPY-JUPITER-1126) or leave empty for any free machine.","");if(maszyna===null)return}
+  try{await j("/revo/mission/kolejka",{akcja:"dodaj",zlecenie_id:z.id,pozycja_id:p.id,sztuk_w_pliku:per,powtorzen:n,maszyna});toast(`${n} × queued`);load()}catch(x){toast(x.message)}}
 $("znew").onclick=()=>editZ(null);$("zfil").onchange=drawZ;
 
 // ---------- kolejka ----------
 function drawK(){const Q=D.kolejka,info=q=>{const z=D.zlecenia.find(x=>x.id===q.zlecenie_id)||{},p=(z.pozycje||[]).find(x=>x.id===q.pozycja_id)||{};return [z,p]};
   if(Q.length){const [z,p]=info(Q[0]);$("knext").innerHTML=`<div class="next"><div><span class="mono dim">NEXT IN QUEUE</span><br><b>${esc(p.nazwa||"?")}</b> <span class="mono dim">${esc(z.numer||"")} · ${esc(kl(z.klient_id).nazwa||"")} · ${esc(Q[0].plik.split("/").pop())} · ${Q[0].sztuk_w_pliku} pcs</span></div><button class="ok" id="kstart">Start print</button></div>`;
     $("kstart").onclick=async()=>{try{await j("/revo/mission/start",{});toast("Print started");setTimeout(load,3000)}catch(x){toast(x.message)}}}else $("knext").innerHTML="";
-  $("klist").innerHTML=Q.length?`<table><thead><tr><th>#</th><th>Part</th><th>Order</th><th class="hm">File</th><th class="r">Parts</th><th></th></tr></thead><tbody>${Q.map((q,i)=>{const [z,p]=info(q);
-    return `<tr><td class="mono dim">${i+1}</td><td>${esc(p.nazwa||"?")}</td><td class="mono">${esc(z.numer||"")}</td><td class="hm mono dim">${esc(q.plik)}</td><td class="r mono">${q.sztuk_w_pliku}</td>
+  $("klist").innerHTML=Q.length?`<table><thead><tr><th>#</th><th>Part</th><th>Order</th><th class="hm">File</th><th class="r">Parts</th><th class="hm">Machine</th><th></th></tr></thead><tbody>${Q.map((q,i)=>{const [z,p]=info(q);
+    return `<tr><td class="mono dim">${i+1}</td><td>${esc(p.nazwa||"?")}</td><td class="mono">${esc(z.numer||"")}</td><td class="hm mono dim">${esc(q.plik)}</td><td class="r mono">${q.sztuk_w_pliku}</td><td class="hm mono dim">${esc(q.maszyna||"any")}</td>
     <td class="r" style="white-space:nowrap"><button class="sm" data-a="gora" data-id="${q.id}">↑</button> <button class="sm" data-a="dol" data-id="${q.id}">↓</button> <button class="sm x" data-a="usun" data-id="${q.id}">✕</button></td></tr>`}).join("")}</tbody></table>`:'<div class="empty">The queue is empty. Add prints from an order item (QUEUE).</div>';
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{try{D.kolejka=(await j("/revo/mission/kolejka",{akcja:b.dataset.a,id:b.dataset.id})).kolejka;drawK()}catch(x){toast(x.message)}})}
+function drawFarm(){const u=D.ustawienia||{};$("fhub").checked=!!u.hub;$("fkey").value=u.farma_klucz||"";$("farminfo").textContent=u.farma?(u.hub?"HUB · sends the queue to the farm":"farm member"):"not set";
+  if(u.farma_klucz===undefined)$("farmwin").classList.add("hide")}
+const fset=async b=>{try{D.ustawienia={...D.ustawienia,...(await j("/revo/mission/ustawienia",b))};drawFarm();toast("Saved")}catch(e){toast(e.message)}};
+$("fhub").onchange=e=>fset({hub:e.target.checked});$("fkeysave").onclick=()=>fset({farma_klucz:$("fkey").value.trim()});
+$("fkeynew").onclick=()=>{if(confirm("Create a new farm key? Copy it to every machine of the farm."))fset({farma_klucz:"nowy"})};
 $("kblok").onchange=async e=>{try{await j("/revo/mission/ustawienia",{blokada_startu:e.target.checked})}catch(x){e.target.checked=!e.target.checked;toast(x.message)}};
 
 // ---------- klienci ----------

@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.3 (all machines)
+
+_2026-11-20_
+
+### New
+- **[r]evo Mission → Queue → FARM**: make one machine the hub and give every machine of the farm the same farm key – the hub sends queued prints to free machines of the Fleet list with the right material, and the good parts come back to the order. A queued print can be limited to one machine. Prints start remotely only on machines whose plate the operator confirmed clear. Needs Revo agent 1.9.47 and screen 1.4.93.
+
 ## Revo OS 1.6.2 (all machines)
 
 _2026-11-20_
