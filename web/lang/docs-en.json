@@ -1,0 +1,394 @@
+{
+"exact": {
+"Klient / Client": "Client",
+"Zamówienie klienta / PO": "Client PO",
+"Przyjęte / Received": "Received",
+"Termin / Due": "Due",
+"Data / Date": "Date",
+"Pozycje / items": "Items",
+"Detal / Part": "Part",
+"Detal": "Part",
+"Materiał": "Material",
+"Zamówione": "Ordered",
+"Dobre / good": "Good",
+"Dobre": "Good",
+"Wydruki": "Prints",
+"Raporty wydruków / print reports · zeskanuj kod, aby sprawdzić autentyczność": "Print reports · scan the code to check authenticity",
+"Raport": "Report",
+"Koniec druku": "Print end",
+"Suma SHA-256": "SHA-256 checksum",
+"Wykonawca / Producer": "Producer",
+"podpis / signature": "signature",
+"Odbiorca / Recipient": "Recipient",
+"Pozycje": "Items",
+"/ items · wpisz gotowe sztuki": "· write in the finished parts",
+"Sztuk": "Qty",
+"Plik i wydruki": "File and prints",
+"Czas": "Time",
+"Gotowe": "Done",
+"Do przygotowania": "To prepare",
+"/ preparation": "",
+"ilość po pocięciu pliku": "amount once the file is sliced",
+"suszenie wg profilu filamentu": "drying as in the filament profile",
+"Czas maszyny": "Machine time",
+"· bez przerw i chłodzenia": "· without pauses and cooling",
+"etykiety: bez etykiet": "labels: none",
+"etykiety: zbiorcza": "labels: batch",
+"etykiety: na każdą sztukę": "labels: per part",
+"etykiety: zbiorcza + na sztuki": "labels: batch + per part",
+"etykiety: —": "labels: —",
+"Kontakt klienta": "Client contact",
+"/ client contact": "",
+"Uwagi": "Notes",
+"/ notes": "",
+"Wydał / Issued by": "Issued by",
+"podpis i data": "signature and date",
+"Przyjął do realizacji / Accepted by": "Accepted by",
+"DRUKARKA / LABEL": "LABEL PRINTER",
+"ETYKIETY / LABELS": "LABELS",
+"Zbiorcza – na paczkę / batch": "Batch – for the package",
+"Na każdą sztukę / per part": "Per part",
+"Zbiorcza + na sztuki / both": "Batch + per part",
+"W oknie drukowania wybierz drukarkę etykiet, rozmiar papieru jak etykieta, skala 100%, bez marginesów. / Choose the label printer, paper size as the label, scale 100%, no margins.": "In the print dialog choose the label printer, paper size as the label, scale 100%, no margins.",
+"Zeskanuj, aby otworzyć raport i sprawdzić jego autentyczność": "Scan to open the report and check that it is authentic",
+"← WRÓĆ / BACK": "← BACK",
+"DRUKUJ / PRINT": "PRINT",
+"Wczytuję wynik testu… / Loading the test result…": "Loading the test result…",
+"Brak wyniku testu.": "No test result yet.",
+"Najpierw przeprowadź test maszyny (Revo Panel → Test maszyny).": "Run the machine test first (Revo Panel → Machine test).",
+"No test result yet. Run the machine test first.": "",
+"Protokół testu maszyny": "Machine test report",
+"Machine test report · Revo OS": "Revo OS",
+"Maszyna / Machine": "Machine",
+"Numer / Machine ID": "Machine ID",
+"Test nr / Test no.": "Test no.",
+"TEST ZALICZONY · PASSED": "PASSED",
+"TEST Z UWAGAMI · PASSED WITH ISSUES": "PASSED WITH ISSUES",
+"TEST NIEUKOŃCZONY · NOT COMPLETED": "NOT COMPLETED",
+"Kroki testu · Test steps": "Test steps",
+"Krok / Step": "Step",
+"Wynik / Result": "Result",
+"Szczegóły / Details": "Details",
+"Uwagi · Notes": "Notes",
+"Odbierający potwierdza, że maszyna została uruchomiona i przetestowana w jego obecności, a wyniki są zgodne z powyższym protokołem.": "The recipient confirms that the machine was started and tested in their presence and that the results match this report.",
+"The recipient confirms that the machine was started and tested in their presence and that the results match this report.": "",
+"Przekazujący (Revotech)": "Handed over by (Revotech)",
+"Handed over by · data, podpis / date, signature": "date, signature",
+"Odbierający (Klient)": "Received by (Client)",
+"Received by · data, podpis, pieczęć / date, signature, stamp": "date, signature, stamp",
+"Wynik zapisany w maszynie i przekazany do Revotech · Result stored on the machine and sent to Revotech": "Result stored on the machine and sent to Revotech",
+"POMINIĘTY": "SKIPPED",
+"SKIPPED": "",
+"Finał: test obciążeniowy ORBITA · Final: ORBITA load test": "Final: ORBITA load test",
+"Wszystkie osie jednocześnie, 3 rundy 100 / 200 / 300 mm/s. Dryf Z – pomiar sondą w tym samym miejscu przed i po teście (limit 0,05 mm). TMC – ostrzeżenia sterowników silników w trakcie testu.": "All axes at once, 3 rounds 100 / 200 / 300 mm/s. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.",
+"Wszystkie osie jednocześnie, 3 rundy 100 / 200 / 300 mm/s, z manewrami pasa. Dryf Z – pomiar sondą w tym samym miejscu przed i po teście (limit 0,05 mm). TMC – ostrzeżenia sterowników silników w trakcie testu.": "All axes at once, 3 rounds 100 / 200 / 300 mm/s, with belt manoeuvres. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.",
+"All axes at once, 3 rounds. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.": "",
+"All axes at once, 3 rounds, with belt manoeuvres. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.": "",
+"Łączność elektroniki": "Electronics link",
+"Termistory": "Thermistors",
+"Napęd pasa": "Belt drive",
+"Bazowanie X Y Z": "Homing X Y Z",
+"Przesuw pasa 100 mm": "Belt travel 100 mm",
+"Poziomowanie bramy": "Gantry leveling",
+"Powtarzalność sondy": "Probe repeatability",
+"Grzanie dyszy 200°C": "Nozzle heating 200°C",
+"Grzanie pasa 60°C": "Belt heating 60°C",
+"Grzanie stołu 60°C": "Bed heating 60°C",
+"Wentylator chłodzenia modelu": "Part cooling fan",
+"Wentylator hotendu": "Hotend fan",
+"Ekstruzja 50 mm": "Extrude 50 mm",
+"Czujnik filamentu": "Filament sensor",
+"Oświetlenie": "Lights",
+"Ekran dotykowy": "Touchscreen",
+"Test obciążeniowy ORBITA": "ORBITA load test",
+"Temperatura silników": "Motor temperature",
+"Silnik A (X/Y)": "Motor A (X/Y)",
+"Silnik B (X/Y)": "Motor B (X/Y)",
+"Silnik A2 (4WD)": "Motor A2 (4WD)",
+"Silnik B2 (4WD)": "Motor B2 (4WD)",
+"Silnik Z przedni lewy": "Motor Z front left",
+"Silnik Z tylny lewy": "Motor Z rear left",
+"Silnik Z tylny prawy": "Motor Z rear right",
+"Silnik Z przedni prawy": "Motor Z front right",
+"Silnik ekstrudera": "Extruder motor",
+"Raport zlecenia": "Order report",
+"Karta zlecenia": "Order sheet",
+"Nr raportu / Report": "Report no.",
+"Start": "Start",
+"Koniec / End": "End",
+"Czas druku / Print time": "Print time",
+"Plik / File": "File",
+"Materiał / Material": "Material",
+"Zakończony / Complete": "Complete",
+"Przerwany / Cancelled": "Cancelled",
+"Błąd / Error": "Error",
+"Przerwany / Interrupted": "Interrupted",
+"W toku / Printing": "Printing",
+"Prędkość / Speed": "Speed",
+"Przepływ / Flow": "Flow",
+"Drzwi komory otwarte / Door opened": "Chamber door opened",
+"ODBIÓR NIEPOTWIERDZONY · REMOVAL NOT CONFIRMED": "REMOVAL NOT CONFIRMED",
+"Operator potwierdza zdjęcie części na ekranie maszyny.": "The operator confirms part removal on the machine screen.",
+"Model": "Model",
+"/ model · z pliku slicera": "· from the slicer file",
+"Sztuki w pliku / Objects": "Objects in the file",
+"Wysokość / Height": "Height",
+"Warstwa / Layer": "Layer",
+"Dysza / Nozzle": "Nozzle",
+"Masa / Mass": "Mass",
+"Czas wg slicera / Estimated": "Estimated by the slicer",
+"Ustawienia druku": "Print settings",
+"/ process · z pliku slicera": "· from the slicer file",
+"Profil procesu / Process": "Process profile",
+"Tryb druku / Print sequence": "Print sequence",
+"warstwami – wszystkie sztuki naraz / by layer": "by layer – all parts at once",
+"sekwencyjnie – sztuka po sztuce / by object": "by object – one part after another",
+"Ściany / Walls": "Walls",
+"Wypełnienie / Infill": "Infill",
+"Góra / dół · Top / bottom": "Top / bottom",
+"Podpory / Supports": "Supports",
+"Ściana zewn. / Outer wall": "Outer wall",
+"Płyta / Plate": "Plate",
+"tak": "yes",
+"brak / none": "none",
+"Profil filamentu / Filament": "Filament profile",
+"Głowica / Nozzle temp": "Nozzle temperature",
+"Współczynnik przepływu / Flow ratio": "Flow ratio",
+"Maks. przepływ / Max volumetric": "Max volumetric speed",
+"Gęstość / Density": "Density",
+"Profil filamentu": "Filament profile",
+"/ filament profile": "",
+"Filament i temperatury": "Filament and temperatures",
+"/ filament and temperatures": "",
+"Typ / Type": "Type",
+"Profil / Profile": "Profile",
+"Stół / Bed": "Bed",
+"Komora / Chamber": "Chamber",
+"Komora": "Chamber",
+"Zdjęcia z kamery": "Camera snapshots",
+"/ camera snapshots": "",
+"Pierwsza warstwa": "First layer",
+"· first layer": "",
+"Przerwy i dostęp do komory": "Interruptions and chamber access",
+"/ interruptions and chamber access": "",
+"Koniec filamentu / Runout": "Filament runout",
+"Pauzy / Pauses": "Pauses",
+"Otwarcia drzwi / Door": "Door openings",
+"bez czujnika": "no sensor",
+"Zmiany prędkości / Overrides": "Overrides",
+"Przebieg temperatur": "Temperatures",
+"/ temperatures · co minutę, przerywana = zadana, żółte = przerwy": "· every minute, dashed = target, yellow = pauses",
+"Po wydruku": "After the print",
+"/ after print · chłodzenie i odbiór": "· cooling and removal",
+"Koniec druku / End": "Print end",
+"Drzwi otwarte / Door opened": "Door opened",
+"Wydruk zdjęty / Removed": "Removed",
+"Koszt / Cost": "Cost",
+"Zdarzenia": "Events",
+"/ events · czas od startu": "· time since start",
+"Zdarzenie / Event": "Event",
+"Szczegóły": "Details",
+"Pauza / Pause": "Pause",
+"Maszyna": "Machine",
+"/ machine at print start": "· at print start",
+"Numer / Machine": "Machine ID",
+"Linia / Line": "Line",
+"Godziny druku / Print hours": "Print hours",
+"Dysza – przebieg / Nozzle": "Nozzle hours",
+"Pasy / Belts": "Belts",
+"Łożyska / Bearings": "Bearings",
+"Ekstruder / Extruder": "Extruder",
+"Wydruki ok / błąd": "Prints ok / failed",
+"Ostatni test / Last self-test": "Last self-test",
+"Autodiagnostyka / Diagnostics": "Diagnostics",
+"Czujnik drzwi / Door sensor": "Door sensor",
+"tak / yes": "yes",
+"nie / no": "no",
+"Suma kontrolna SHA-256 / checksum": "SHA-256 checksum",
+"Kontrola / Inspection": "Inspection",
+"Raport wydruku · pełny": "Print report · full",
+"Raport wydruku · dla odbiorcy": "Print report · for the recipient"
+},
+"re": [
+[
+"^Raport zlecenia (.+)$",
+"Order report $1"
+],
+[
+"^order report · (\\d+) z (\\d+) szt\\. gotowych · (\\d+) wydruków$",
+"$1 of $2 pcs done · $3 prints"
+],
+[
+"^\\(\\+(\\d+) wad\\.\\)$",
+"(+$1 defective)"
+],
+[
+"^Nie udało się wczytać zlecenia \\((.*)\\)\\.$",
+"Could not load the order ($1)."
+],
+[
+"^Karta zlecenia (.+)$",
+"Order sheet $1"
+],
+[
+"^order sheet · (\\d+) poz\\. · (\\d+) szt\\.$",
+"$1 items · $2 pcs"
+],
+[
+"^order sheet · (\\d+) poz\\. · (\\d+) szt\\. · (\\d+) wydruków w kolejce$",
+"$1 items · $2 pcs · $3 prints queued"
+],
+[
+"^(\\d+) × wydruk po (\\d+) szt\\.",
+"$1 × print of $2 pcs"
+],
+[
+"^(.+) g \\+ 10% zapasu =$",
+"$1 g + 10% spare ="
+],
+[
+"^\\((\\d+) × szpula 1 kg\\)$",
+"($1 × 1 kg spool)"
+],
+[
+"^Kurierska (.+)$",
+"Shipping $1"
+],
+[
+" · małe, na sztuki$",
+" · small, per part"
+],
+[
+"^Sztuka (\\d+)/(\\d+)$",
+"Part $1/$2"
+],
+[
+"^(\\d+) szt\\. · wszystkie zgodne$",
+"$1 pcs · all OK"
+],
+[
+"^(\\d+) szt\\.$",
+"$1 pcs"
+],
+[
+"^1 ściana$",
+"1 wall"
+],
+[
+"^(\\d+) ściany$",
+"$1 walls"
+],
+[
+"^(\\d+) ścian$",
+"$1 walls"
+],
+[
+"^Raport (R-\\S+)$",
+"Report $1"
+],
+[
+"^Nie udało się wczytać raportu (.*) \\((.*)\\)\\.$",
+"Could not load report $1 ($2)."
+],
+[
+"^Nie udało się wczytać raportu (.*) \\((.*)\\)\\. Zaloguj się w Revo Panel i spróbuj ponownie\\.$",
+"Could not load report $1 ($2). Sign in to Revo Panel and try again."
+],
+[
+"^Ruch osi (\\S)$",
+"Axis move $1"
+],
+[
+"^Bazowanie bezczujnikowe (\\S)$",
+"Sensorless homing $1"
+],
+[
+"^Krańcówka (\\S)$",
+"Endstop $1"
+],
+[
+"^(Motor \\S+|Axis move \\S|Sensorless homing \\S|Endstop \\S|Electronics link|Thermistors|Belt drive|Homing X Y Z|Belt travel 100 mm|Gantry leveling|Probe repeatability|Nozzle heating 200°C|Belt heating 60°C|Bed heating 60°C|Part cooling fan|Hotend fan|Extrude 50 mm|Filament sensor|Lights|Touchscreen|ORBITA load test|Motor temperature)$",
+""
+],
+[
+"^Wynik / Result:",
+"Result:"
+],
+[
+" · pominięte / skipped:",
+" · skipped:"
+],
+[
+" · powód przerwania / stopped:",
+" · stopped because:"
+],
+[
+"^Wygenerowano / Generated: (.+) · Revo Panel$",
+"Generated: $1 · Revo Panel"
+],
+[
+"^Nr (\\S+) · print report – full · raport wewnętrzny wykonawcy i serwisu, nie przekazywać odbiorcy$",
+"No. $1 · internal report for the producer and service, do not hand to the recipient"
+],
+[
+"^Nr (\\S+) · print report – for the parts' recipient$",
+"No. $1 · for the recipient of the parts"
+],
+[
+"^(\\d+) SZT\\. DOBRYCH · (\\d+) GOOD$",
+"$1 GOOD"
+],
+[
+"^(\\d+) SZT\\. DOBRYCH · (\\d+) WADLIWYCH · \\d+ GOOD · \\d+ DEFECTIVE$",
+"$1 GOOD · $2 DEFECTIVE"
+],
+[
+"^Odbiór potwierdzony na maszynie",
+"Removal confirmed on the machine"
+],
+[
+" · przyczyna / reason:",
+" · reason:"
+],
+[
+"^\\((\\d+) wyłączone w trakcie\\)$",
+"($1 cancelled during the print)"
+],
+[
+"^\\(faktycznie (.+)\\)$",
+"(actual $1)"
+],
+[
+"^(\\S+) / (\\S+) warstwy$",
+"$1 / $2 layers"
+],
+[
+"^tak · (.+)$",
+"yes · $1"
+],
+[
+"\\bstół (-?\\d)",
+"bed $1"
+],
+[
+"\\bkomora (-?\\d)",
+"chamber $1"
+],
+[
+" · po (\\d)",
+" · after $1"
+],
+[
+"^Raport powstał z danych maszyny (.*)\\. Zmiana dowolnej wartości zmienia sumę\\. Weryfikacja: kod QR\\.$",
+"The report was made from the data of machine $1. Changing any value changes the checksum. To verify: QR code."
+],
+[
+" · pełny / full$",
+" · full"
+],
+[
+" · dla odbiorcy / for recipient$",
+" · for the recipient"
+]
+]
+}

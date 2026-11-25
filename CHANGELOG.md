@@ -15,6 +15,7 @@ _2026-11-25_
 
 ### New
 - **Revo Panel in 7 languages**: English (default), Polish, German, French, Spanish, Italian and Czech – pick the language in the top bar; each browser remembers its choice. Texts not yet translated show in English.
+- **Documents and [r]evo Mission in the chosen language**: print reports, order sheet and order report, labels, the machine test protocol and the Mission page (orders, queue, clients, shops) follow the panel language, dates and numbers included. In Polish the documents stay bilingual (Polish / English) as before.
 
 ### Changes
 - **Revo Panel – lights**: the light switch moved from next to START PRINT to a bulb in the top bar (yellow when the light is on); tapping LIGHT on the machine drawing switches it too. START PRINT now takes the whole width.

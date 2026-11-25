@@ -45,6 +45,7 @@ html,body{margin:0;background:#d7dade;color:#000;font-family:var(--f)}
 </div>
 <p class="hint">W oknie drukowania wybierz drukarkę etykiet, rozmiar papieru jak etykieta, skala 100%, bez marginesów. / Choose the label printer, paper size as the label, scale 100%, no margins.</p>
 <div id="out"></div>
+<script src="i18n.js" data-docs></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 // [w, h mm, rodzaj: z = zbiorcza (pudełko), s = na sztukę, k = kurierska (pionowa)]
@@ -57,12 +58,12 @@ const pref=k=>{try{return localStorage.getItem("revo_et_"+k)}catch(e){return nul
 function qr(t){const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let d="";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
   return `<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges"><path d="${d}"/></svg>`}
 function pill(r){const g=r.gcode||{},u=r.ustawienia||{},a=[];
-  if(g.layer_height)a.push((+g.layer_height).toLocaleString("pl-PL",{minimumFractionDigits:2})+" mm");
+  if(g.layer_height)a.push((+g.layer_height).toLocaleString(LOCALE,{minimumFractionDigits:2})+" mm");
   if(u.sparse_infill_density)a.push("infill "+u.sparse_infill_density);if(u.wall_loops)a.push(u.wall_loops+(+u.wall_loops===1?" ściana":+u.wall_loops<5?" ściany":" ścian"));
   if(g.filament_type)a.push(g.filament_type);return a}
 function etykieta(r,f,firma,n,ile){const [, w,h,kind]=F[f],m=r.maszyna||{},o=r.odbior||{},name=r.plik.split("/").pop().replace(/\.gcode$/i,"");
   const url=`https://revo3d.pl/r/${r.id}${n?"-"+n:""}?h=${r.sha256.slice(0,12)}`,P=pill(r);
-  const data=new Date((r.koniec&&r.koniec.at)||r.start).toLocaleDateString("pl-PL"),zl=r.zlecenie?esc(r.zlecenie)+" · ":"";
+  const data=new Date((r.koniec&&r.koniec.at)||r.start).toLocaleDateString(LOCALE),zl=r.zlecenie?esc(r.zlecenie)+" · ":"";
   const vert=kind==="k",pad=h<20?1.2:2.2,qrmm=vert?w*.62:Math.min(h-2*pad,w*.4),fs=vert?8:Math.max(2.6,Math.min(5.4,h*.13));
   const two=w<80&&!vert,pl=w<60&&!vert?(P.length?`<div class="sm" style="font-weight:700">${P.map(esc).join(" · ")}</div>`:""):P.length?(two&&P.length>2?[P.slice(0,2),P.slice(2)]:[P]).map(p=>`<span class="pill">${p.map(x=>`<span>${esc(x)}</span>`).join("")}</span>`).join(""):"";
   const qty=n?`Sztuka ${n}/${ile}`:`${ile} szt.${o.wadliwe?"":" · wszystkie zgodne"}`;

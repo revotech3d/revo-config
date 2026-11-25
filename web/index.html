@@ -603,33 +603,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
   <div id="operr" class="sub" style="color:var(--err);margin-top:8px"></div><div style="font-family:var(--mono);font-size:11px;color:#5E7586;text-align:center;margin-top:8px">LOCAL NETWORK ONLY · NO CLOUD ACCOUNT</div></dialog>
 <div id="toast"></div>
 
-<script>
-// ---------- Languages: the panel is written in Polish, newer parts in English; every language is a dictionary in
-// lang/<code>.json (shared with the machine screen) keyed by the source text. English is the default; the choice is kept
-// per browser.
-const LANGS=[["en","English"],["pl","Polski"],["de","Deutsch"],["fr","Français"],["es","Español"],["it","Italiano"],["cs","Čeština"]];
-const LANG=(()=>{try{const v=localStorage.getItem("revo_lang");if(LANGS.some(l=>l[0]===v))return v}catch(e){}return "en"})();
-let I18N=null;
-function tr(t){if(!I18N||!t)return t;const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),k=m[2];if(!k)return t;
-  if(I18N.exact[k]!=null)return m[1]+I18N.exact[k]+m[3];
-  for(const [re,rep] of I18N.re){if(re.test(k))return m[1]+k.replace(re,rep)+m[3]}return t}
-function trNode(n){if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
-  if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||n.id==="log"||n.id==="lang")return;
-  for(const a of ["placeholder","title"]){const v=n.getAttribute&&n.getAttribute(a);if(v){const t2=tr(v);if(t2!==v)n.setAttribute(a,t2)}}
-  n.childNodes.forEach(trNode)}
-(async()=>{const b=document.getElementById("lang");
-  if(b){b.innerHTML=LANGS.map(([c,n])=>`<option value="${c}"${c===LANG?" selected":""}>${c.toUpperCase()} · ${n}</option>`).join("");
-    b.onchange=()=>{try{localStorage.setItem("revo_lang",b.value)}catch(e){}location.reload()}}
-  document.documentElement.lang=LANG;
-  // English underneath: a text not yet in the chosen language shows in English, never in the Polish source
-  const get=async c=>{try{return await (await fetch(`lang/${c}.json`,{cache:"no-cache"})).json()}catch(e){return null}};
-  // Polish: the source needs nothing, only the parts written in English (lang/pl.json, keyed by the English text)
-  const en=LANG==="pl"?null:await get("en"),own=LANG==="en"?null:await get(LANG);if(!en&&!own)return;
-  const d={exact:Object.assign({},en&&en.exact,own&&own.exact),re:[...((own&&own.re)||[]),...((en&&en.re)||[])]};
-  try{I18N={exact:d.exact,re:d.re.map(([p,r])=>[new RegExp(p),r])};
-    trNode(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(trNode)}))
-      .observe(document.body,{subtree:true,childList:true,characterData:true})}catch(e){}})();
-</script>
+<script src="i18n.js"></script>
 <script>
 const COLORS={kalibracja:"#F0A04B",gotowa:"#3ED663",drukowanie:"#F2F3F5",nagrzewanie:"#F0A04B",pauza:"#F0A04B",blad:"#FF4D52",serwis:"#5BA8FF",offline:"#6E747C"};
 const LABEL={kalibracja:"KALIBRACJA",gotowa:"GOTOWA",drukowanie:"DRUKUJE",nagrzewanie:"NAGRZEWA",pauza:"PAUZA",blad:"BŁĄD",serwis:"SERWIS",offline:"BRAK POŁĄCZENIA"};

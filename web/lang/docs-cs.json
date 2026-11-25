@@ -1,0 +1,608 @@
+{
+"exact": {
+"Klient / Client": "Klient",
+"Zamówienie klienta / PO": "Objednávka klienta",
+"Przyjęte / Received": "Přijato",
+"Termin / Due": "Termín",
+"Data / Date": "Datum",
+"Pozycje / items": "Položky",
+"Detal / Part": "Díl",
+"Detal": "Díl",
+"Materiał": "Materiál",
+"Zamówione": "Objednáno",
+"Dobre / good": "Dobré",
+"Dobre": "Dobré",
+"Wydruki": "Tisky",
+"Raporty wydruków / print reports · zeskanuj kod, aby sprawdzić autentyczność": "Protokoly tisku · naskenuj kód a ověř pravost",
+"Raport": "Protokol",
+"Koniec druku": "Konec tisku",
+"Suma SHA-256": "Součet SHA-256",
+"Wykonawca / Producer": "Výrobce",
+"podpis / signature": "podpis",
+"Odbiorca / Recipient": "Příjemce",
+"Pozycje": "Položky",
+"/ items · wpisz gotowe sztuki": "· zapiš hotové kusy",
+"Sztuk": "Ks",
+"Plik i wydruki": "Soubor a tisky",
+"Czas": "Čas",
+"Gotowe": "Hotovo",
+"Do przygotowania": "K přípravě",
+"/ preparation": "",
+"ilość po pocięciu pliku": "množství po slicování souboru",
+"suszenie wg profilu filamentu": "sušení podle profilu filamentu",
+"Czas maszyny": "Strojový čas",
+"· bez przerw i chłodzenia": "· bez přestávek a chlazení",
+"etykiety: bez etykiet": "štítky: žádné",
+"etykiety: zbiorcza": "štítky: souhrnný",
+"etykiety: na każdą sztukę": "štítky: na každý kus",
+"etykiety: zbiorcza + na sztuki": "štítky: souhrnný + na kusy",
+"etykiety: —": "štítky: —",
+"Kontakt klienta": "Kontakt klienta",
+"/ client contact": "",
+"Uwagi": "Poznámky",
+"/ notes": "",
+"Wydał / Issued by": "Vydal",
+"podpis i data": "podpis a datum",
+"Przyjął do realizacji / Accepted by": "Převzal k realizaci",
+"DRUKARKA / LABEL": "TISKÁRNA ŠTÍTKŮ",
+"ETYKIETY / LABELS": "ŠTÍTKY",
+"Zbiorcza – na paczkę / batch": "Souhrnný – na balík",
+"Na każdą sztukę / per part": "Na každý kus",
+"Zbiorcza + na sztuki / both": "Souhrnný + na kusy",
+"W oknie drukowania wybierz drukarkę etykiet, rozmiar papieru jak etykieta, skala 100%, bez marginesów. / Choose the label printer, paper size as the label, scale 100%, no margins.": "V okně tisku vyber tiskárnu štítků, velikost papíru podle štítku, měřítko 100 %, bez okrajů.",
+"Zeskanuj, aby otworzyć raport i sprawdzić jego autentyczność": "Naskenuj pro otevření protokolu a ověření pravosti",
+"← WRÓĆ / BACK": "← ZPĚT",
+"DRUKUJ / PRINT": "TISK",
+"Wczytuję wynik testu… / Loading the test result…": "Načítám výsledek testu…",
+"Brak wyniku testu.": "Zatím žádný výsledek testu.",
+"Najpierw przeprowadź test maszyny (Revo Panel → Test maszyny).": "Nejdřív proveď test stroje (Revo Panel → Test stroje).",
+"No test result yet. Run the machine test first.": "",
+"Protokół testu maszyny": "Protokol testu stroje",
+"Machine test report · Revo OS": "Revo OS",
+"Maszyna / Machine": "Stroj",
+"Numer / Machine ID": "ID stroje",
+"Test nr / Test no.": "Test č.",
+"TEST ZALICZONY · PASSED": "TEST ÚSPĚŠNÝ",
+"TEST Z UWAGAMI · PASSED WITH ISSUES": "ÚSPĚŠNÝ S VÝHRADAMI",
+"TEST NIEUKOŃCZONY · NOT COMPLETED": "NEDOKONČENO",
+"Kroki testu · Test steps": "Kroky testu",
+"Krok / Step": "Krok",
+"Wynik / Result": "Výsledek",
+"Szczegóły / Details": "Podrobnosti",
+"Uwagi · Notes": "Poznámky",
+"Odbierający potwierdza, że maszyna została uruchomiona i przetestowana w jego obecności, a wyniki są zgodne z powyższym protokołem.": "Přebírající potvrzuje, že stroj byl spuštěn a otestován v jeho přítomnosti a výsledky odpovídají tomuto protokolu.",
+"The recipient confirms that the machine was started and tested in their presence and that the results match this report.": "",
+"Przekazujący (Revotech)": "Předávající (Revotech)",
+"Handed over by · data, podpis / date, signature": "datum, podpis",
+"Odbierający (Klient)": "Přebírající (Klient)",
+"Received by · data, podpis, pieczęć / date, signature, stamp": "datum, podpis, razítko",
+"Wynik zapisany w maszynie i przekazany do Revotech · Result stored on the machine and sent to Revotech": "Výsledek uložen ve stroji a odeslán do Revotech",
+"POMINIĘTY": "PŘESKOČENO",
+"SKIPPED": "",
+"Finał: test obciążeniowy ORBITA · Final: ORBITA load test": "Finále: zátěžový test ORBITA",
+"Wszystkie osie jednocześnie, 3 rundy 100 / 200 / 300 mm/s. Dryf Z – pomiar sondą w tym samym miejscu przed i po teście (limit 0,05 mm). TMC – ostrzeżenia sterowników silników w trakcie testu.": "Všechny osy najednou, 3 kola 100 / 200 / 300 mm/s. Drift Z – měření sondou na stejném místě před a po testu (limit 0,05 mm). TMC – varování ovladačů motorů během testu.",
+"Wszystkie osie jednocześnie, 3 rundy 100 / 200 / 300 mm/s, z manewrami pasa. Dryf Z – pomiar sondą w tym samym miejscu przed i po teście (limit 0,05 mm). TMC – ostrzeżenia sterowników silników w trakcie testu.": "Všechny osy najednou, 3 kola 100 / 200 / 300 mm/s, s manévry pásu. Drift Z – měření sondou na stejném místě před a po testu (limit 0,05 mm). TMC – varování ovladačů motorů během testu.",
+"All axes at once, 3 rounds. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.": "",
+"All axes at once, 3 rounds, with belt manoeuvres. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.": "",
+"Łączność elektroniki": "Spojení elektroniky",
+"Termistory": "Termistory",
+"Napęd pasa": "Pohon pásu",
+"Bazowanie X Y Z": "Referování X Y Z",
+"Przesuw pasa 100 mm": "Posun pásu 100 mm",
+"Poziomowanie bramy": "Vyrovnání portálu",
+"Powtarzalność sondy": "Opakovatelnost sondy",
+"Grzanie dyszy 200°C": "Ohřev trysky 200°C",
+"Grzanie pasa 60°C": "Ohřev pásu 60°C",
+"Grzanie stołu 60°C": "Ohřev podložky 60°C",
+"Wentylator chłodzenia modelu": "Ventilátor chlazení modelu",
+"Wentylator hotendu": "Ventilátor hotendu",
+"Ekstruzja 50 mm": "Extruze 50 mm",
+"Czujnik filamentu": "Senzor filamentu",
+"Oświetlenie": "Osvětlení",
+"Ekran dotykowy": "Dotyková obrazovka",
+"Test obciążeniowy ORBITA": "Zátěžový test ORBITA",
+"Temperatura silników": "Teplota motorů",
+"Silnik A (X/Y)": "Motor A (X/Y)",
+"Silnik B (X/Y)": "Motor B (X/Y)",
+"Silnik A2 (4WD)": "Motor A2 (4WD)",
+"Silnik B2 (4WD)": "Motor B2 (4WD)",
+"Silnik Z przedni lewy": "Motor Z přední levý",
+"Silnik Z tylny lewy": "Motor Z zadní levý",
+"Silnik Z tylny prawy": "Motor Z zadní pravý",
+"Silnik Z przedni prawy": "Motor Z přední pravý",
+"Silnik ekstrudera": "Motor extruderu",
+"Raport zlecenia": "Protokol zakázky",
+"Karta zlecenia": "Karta zakázky",
+"Nr raportu / Report": "Protokol č.",
+"Start": "Start",
+"Koniec / End": "Konec",
+"Czas druku / Print time": "Doba tisku",
+"Plik / File": "Soubor",
+"Materiał / Material": "Materiál",
+"Zakończony / Complete": "Dokončeno",
+"Przerwany / Cancelled": "Zrušeno",
+"Błąd / Error": "Chyba",
+"Przerwany / Interrupted": "Přerušeno",
+"W toku / Printing": "Tiskne",
+"Prędkość / Speed": "Rychlost",
+"Przepływ / Flow": "Průtok",
+"Drzwi komory otwarte / Door opened": "Dveře komory otevřeny",
+"ODBIÓR NIEPOTWIERDZONY · REMOVAL NOT CONFIRMED": "ODEBRÁNÍ NEPOTVRZENO",
+"Operator potwierdza zdjęcie części na ekranie maszyny.": "Obsluha potvrzuje odebrání dílů na obrazovce stroje.",
+"Model": "Model",
+"/ model · z pliku slicera": "· ze souboru sliceru",
+"Sztuki w pliku / Objects": "Objekty v souboru",
+"Wysokość / Height": "Výška",
+"Warstwa / Layer": "Vrstva",
+"Dysza / Nozzle": "Tryska",
+"Masa / Mass": "Hmotnost",
+"Czas wg slicera / Estimated": "Odhad sliceru",
+"Ustawienia druku": "Nastavení tisku",
+"/ process · z pliku slicera": "· ze souboru sliceru",
+"Profil procesu / Process": "Profil procesu",
+"Tryb druku / Print sequence": "Pořadí tisku",
+"warstwami – wszystkie sztuki naraz / by layer": "po vrstvách – všechny kusy najednou",
+"sekwencyjnie – sztuka po sztuce / by object": "po objektech – kus po kusu",
+"Ściany / Walls": "Stěny",
+"Wypełnienie / Infill": "Výplň",
+"Góra / dół · Top / bottom": "Horní / spodní",
+"Podpory / Supports": "Podpory",
+"Ściana zewn. / Outer wall": "Vnější stěna",
+"Płyta / Plate": "Deska",
+"tak": "ano",
+"brak / none": "žádné",
+"Profil filamentu / Filament": "Profil filamentu",
+"Głowica / Nozzle temp": "Teplota trysky",
+"Współczynnik przepływu / Flow ratio": "Poměr průtoku",
+"Maks. przepływ / Max volumetric": "Max. objemová rychlost",
+"Gęstość / Density": "Hustota",
+"Profil filamentu": "Profil filamentu",
+"/ filament profile": "",
+"Filament i temperatury": "Filament a teploty",
+"/ filament and temperatures": "",
+"Typ / Type": "Typ",
+"Profil / Profile": "Profil",
+"Stół / Bed": "Podložka",
+"Komora / Chamber": "Komora",
+"Komora": "Komora",
+"Zdjęcia z kamery": "Snímky z kamery",
+"/ camera snapshots": "",
+"Pierwsza warstwa": "První vrstva",
+"· first layer": "",
+"Przerwy i dostęp do komory": "Přerušení a přístup do komory",
+"/ interruptions and chamber access": "",
+"Koniec filamentu / Runout": "Došlý filament",
+"Pauzy / Pauses": "Pauzy",
+"Otwarcia drzwi / Door": "Otevření dveří",
+"bez czujnika": "bez senzoru",
+"Zmiany prędkości / Overrides": "Změny",
+"Przebieg temperatur": "Průběh teplot",
+"/ temperatures · co minutę, przerywana = zadana, żółte = przerwy": "· každou minutu, čárkovaně = cíl, žlutě = přestávky",
+"Po wydruku": "Po tisku",
+"/ after print · chłodzenie i odbiór": "· chlazení a odebrání",
+"Koniec druku / End": "Konec tisku",
+"Drzwi otwarte / Door opened": "Dveře otevřeny",
+"Wydruk zdjęty / Removed": "Odebráno",
+"Koszt / Cost": "Náklady",
+"Zdarzenia": "Události",
+"/ events · czas od startu": "· čas od startu",
+"Zdarzenie / Event": "Událost",
+"Szczegóły": "Podrobnosti",
+"Pauza / Pause": "Pauza",
+"Maszyna": "Stroj",
+"/ machine at print start": "· při startu tisku",
+"Numer / Machine": "ID stroje",
+"Linia / Line": "Řada",
+"Godziny druku / Print hours": "Hodiny tisku",
+"Dysza – przebieg / Nozzle": "Tryska – provoz",
+"Pasy / Belts": "Řemeny",
+"Łożyska / Bearings": "Ložiska",
+"Ekstruder / Extruder": "Extruder",
+"Wydruki ok / błąd": "Tisky ok / chyba",
+"Ostatni test / Last self-test": "Poslední autotest",
+"Autodiagnostyka / Diagnostics": "Diagnostika",
+"Czujnik drzwi / Door sensor": "Senzor dveří",
+"tak / yes": "ano",
+"nie / no": "ne",
+"Suma kontrolna SHA-256 / checksum": "Kontrolní součet SHA-256",
+"Kontrola / Inspection": "Kontrola",
+"Raport wydruku · pełny": "Protokol tisku · úplný",
+"Raport wydruku · dla odbiorcy": "Protokol tisku · pro příjemce",
+"PRINT / SAVE PDF": "TISK / ULOŽIT PDF",
+"BACK": "ZPĚT",
+"PRINT": "TISK",
+"SEND TO REVOTECH SERVICE": "ODESLAT DO SERVISU REVOTECH",
+"BASIC REPORT": "ZÁKLADNÍ PROTOKOL",
+"FULL REPORT": "ÚPLNÝ PROTOKOL",
+"not done": "neprovedeno",
+"Send the full report to Revotech service (serwis@revo3d.pl). What should we look at?": "Odeslat úplný protokol do servisu Revotech (serwis@revo3d.pl). Na co se máme podívat?",
+"Sent. Revotech service will get the report with the next connection.": "Odesláno. Servis Revotech dostane protokol při příštím připojení.",
+"[R]EVO MISSION": "[R]EVO MISSION",
+"PRODUCTION · ORDERS · QUEUE": "VÝROBA · ZAKÁZKY · FRONTA",
+"← REVO PANEL": "← REVO PANEL",
+"No shift handover note.": "Žádná poznámka k předání směny.",
+"Shift note": "Poznámka směny",
+"Shift handover note (what is running, what to watch). Empty = delete.": "Poznámka k předání směny (co běží, na co dát pozor). Prázdná = smazat.",
+"Orders": "Zakázky",
+"Queue": "Fronta",
+"Clients": "Klienti",
+"Shops": "Obchody",
+"ORDERS": "ZAKÁZKY",
+"Open": "Otevřené",
+"All": "Všechny",
+"Ready": "Hotové",
+"Delivered": "Předané",
+"New": "Nová",
+"In progress": "Ve výrobě",
+"Cancelled": "Zrušená",
+"+ New order": "+ Nová zakázka",
+"FARM": "FARMA",
+"One machine is the hub: it keeps the orders and every 30 s sends queued prints to free machines of the farm (Revo Panel → Fleet list) with the right material on the spool. Every machine of the farm needs the same farm key. Manager only.": "Jeden stroj je hub: drží zakázky a každých 30 s posílá tisky z fronty na volné stroje farmy (Revo Panel → Seznam flotily) se správným materiálem na cívce. Každý stroj farmy potřebuje stejný klíč farmy. Jen vedoucí.",
+"This machine is the hub": "Tento stroj je hub",
+"farm key (32 characters)": "klíč farmy (32 znaků)",
+"Save key": "Uložit klíč",
+"New key": "Nový klíč",
+"PRINT QUEUE": "FRONTA TISKŮ",
+"Next print only after part removal is confirmed": "Další tisk až po potvrzení odebrání dílu",
+"CLIENTS": "KLIENTI",
+"+ New client": "+ Nový klient",
+"The machine asks Base.com every 3 minutes for orders in the chosen status and turns them into orders here; products are recognised by SKU. When an order is ready, its status in Base.com changes by itself. Only outgoing connections – the machine is not exposed to the internet. Manager only.": "Stroj se každé 3 minuty ptá Base.com na objednávky ve zvoleném stavu a mění je tady na zakázky; produkty pozná podle SKU. Když je zakázka hotová, její stav v Base.com se změní sám. Jen odchozí spojení – stroj není vystaven do internetu. Jen vedoucí.",
+"Base.com API token": "API token Base.com",
+"Base.com → My account → API": "Base.com → Můj účet → API",
+"Take orders in status": "Brát objednávky ve stavu",
+"When ready, set status": "Po dokončení nastavit stav",
+"Load statuses from Base.com": "Načíst stavy z Base.com",
+"SKU → PART": "SKU → DÍL",
+"Part name": "Název dílu",
+"G-code file": "Soubor G-code",
+"Material": "Materiál",
+"NOTIFICATIONS (WEBHOOKS)": "OZNÁMENÍ (WEBHOOKY)",
+"JSON POST to up to 5 addresses – Make, Zapier, n8n, Slack or Discord incoming webhooks.": "JSON POST až na 5 adres – příchozí webhooky Make, Zapier, n8n, Slack nebo Discord.",
+"Addresses (one per line)": "Adresy (jedna na řádek)",
+"Save": "Uložit",
+"Fetch orders now": "Stáhnout objednávky",
+"Send test notification": "Odeslat testovací oznámení",
+"E-MAIL · COMPANY MAILBOX": "E-MAIL · FIREMNÍ SCHRÁNKA",
+"Messages to clients go from your own mailbox (SMTP). Replies with the order number in the subject, e.g. [ZL/2026/0042], come back to the order (IMAP, every 5 min). The password stays on the machine.": "Zprávy klientům odcházejí z tvé vlastní schránky (SMTP). Odpovědi s číslem zakázky v předmětu, např. [ZL/2026/0042], se vrátí k zakázce (IMAP, každých 5 min). Heslo zůstává ve stroji.",
+"From (address)": "Od (adresa)",
+"office@company.com": "kancelar@firma.cz",
+"Login": "Přihlášení",
+"usually the same address": "obvykle stejná adresa",
+"Password": "Heslo",
+"SMTP server": "Server SMTP",
+"SMTP port": "Port SMTP",
+"IMAP server (replies)": "Server IMAP (odpovědi)",
+"IMAP port": "Port IMAP",
+"Bcc copy to": "Skrytá kopie na",
+"Template language": "Jazyk šablon",
+"Send test e-mail to myself": "Poslat testovací e-mail sobě",
+"Order": "Zakázka",
+"Client": "Klient",
+"Client PO": "Objednávka klienta",
+"Date": "Datum",
+"Due": "Termín",
+"Progress": "Postup",
+"Status": "Stav",
+"No orders yet. Create the first one with + NEW ORDER.": "Zatím žádné zakázky. Vytvoř první přes + NOVÁ ZAKÁZKA.",
+"— file —": "— soubor —",
+"Close": "Zavřít",
+"NEW ORDER": "NOVÁ ZAKÁZKA",
+"Order number": "Číslo zakázky",
+"Due date": "Termín",
+"Labels": "Štítky",
+"No labels": "Bez štítků",
+"Batch label": "Souhrnný štítek",
+"Label per part": "Štítek na kus",
+"Batch + per part": "Souhrnný + na kusy",
+"ITEMS": "POLOŽKY",
+"+ Item": "+ Položka",
+"Part": "Díl",
+"Qty": "Ks",
+"Good": "Dobré",
+"Notes": "Poznámky",
+"Order sheet": "Karta zakázky",
+"Order report": "Protokol zakázky",
+"Delete": "Smazat",
+"MESSAGES": "ZPRÁVY",
+"@name tags a colleague · client e-mails go from the company mailbox": "@jméno označí kolegu · e-maily klientům odcházejí z firemní schránky",
+"internal": "interní",
+"to client ✉": "klientovi ✉",
+"from client ✉": "od klienta ✉",
+"No messages yet.": "Zatím žádné zprávy.",
+"Subject": "Předmět",
+"Write a note for the team (@name) or a message to the client": "Napiš poznámku pro tým (@jméno) nebo zprávu klientovi",
+"Add internal note": "Přidat interní poznámku",
+"Send to client ✉": "Poslat klientovi ✉",
+"templates:": "šablony:",
+"Received": "Přijato",
+"Basic": "Základní",
+"Full": "Úplný",
+"Saved": "Uloženo",
+"The client has no e-mail address.": "Klient nemá e-mailovou adresu.",
+"Choose and save the G-code file for this item first.": "Nejdřív vyber a ulož soubor G-code pro tuto položku.",
+"Only on one machine? Type its number (e.g. JUMPY-JUPITER-1126) or leave empty for any free machine.": "Jen na jednom stroji? Zadej jeho číslo (např. JUMPY-JUPITER-1126), nebo nech prázdné pro libovolný volný stroj.",
+"NEXT IN QUEUE": "DALŠÍ VE FRONTĚ",
+"Start print": "Spustit tisk",
+"Print started": "Tisk spuštěn",
+"File": "Soubor",
+"Parts": "Kusy",
+"Machine": "Stroj",
+"any": "libovolný",
+"The queue is empty. Add prints from an order item (QUEUE).": "Fronta je prázdná. Přidej tisky z položky zakázky (FRONTA).",
+"HUB · sends the queue to the farm": "HUB · posílá frontu na farmu",
+"farm member": "člen farmy",
+"not set": "nenastaveno",
+"Create a new farm key? Copy it to every machine of the farm.": "Vytvořit nový klíč farmy? Zkopíruj ho na každý stroj farmy.",
+"VAT ID": "DIČ",
+"Contact": "Kontakt",
+"No clients yet.": "Zatím žádní klienti.",
+"Company / name": "Firma / název",
+"VAT ID (NIP)": "DIČ",
+"Contact person": "Kontaktní osoba",
+"E-mail": "E-mail",
+"Phone": "Telefon",
+"Address": "Adresa",
+"NEW CLIENT": "NOVÝ KLIENT",
+"TIMELINE": "HISTORIE",
+"Print finished": "Tisk dokončen",
+"Print paused": "Tisk pozastaven",
+"Print failed / cancelled": "Tisk selhal / zrušen",
+"Order ready": "Zakázka hotová",
+"New shop order": "Nová objednávka z obchodu",
+"•••••••• saved (type to replace)": "•••••••• uloženo (napiš pro nahrazení)",
+"•••••••• saved": "•••••••• uloženo",
+"Test e-mail sent": "Testovací e-mail odeslán",
+"Test sent": "Test odeslán",
+"Sign in": "Přihlásit se"
+},
+"re": [
+[
+"^Raport zlecenia (.+)$",
+"Protokol zakázky $1"
+],
+[
+"^order report · (\\d+) z (\\d+) szt\\. gotowych · (\\d+) wydruków$",
+"$1 z $2 ks hotovo · tisků: $3"
+],
+[
+"^\\(\\+(\\d+) wad\\.\\)$",
+"(+$1 vadných)"
+],
+[
+"^Nie udało się wczytać zlecenia \\((.*)\\)\\.$",
+"Zakázku se nepodařilo načíst ($1)."
+],
+[
+"^Karta zlecenia (.+)$",
+"Karta zakázky $1"
+],
+[
+"^order sheet · (\\d+) poz\\. · (\\d+) szt\\.$",
+"$1 položek · $2 ks"
+],
+[
+"^order sheet · (\\d+) poz\\. · (\\d+) szt\\. · (\\d+) wydruków w kolejce$",
+"$1 položek · $2 ks · tisků ve frontě: $3"
+],
+[
+"^(\\d+) × wydruk po (\\d+) szt\\.",
+"$1 × tisk po $2 ks"
+],
+[
+"^(.+) g \\+ 10% zapasu =$",
+"$1 g + 10 % rezerva ="
+],
+[
+"^\\((\\d+) × szpula 1 kg\\)$",
+"($1 × cívka 1 kg)"
+],
+[
+"^Kurierska (.+)$",
+"Přepravní $1"
+],
+[
+" · małe, na sztuki$",
+" · malé, na kusy"
+],
+[
+"^Sztuka (\\d+)/(\\d+)$",
+"Kus $1/$2"
+],
+[
+"^(\\d+) szt\\. · wszystkie zgodne$",
+"$1 ks · všechny v pořádku"
+],
+[
+"^(\\d+) szt\\.$",
+"$1 ks"
+],
+[
+"^1 ściana$",
+"1 stěna"
+],
+[
+"^(\\d+) ściany$",
+"$1 stěny"
+],
+[
+"^(\\d+) ścian$",
+"$1 stěn"
+],
+[
+"^Raport (R-\\S+)$",
+"Protokol $1"
+],
+[
+"^Nie udało się wczytać raportu (.*) \\((.*)\\)\\.$",
+"Protokol $1 se nepodařilo načíst ($2)."
+],
+[
+"^Nie udało się wczytać raportu (.*) \\((.*)\\)\\. Zaloguj się w Revo Panel i spróbuj ponownie\\.$",
+"Protokol $1 se nepodařilo načíst ($2). Přihlas se do Revo Panelu a zkus to znovu."
+],
+[
+"^Ruch osi (\\S)$",
+"Pohyb osy $1"
+],
+[
+"^Bazowanie bezczujnikowe (\\S)$",
+"Referování bez senzoru $1"
+],
+[
+"^Krańcówka (\\S)$",
+"Koncový spínač $1"
+],
+[
+"^(Motor \\S+|Axis move \\S|Sensorless homing \\S|Endstop \\S|Electronics link|Thermistors|Belt drive|Homing X Y Z|Belt travel 100 mm|Gantry leveling|Probe repeatability|Nozzle heating 200°C|Belt heating 60°C|Bed heating 60°C|Part cooling fan|Hotend fan|Extrude 50 mm|Filament sensor|Lights|Touchscreen|ORBITA load test|Motor temperature)$",
+""
+],
+[
+"^Wynik / Result:",
+"Výsledek:"
+],
+[
+" · pominięte / skipped:",
+" · přeskočeno:"
+],
+[
+" · powód przerwania / stopped:",
+" · důvod přerušení:"
+],
+[
+"^Wygenerowano / Generated: (.+) · Revo Panel$",
+"Vytvořeno: $1 · Revo Panel"
+],
+[
+"^Nr (\\S+) · print report – full · raport wewnętrzny wykonawcy i serwisu, nie przekazywać odbiorcy$",
+"Č. $1 · interní protokol výrobce a servisu, nepředávat příjemci"
+],
+[
+"^Nr (\\S+) · print report – for the parts' recipient$",
+"Č. $1 · pro příjemce dílů"
+],
+[
+"^(\\d+) SZT\\. DOBRYCH · (\\d+) GOOD$",
+"$1 DOBRÝCH"
+],
+[
+"^(\\d+) SZT\\. DOBRYCH · (\\d+) WADLIWYCH · \\d+ GOOD · \\d+ DEFECTIVE$",
+"$1 DOBRÝCH · $2 VADNÝCH"
+],
+[
+"^Odbiór potwierdzony na maszynie",
+"Odebrání potvrzeno na stroji"
+],
+[
+" · przyczyna / reason:",
+" · důvod:"
+],
+[
+"^\\((\\d+) wyłączone w trakcie\\)$",
+"($1 zrušeno během tisku)"
+],
+[
+"^\\(faktycznie (.+)\\)$",
+"(skutečně $1)"
+],
+[
+"^(\\S+) / (\\S+) warstwy$",
+"$1 / $2 vrstvy"
+],
+[
+"^tak · (.+)$",
+"ano · $1"
+],
+[
+"\\bstół (-?\\d)",
+"podložka $1"
+],
+[
+"\\bkomora (-?\\d)",
+"komora $1"
+],
+[
+" · po (\\d)",
+" · po $1"
+],
+[
+"^Raport powstał z danych maszyny (.*)\\. Zmiana dowolnej wartości zmienia sumę\\. Weryfikacja: kod QR\\.$",
+"Protokol vznikl z dat stroje $1. Změna libovolné hodnoty změní součet. Ověření: QR kód."
+],
+[
+" · pełny / full$",
+" · úplný"
+],
+[
+" · dla odbiorcy / for recipient$",
+" · pro příjemce"
+],
+[
+"^ORDER (.+)$",
+"ZAKÁZKA $1"
+],
+[
+"^automatic \\((.+)\\)$",
+"automaticky ($1)"
+],
+[
+"^Saved (.+)$",
+"Uloženo: $1"
+],
+[
+"^Sent to (.+)$",
+"Odesláno na $1"
+],
+[
+"^(\\d+) × queued$",
+"$1 × ve frontě"
+],
+[
+"^(\\d+) statuses loaded$",
+"Načteno stavů: $1"
+],
+[
+"^(\\d+) new orders$",
+"Nových objednávek: $1"
+],
+[
+" · (\\d+) pcs$",
+" · $1 ks"
+],
+[
+"^status (\\d+)$",
+"stav $1"
+],
+[
+"^How many parts of \"(.+)\" does one print of (.+) make\\?$",
+"Kolik kusů „$1“ dá jeden tisk $2?"
+],
+[
+"^Queue how many prints\\? \\((\\d+) parts left\\)$",
+"Kolik tisků zařadit? (zbývá $1 ks)"
+],
+[
+"^Delete order (.+)\\? This cannot be undone\\.$",
+"Smazat zakázku $1? Nelze vrátit zpět."
+],
+[
+"^Send this e-mail to (.+)\\?$",
+"Poslat tento e-mail na $1?"
+],
+[
+"^Not sent: (.+)$",
+"Neodesláno: $1"
+],
+[
+"^(.+ · )internal( · .+)?$",
+"$1interní$2"
+],
+[
+"^(.+ · )to client ✉( · .+)?$",
+"$1klientovi ✉$2"
+],
+[
+"^(.+ · )from client ✉( · .+)?$",
+"$1od klienta ✉$2"
+]
+]
+}

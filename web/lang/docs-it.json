@@ -1,0 +1,608 @@
+{
+"exact": {
+"Klient / Client": "Cliente",
+"Zamówienie klienta / PO": "Ordine del cliente",
+"Przyjęte / Received": "Ricevuto",
+"Termin / Due": "Scadenza",
+"Data / Date": "Data",
+"Pozycje / items": "Articoli",
+"Detal / Part": "Pezzo",
+"Detal": "Pezzo",
+"Materiał": "Materiale",
+"Zamówione": "Ordinato",
+"Dobre / good": "Buoni",
+"Dobre": "Buoni",
+"Wydruki": "Stampe",
+"Raporty wydruków / print reports · zeskanuj kod, aby sprawdzić autentyczność": "Rapporti di stampa · scansiona il codice per verificarne l'autenticità",
+"Raport": "Rapporto",
+"Koniec druku": "Fine stampa",
+"Suma SHA-256": "Checksum SHA-256",
+"Wykonawca / Producer": "Produttore",
+"podpis / signature": "firma",
+"Odbiorca / Recipient": "Destinatario",
+"Pozycje": "Articoli",
+"/ items · wpisz gotowe sztuki": "· scrivi i pezzi finiti",
+"Sztuk": "Q.tà",
+"Plik i wydruki": "File e stampe",
+"Czas": "Tempo",
+"Gotowe": "Fatti",
+"Do przygotowania": "Da preparare",
+"/ preparation": "",
+"ilość po pocięciu pliku": "quantità dopo lo slicing del file",
+"suszenie wg profilu filamentu": "essiccazione secondo il profilo del filamento",
+"Czas maszyny": "Tempo macchina",
+"· bez przerw i chłodzenia": "· senza pause e raffreddamento",
+"etykiety: bez etykiet": "etichette: nessuna",
+"etykiety: zbiorcza": "etichette: cumulativa",
+"etykiety: na każdą sztukę": "etichette: per pezzo",
+"etykiety: zbiorcza + na sztuki": "etichette: cumulativa + per pezzo",
+"etykiety: —": "etichette: —",
+"Kontakt klienta": "Contatto cliente",
+"/ client contact": "",
+"Uwagi": "Note",
+"/ notes": "",
+"Wydał / Issued by": "Emesso da",
+"podpis i data": "firma e data",
+"Przyjął do realizacji / Accepted by": "Accettato da",
+"DRUKARKA / LABEL": "STAMPANTE DI ETICHETTE",
+"ETYKIETY / LABELS": "ETICHETTE",
+"Zbiorcza – na paczkę / batch": "Cumulativa – per il pacco",
+"Na każdą sztukę / per part": "Per pezzo",
+"Zbiorcza + na sztuki / both": "Cumulativa + per pezzo",
+"W oknie drukowania wybierz drukarkę etykiet, rozmiar papieru jak etykieta, skala 100%, bez marginesów. / Choose the label printer, paper size as the label, scale 100%, no margins.": "Nella finestra di stampa scegli la stampante di etichette, il formato carta dell'etichetta, scala 100%, senza margini.",
+"Zeskanuj, aby otworzyć raport i sprawdzić jego autentyczność": "Scansiona per aprire il rapporto e verificarne l'autenticità",
+"← WRÓĆ / BACK": "← INDIETRO",
+"DRUKUJ / PRINT": "STAMPA",
+"Wczytuję wynik testu… / Loading the test result…": "Caricamento del risultato del test…",
+"Brak wyniku testu.": "Nessun risultato del test.",
+"Najpierw przeprowadź test maszyny (Revo Panel → Test maszyny).": "Esegui prima il test della macchina (Revo Panel → Test macchina).",
+"No test result yet. Run the machine test first.": "",
+"Protokół testu maszyny": "Verbale di collaudo della macchina",
+"Machine test report · Revo OS": "Revo OS",
+"Maszyna / Machine": "Macchina",
+"Numer / Machine ID": "ID macchina",
+"Test nr / Test no.": "Test n.",
+"TEST ZALICZONY · PASSED": "SUPERATO",
+"TEST Z UWAGAMI · PASSED WITH ISSUES": "SUPERATO CON OSSERVAZIONI",
+"TEST NIEUKOŃCZONY · NOT COMPLETED": "NON COMPLETATO",
+"Kroki testu · Test steps": "Passi del test",
+"Krok / Step": "Passo",
+"Wynik / Result": "Risultato",
+"Szczegóły / Details": "Dettagli",
+"Uwagi · Notes": "Note",
+"Odbierający potwierdza, że maszyna została uruchomiona i przetestowana w jego obecności, a wyniki są zgodne z powyższym protokołem.": "Il destinatario conferma che la macchina è stata avviata e collaudata in sua presenza e che i risultati corrispondono a questo verbale.",
+"The recipient confirms that the machine was started and tested in their presence and that the results match this report.": "",
+"Przekazujący (Revotech)": "Consegnato da (Revotech)",
+"Handed over by · data, podpis / date, signature": "data, firma",
+"Odbierający (Klient)": "Ricevuto da (Cliente)",
+"Received by · data, podpis, pieczęć / date, signature, stamp": "data, firma, timbro",
+"Wynik zapisany w maszynie i przekazany do Revotech · Result stored on the machine and sent to Revotech": "Risultato salvato sulla macchina e inviato a Revotech",
+"POMINIĘTY": "SALTATO",
+"SKIPPED": "",
+"Finał: test obciążeniowy ORBITA · Final: ORBITA load test": "Finale: test di carico ORBITA",
+"Wszystkie osie jednocześnie, 3 rundy 100 / 200 / 300 mm/s. Dryf Z – pomiar sondą w tym samym miejscu przed i po teście (limit 0,05 mm). TMC – ostrzeżenia sterowników silników w trakcie testu.": "Tutti gli assi insieme, 3 giri 100 / 200 / 300 mm/s. Deriva Z – misura con la sonda nello stesso punto prima e dopo (limite 0,05 mm). TMC – avvisi dei driver dei motori durante il test.",
+"Wszystkie osie jednocześnie, 3 rundy 100 / 200 / 300 mm/s, z manewrami pasa. Dryf Z – pomiar sondą w tym samym miejscu przed i po teście (limit 0,05 mm). TMC – ostrzeżenia sterowników silników w trakcie testu.": "Tutti gli assi insieme, 3 giri 100 / 200 / 300 mm/s, con manovre del nastro. Deriva Z – misura con la sonda nello stesso punto prima e dopo (limite 0,05 mm). TMC – avvisi dei driver dei motori durante il test.",
+"All axes at once, 3 rounds. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.": "",
+"All axes at once, 3 rounds, with belt manoeuvres. Z drift – probe at the same spot before and after (limit 0.05 mm). TMC – motor driver warnings during the test.": "",
+"Łączność elektroniki": "Collegamento elettronica",
+"Termistory": "Termistori",
+"Napęd pasa": "Trasmissione del nastro",
+"Bazowanie X Y Z": "Homing X Y Z",
+"Przesuw pasa 100 mm": "Avanzamento nastro 100 mm",
+"Poziomowanie bramy": "Livellamento del portale",
+"Powtarzalność sondy": "Ripetibilità della sonda",
+"Grzanie dyszy 200°C": "Riscaldamento ugello 200°C",
+"Grzanie pasa 60°C": "Riscaldamento nastro 60°C",
+"Grzanie stołu 60°C": "Riscaldamento piano 60°C",
+"Wentylator chłodzenia modelu": "Ventola raffreddamento pezzo",
+"Wentylator hotendu": "Ventola hotend",
+"Ekstruzja 50 mm": "Estrusione 50 mm",
+"Czujnik filamentu": "Sensore filamento",
+"Oświetlenie": "Illuminazione",
+"Ekran dotykowy": "Touchscreen",
+"Test obciążeniowy ORBITA": "Test di carico ORBITA",
+"Temperatura silników": "Temperatura motori",
+"Silnik A (X/Y)": "Motore A (X/Y)",
+"Silnik B (X/Y)": "Motore B (X/Y)",
+"Silnik A2 (4WD)": "Motore A2 (4WD)",
+"Silnik B2 (4WD)": "Motore B2 (4WD)",
+"Silnik Z przedni lewy": "Motore Z anteriore sinistro",
+"Silnik Z tylny lewy": "Motore Z posteriore sinistro",
+"Silnik Z tylny prawy": "Motore Z posteriore destro",
+"Silnik Z przedni prawy": "Motore Z anteriore destro",
+"Silnik ekstrudera": "Motore estrusore",
+"Raport zlecenia": "Rapporto ordine",
+"Karta zlecenia": "Scheda ordine",
+"Nr raportu / Report": "Rapporto n.",
+"Start": "Inizio",
+"Koniec / End": "Fine",
+"Czas druku / Print time": "Tempo di stampa",
+"Plik / File": "File",
+"Materiał / Material": "Materiale",
+"Zakończony / Complete": "Completata",
+"Przerwany / Cancelled": "Annullata",
+"Błąd / Error": "Errore",
+"Przerwany / Interrupted": "Interrotta",
+"W toku / Printing": "In stampa",
+"Prędkość / Speed": "Velocità",
+"Przepływ / Flow": "Flusso",
+"Drzwi komory otwarte / Door opened": "Porta della camera aperta",
+"ODBIÓR NIEPOTWIERDZONY · REMOVAL NOT CONFIRMED": "RIMOZIONE NON CONFERMATA",
+"Operator potwierdza zdjęcie części na ekranie maszyny.": "L'operatore conferma la rimozione dei pezzi sullo schermo della macchina.",
+"Model": "Modello",
+"/ model · z pliku slicera": "· dal file dello slicer",
+"Sztuki w pliku / Objects": "Oggetti nel file",
+"Wysokość / Height": "Altezza",
+"Warstwa / Layer": "Strato",
+"Dysza / Nozzle": "Ugello",
+"Masa / Mass": "Massa",
+"Czas wg slicera / Estimated": "Stimato dallo slicer",
+"Ustawienia druku": "Impostazioni di stampa",
+"/ process · z pliku slicera": "· dal file dello slicer",
+"Profil procesu / Process": "Profilo di processo",
+"Tryb druku / Print sequence": "Sequenza di stampa",
+"warstwami – wszystkie sztuki naraz / by layer": "per strati – tutti i pezzi insieme",
+"sekwencyjnie – sztuka po sztuce / by object": "per oggetto – un pezzo dopo l'altro",
+"Ściany / Walls": "Pareti",
+"Wypełnienie / Infill": "Riempimento",
+"Góra / dół · Top / bottom": "Superiore / inferiore",
+"Podpory / Supports": "Supporti",
+"Ściana zewn. / Outer wall": "Parete esterna",
+"Płyta / Plate": "Piatto",
+"tak": "sì",
+"brak / none": "nessuno",
+"Profil filamentu / Filament": "Profilo filamento",
+"Głowica / Nozzle temp": "Temperatura ugello",
+"Współczynnik przepływu / Flow ratio": "Flusso di stampa",
+"Maks. przepływ / Max volumetric": "Velocità volumetrica max",
+"Gęstość / Density": "Densità",
+"Profil filamentu": "Profilo filamento",
+"/ filament profile": "",
+"Filament i temperatury": "Filamento e temperature",
+"/ filament and temperatures": "",
+"Typ / Type": "Tipo",
+"Profil / Profile": "Profilo",
+"Stół / Bed": "Piano",
+"Komora / Chamber": "Camera",
+"Komora": "Camera",
+"Zdjęcia z kamery": "Foto della telecamera",
+"/ camera snapshots": "",
+"Pierwsza warstwa": "Primo strato",
+"· first layer": "",
+"Przerwy i dostęp do komory": "Interruzioni e accesso alla camera",
+"/ interruptions and chamber access": "",
+"Koniec filamentu / Runout": "Fine filamento",
+"Pauzy / Pauses": "Pause",
+"Otwarcia drzwi / Door": "Aperture porta",
+"bez czujnika": "senza sensore",
+"Zmiany prędkości / Overrides": "Modifiche",
+"Przebieg temperatur": "Andamento delle temperature",
+"/ temperatures · co minutę, przerywana = zadana, żółte = przerwy": "· ogni minuto, tratteggiata = target, giallo = pause",
+"Po wydruku": "Dopo la stampa",
+"/ after print · chłodzenie i odbiór": "· raffreddamento e rimozione",
+"Koniec druku / End": "Fine stampa",
+"Drzwi otwarte / Door opened": "Porta aperta",
+"Wydruk zdjęty / Removed": "Rimossa",
+"Koszt / Cost": "Costo",
+"Zdarzenia": "Eventi",
+"/ events · czas od startu": "· tempo dall'avvio",
+"Zdarzenie / Event": "Evento",
+"Szczegóły": "Dettagli",
+"Pauza / Pause": "Pausa",
+"Maszyna": "Macchina",
+"/ machine at print start": "· all'avvio della stampa",
+"Numer / Machine": "ID macchina",
+"Linia / Line": "Linea",
+"Godziny druku / Print hours": "Ore di stampa",
+"Dysza – przebieg / Nozzle": "Ugello – ore",
+"Pasy / Belts": "Cinghie",
+"Łożyska / Bearings": "Cuscinetti",
+"Ekstruder / Extruder": "Estrusore",
+"Wydruki ok / błąd": "Stampe ok / fallite",
+"Ostatni test / Last self-test": "Ultimo autotest",
+"Autodiagnostyka / Diagnostics": "Diagnostica",
+"Czujnik drzwi / Door sensor": "Sensore porta",
+"tak / yes": "sì",
+"nie / no": "no",
+"Suma kontrolna SHA-256 / checksum": "Checksum SHA-256",
+"Kontrola / Inspection": "Controllo",
+"Raport wydruku · pełny": "Rapporto di stampa · completo",
+"Raport wydruku · dla odbiorcy": "Rapporto di stampa · per il destinatario",
+"PRINT / SAVE PDF": "STAMPA / SALVA PDF",
+"BACK": "INDIETRO",
+"PRINT": "STAMPA",
+"SEND TO REVOTECH SERVICE": "INVIA ALL'ASSISTENZA REVOTECH",
+"BASIC REPORT": "RAPPORTO BASE",
+"FULL REPORT": "RAPPORTO COMPLETO",
+"not done": "non eseguito",
+"Send the full report to Revotech service (serwis@revo3d.pl). What should we look at?": "Inviare il rapporto completo all'assistenza Revotech (serwis@revo3d.pl). Cosa dobbiamo controllare?",
+"Sent. Revotech service will get the report with the next connection.": "Inviato. L'assistenza Revotech riceverà il rapporto alla prossima connessione.",
+"[R]EVO MISSION": "[R]EVO MISSION",
+"PRODUCTION · ORDERS · QUEUE": "PRODUZIONE · ORDINI · CODA",
+"← REVO PANEL": "← REVO PANEL",
+"No shift handover note.": "Nessuna nota di passaggio turno.",
+"Shift note": "Nota turno",
+"Shift handover note (what is running, what to watch). Empty = delete.": "Nota di passaggio turno (cosa è in corso, cosa controllare). Vuota = elimina.",
+"Orders": "Ordini",
+"Queue": "Coda",
+"Clients": "Clienti",
+"Shops": "Negozi",
+"ORDERS": "ORDINI",
+"Open": "Aperti",
+"All": "Tutti",
+"Ready": "Pronti",
+"Delivered": "Consegnati",
+"New": "Nuovo",
+"In progress": "In lavorazione",
+"Cancelled": "Annullato",
+"+ New order": "+ Nuovo ordine",
+"FARM": "FARM",
+"One machine is the hub: it keeps the orders and every 30 s sends queued prints to free machines of the farm (Revo Panel → Fleet list) with the right material on the spool. Every machine of the farm needs the same farm key. Manager only.": "Una macchina è l'hub: tiene gli ordini e ogni 30 s invia le stampe in coda alle macchine libere della farm (Revo Panel → Elenco flotta) con il materiale giusto sulla bobina. Ogni macchina della farm ha bisogno della stessa chiave. Solo il responsabile.",
+"This machine is the hub": "Questa macchina è l'hub",
+"farm key (32 characters)": "chiave farm (32 caratteri)",
+"Save key": "Salva chiave",
+"New key": "Nuova chiave",
+"PRINT QUEUE": "CODA DI STAMPA",
+"Next print only after part removal is confirmed": "Stampa successiva solo dopo la conferma della rimozione",
+"CLIENTS": "CLIENTI",
+"+ New client": "+ Nuovo cliente",
+"The machine asks Base.com every 3 minutes for orders in the chosen status and turns them into orders here; products are recognised by SKU. When an order is ready, its status in Base.com changes by itself. Only outgoing connections – the machine is not exposed to the internet. Manager only.": "La macchina chiede a Base.com ogni 3 minuti gli ordini nello stato scelto e li trasforma qui in ordini; i prodotti sono riconosciuti dallo SKU. Quando un ordine è pronto, il suo stato in Base.com cambia da solo. Solo connessioni in uscita – la macchina non è esposta a internet. Solo il responsabile.",
+"Base.com API token": "Token API Base.com",
+"Base.com → My account → API": "Base.com → Il mio account → API",
+"Take orders in status": "Prendi gli ordini nello stato",
+"When ready, set status": "A ordine pronto, imposta lo stato",
+"Load statuses from Base.com": "Carica stati da Base.com",
+"SKU → PART": "SKU → PEZZO",
+"Part name": "Nome del pezzo",
+"G-code file": "File G-code",
+"Material": "Materiale",
+"NOTIFICATIONS (WEBHOOKS)": "NOTIFICHE (WEBHOOK)",
+"JSON POST to up to 5 addresses – Make, Zapier, n8n, Slack or Discord incoming webhooks.": "JSON POST fino a 5 indirizzi – webhook in ingresso di Make, Zapier, n8n, Slack o Discord.",
+"Addresses (one per line)": "Indirizzi (uno per riga)",
+"Save": "Salva",
+"Fetch orders now": "Scarica ordini ora",
+"Send test notification": "Invia notifica di prova",
+"E-MAIL · COMPANY MAILBOX": "E-MAIL · CASELLA AZIENDALE",
+"Messages to clients go from your own mailbox (SMTP). Replies with the order number in the subject, e.g. [ZL/2026/0042], come back to the order (IMAP, every 5 min). The password stays on the machine.": "I messaggi ai clienti partono dalla tua casella (SMTP). Le risposte con il numero d'ordine nell'oggetto, es. [ZL/2026/0042], tornano all'ordine (IMAP, ogni 5 min). La password resta sulla macchina.",
+"From (address)": "Da (indirizzo)",
+"office@company.com": "ufficio@azienda.it",
+"Login": "Login",
+"usually the same address": "di solito lo stesso indirizzo",
+"Password": "Password",
+"SMTP server": "Server SMTP",
+"SMTP port": "Porta SMTP",
+"IMAP server (replies)": "Server IMAP (risposte)",
+"IMAP port": "Porta IMAP",
+"Bcc copy to": "Copia nascosta a",
+"Template language": "Lingua dei modelli",
+"Send test e-mail to myself": "Invia un'e-mail di prova a me",
+"Order": "Ordine",
+"Client": "Cliente",
+"Client PO": "Ordine del cliente",
+"Date": "Data",
+"Due": "Scadenza",
+"Progress": "Avanzamento",
+"Status": "Stato",
+"No orders yet. Create the first one with + NEW ORDER.": "Nessun ordine. Crea il primo con + NUOVO ORDINE.",
+"— file —": "— file —",
+"Close": "Chiudi",
+"NEW ORDER": "NUOVO ORDINE",
+"Order number": "Numero d'ordine",
+"Due date": "Data di consegna",
+"Labels": "Etichette",
+"No labels": "Nessuna etichetta",
+"Batch label": "Etichetta cumulativa",
+"Label per part": "Etichetta per pezzo",
+"Batch + per part": "Cumulativa + per pezzo",
+"ITEMS": "ARTICOLI",
+"+ Item": "+ Articolo",
+"Part": "Pezzo",
+"Qty": "Q.tà",
+"Good": "Buoni",
+"Notes": "Note",
+"Order sheet": "Scheda ordine",
+"Order report": "Rapporto ordine",
+"Delete": "Elimina",
+"MESSAGES": "MESSAGGI",
+"@name tags a colleague · client e-mails go from the company mailbox": "@nome tagga un collega · le e-mail ai clienti partono dalla casella aziendale",
+"internal": "interna",
+"to client ✉": "al cliente ✉",
+"from client ✉": "dal cliente ✉",
+"No messages yet.": "Nessun messaggio.",
+"Subject": "Oggetto",
+"Write a note for the team (@name) or a message to the client": "Scrivi una nota per il team (@nome) o un messaggio al cliente",
+"Add internal note": "Aggiungi nota interna",
+"Send to client ✉": "Invia al cliente ✉",
+"templates:": "modelli:",
+"Received": "Ricevuto",
+"Basic": "Base",
+"Full": "Completo",
+"Saved": "Salvato",
+"The client has no e-mail address.": "Il cliente non ha un indirizzo e-mail.",
+"Choose and save the G-code file for this item first.": "Scegli e salva prima il file G-code per questo articolo.",
+"Only on one machine? Type its number (e.g. JUMPY-JUPITER-1126) or leave empty for any free machine.": "Solo su una macchina? Digita il suo numero (es. JUMPY-JUPITER-1126) o lascia vuoto per qualsiasi macchina libera.",
+"NEXT IN QUEUE": "PROSSIMO IN CODA",
+"Start print": "Avvia stampa",
+"Print started": "Stampa avviata",
+"File": "File",
+"Parts": "Pezzi",
+"Machine": "Macchina",
+"any": "qualsiasi",
+"The queue is empty. Add prints from an order item (QUEUE).": "La coda è vuota. Aggiungi stampe da un articolo d'ordine (CODA).",
+"HUB · sends the queue to the farm": "HUB · invia la coda alla farm",
+"farm member": "membro della farm",
+"not set": "non impostato",
+"Create a new farm key? Copy it to every machine of the farm.": "Creare una nuova chiave farm? Copiala su ogni macchina della farm.",
+"VAT ID": "P. IVA",
+"Contact": "Contatto",
+"No clients yet.": "Nessun cliente.",
+"Company / name": "Azienda / nome",
+"VAT ID (NIP)": "P. IVA",
+"Contact person": "Persona di contatto",
+"E-mail": "E-mail",
+"Phone": "Telefono",
+"Address": "Indirizzo",
+"NEW CLIENT": "NUOVO CLIENTE",
+"TIMELINE": "CRONOLOGIA",
+"Print finished": "Stampa terminata",
+"Print paused": "Stampa in pausa",
+"Print failed / cancelled": "Stampa fallita / annullata",
+"Order ready": "Ordine pronto",
+"New shop order": "Nuovo ordine dal negozio",
+"•••••••• saved (type to replace)": "•••••••• salvato (digita per sostituire)",
+"•••••••• saved": "•••••••• salvata",
+"Test e-mail sent": "E-mail di prova inviata",
+"Test sent": "Prova inviata",
+"Sign in": "Accedi"
+},
+"re": [
+[
+"^Raport zlecenia (.+)$",
+"Rapporto ordine $1"
+],
+[
+"^order report · (\\d+) z (\\d+) szt\\. gotowych · (\\d+) wydruków$",
+"$1 di $2 pezzi fatti · $3 stampe"
+],
+[
+"^\\(\\+(\\d+) wad\\.\\)$",
+"(+$1 difettosi)"
+],
+[
+"^Nie udało się wczytać zlecenia \\((.*)\\)\\.$",
+"Impossibile caricare l'ordine ($1)."
+],
+[
+"^Karta zlecenia (.+)$",
+"Scheda ordine $1"
+],
+[
+"^order sheet · (\\d+) poz\\. · (\\d+) szt\\.$",
+"$1 articoli · $2 pezzi"
+],
+[
+"^order sheet · (\\d+) poz\\. · (\\d+) szt\\. · (\\d+) wydruków w kolejce$",
+"$1 articoli · $2 pezzi · $3 stampe in coda"
+],
+[
+"^(\\d+) × wydruk po (\\d+) szt\\.",
+"$1 × stampa da $2 pezzi"
+],
+[
+"^(.+) g \\+ 10% zapasu =$",
+"$1 g + 10% di scorta ="
+],
+[
+"^\\((\\d+) × szpula 1 kg\\)$",
+"($1 × bobina da 1 kg)"
+],
+[
+"^Kurierska (.+)$",
+"Spedizione $1"
+],
+[
+" · małe, na sztuki$",
+" · piccole, per pezzo"
+],
+[
+"^Sztuka (\\d+)/(\\d+)$",
+"Pezzo $1/$2"
+],
+[
+"^(\\d+) szt\\. · wszystkie zgodne$",
+"$1 pezzi · tutti conformi"
+],
+[
+"^(\\d+) szt\\.$",
+"$1 pezzi"
+],
+[
+"^1 ściana$",
+"1 parete"
+],
+[
+"^(\\d+) ściany$",
+"$1 pareti"
+],
+[
+"^(\\d+) ścian$",
+"$1 pareti"
+],
+[
+"^Raport (R-\\S+)$",
+"Rapporto $1"
+],
+[
+"^Nie udało się wczytać raportu (.*) \\((.*)\\)\\.$",
+"Impossibile caricare il rapporto $1 ($2)."
+],
+[
+"^Nie udało się wczytać raportu (.*) \\((.*)\\)\\. Zaloguj się w Revo Panel i spróbuj ponownie\\.$",
+"Impossibile caricare il rapporto $1 ($2). Accedi a Revo Panel e riprova."
+],
+[
+"^Ruch osi (\\S)$",
+"Movimento asse $1"
+],
+[
+"^Bazowanie bezczujnikowe (\\S)$",
+"Homing sensorless $1"
+],
+[
+"^Krańcówka (\\S)$",
+"Finecorsa $1"
+],
+[
+"^(Motor \\S+|Axis move \\S|Sensorless homing \\S|Endstop \\S|Electronics link|Thermistors|Belt drive|Homing X Y Z|Belt travel 100 mm|Gantry leveling|Probe repeatability|Nozzle heating 200°C|Belt heating 60°C|Bed heating 60°C|Part cooling fan|Hotend fan|Extrude 50 mm|Filament sensor|Lights|Touchscreen|ORBITA load test|Motor temperature)$",
+""
+],
+[
+"^Wynik / Result:",
+"Risultato:"
+],
+[
+" · pominięte / skipped:",
+" · saltati:"
+],
+[
+" · powód przerwania / stopped:",
+" · motivo dell'arresto:"
+],
+[
+"^Wygenerowano / Generated: (.+) · Revo Panel$",
+"Generato: $1 · Revo Panel"
+],
+[
+"^Nr (\\S+) · print report – full · raport wewnętrzny wykonawcy i serwisu, nie przekazywać odbiorcy$",
+"N. $1 · rapporto interno per produttore e assistenza, da non consegnare al destinatario"
+],
+[
+"^Nr (\\S+) · print report – for the parts' recipient$",
+"N. $1 · per il destinatario dei pezzi"
+],
+[
+"^(\\d+) SZT\\. DOBRYCH · (\\d+) GOOD$",
+"$1 BUONI"
+],
+[
+"^(\\d+) SZT\\. DOBRYCH · (\\d+) WADLIWYCH · \\d+ GOOD · \\d+ DEFECTIVE$",
+"$1 BUONI · $2 DIFETTOSI"
+],
+[
+"^Odbiór potwierdzony na maszynie",
+"Rimozione confermata sulla macchina"
+],
+[
+" · przyczyna / reason:",
+" · motivo:"
+],
+[
+"^\\((\\d+) wyłączone w trakcie\\)$",
+"($1 annullati durante la stampa)"
+],
+[
+"^\\(faktycznie (.+)\\)$",
+"(effettivo $1)"
+],
+[
+"^(\\S+) / (\\S+) warstwy$",
+"$1 / $2 strati"
+],
+[
+"^tak · (.+)$",
+"sì · $1"
+],
+[
+"\\bstół (-?\\d)",
+"piano $1"
+],
+[
+"\\bkomora (-?\\d)",
+"camera $1"
+],
+[
+" · po (\\d)",
+" · dopo $1"
+],
+[
+"^Raport powstał z danych maszyny (.*)\\. Zmiana dowolnej wartości zmienia sumę\\. Weryfikacja: kod QR\\.$",
+"Il rapporto è stato creato dai dati della macchina $1. Modificare un valore cambia la checksum. Verifica: codice QR."
+],
+[
+" · pełny / full$",
+" · completo"
+],
+[
+" · dla odbiorcy / for recipient$",
+" · per il destinatario"
+],
+[
+"^ORDER (.+)$",
+"ORDINE $1"
+],
+[
+"^automatic \\((.+)\\)$",
+"automatico ($1)"
+],
+[
+"^Saved (.+)$",
+"Salvato: $1"
+],
+[
+"^Sent to (.+)$",
+"Inviato a $1"
+],
+[
+"^(\\d+) × queued$",
+"$1 × in coda"
+],
+[
+"^(\\d+) statuses loaded$",
+"$1 stati caricati"
+],
+[
+"^(\\d+) new orders$",
+"$1 nuovi ordini"
+],
+[
+" · (\\d+) pcs$",
+" · $1 pezzi"
+],
+[
+"^status (\\d+)$",
+"stato $1"
+],
+[
+"^How many parts of \"(.+)\" does one print of (.+) make\\?$",
+"Quanti pezzi «$1» dà una stampa di $2?"
+],
+[
+"^Queue how many prints\\? \\((\\d+) parts left\\)$",
+"Quante stampe mettere in coda? (restano $1 pezzi)"
+],
+[
+"^Delete order (.+)\\? This cannot be undone\\.$",
+"Eliminare l'ordine $1? L'operazione non si può annullare."
+],
+[
+"^Send this e-mail to (.+)\\?$",
+"Inviare questa e-mail a $1?"
+],
+[
+"^Not sent: (.+)$",
+"Non inviato: $1"
+],
+[
+"^(.+ · )internal( · .+)?$",
+"$1interna$2"
+],
+[
+"^(.+ · )to client ✉( · .+)?$",
+"$1al cliente ✉$2"
+],
+[
+"^(.+ · )from client ✉( · .+)?$",
+"$1dal cliente ✉$2"
+]
+]
+}

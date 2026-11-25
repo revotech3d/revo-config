@@ -49,3 +49,34 @@ def test_texts_written_in_english_are_translated_like_in_polish(code):
     """pl.json translates the parts of the panel written in English; every other language must translate them too."""
     missing = set(load("pl")["exact"]) - set(load(code)["exact"])
     assert not missing, f"{code}.json misses {sorted(missing)[:3]}"
+
+
+# Documents (print reports, order sheet and report, labels, test protocol) and the Mission page also load
+# lang/docs-<code>.json: Polish texts of the documents and English texts of the Mission page.
+DOC_PAGES = ["mission", "karta", "etykiety", "protokol", "raport", "raport-zlecenia"]
+
+
+def load_docs(code):
+    return json.loads((LANG / f"docs-{code}.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("page", DOC_PAGES)
+def test_document_pages_load_the_translations(page):
+    html = (LANG.parent / f"{page}.html").read_text(encoding="utf-8")
+    assert '<script src="i18n.js" data-docs></script>' in html
+    assert '"pl-PL"' not in html, "dates and numbers follow the chosen language (LOCALE)"
+
+
+@pytest.mark.parametrize("code", OTHER)
+def test_document_dictionaries_cover_the_same_texts(code):
+    # every Polish document text English has, and every English Mission text Polish has
+    need = set(entries(load_docs("en"))) | set(entries(load_docs("pl")))
+    missing = need - set(entries(load_docs(code)))
+    assert not missing, f"docs-{code}.json misses {len(missing)} texts, e.g. {sorted(missing)[:3]}"
+
+
+@pytest.mark.parametrize("code", OTHER + ["en", "pl"])
+def test_document_patterns_compile_and_use_their_groups(code):
+    for pattern, rep in load_docs(code)["re"]:
+        groups = re.compile(pattern).groups
+        assert all(int(n) <= groups for n in re.findall(r"\$(\d)", rep)), (code, pattern, rep)

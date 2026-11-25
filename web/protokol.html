@@ -57,6 +57,7 @@ tr{break-inside:avoid}
 <body>
 <div class="bar"><button type="button" onclick="history.length>1?history.back():window.close()">← WRÓĆ / BACK</button><button type="button" class="p" onclick="window.print()">DRUKUJ / PRINT</button></div>
 <div id="root"><div class="msg">Wczytuję wynik testu… / Loading the test result…</div></div>
+<script src="i18n.js" data-docs></script>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const PL={"Electronics link":"Łączność elektroniki","Thermistors":"Termistory","Belt drive":"Napęd pasa","Homing X Y Z":"Bazowanie X Y Z",
@@ -82,7 +83,7 @@ async function j(u){const r=await fetch(u,{credentials:"same-origin"});if(!r.ok)
   const bad=names.filter(n=>res[n]&&stat(res[n])[1]==="PROBLEM");
   const done=!sm.stopped&&(sm.done||0)>=(sm.total||0),pass=done&&!bad.length;
   const sys=a.system||{},belt=String(sys.linia||"").toLowerCase().includes("belt")||names.includes("Belt drive");
-  const now=new Date(),d=now.toLocaleDateString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric"});
+  const now=new Date(),d=now.toLocaleDateString(LOCALE,{day:"2-digit",month:"2-digit",year:"numeric"});
   const orb=res["ORBITA load test"];
   const rows=names.map((n,i)=>{const[c,l,l2]=stat(res[n]);return`<tr class="${n==="ORBITA load test"?"orb":""}"><td class="n">${i+1}</td><td>${esc(plName(n))}<br><span style="color:#7a8088">${esc(n)}</span></td><td class="s ${c}">${l}${l2?`<br><span style="font-weight:500;font-size:10px">${l2}</span>`:""}</td><td>${esc(detail(res[n]))}</td></tr>`}).join("");
   document.getElementById("root").innerHTML=`<div class="page">

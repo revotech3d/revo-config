@@ -31,11 +31,12 @@ footer{margin-top:8mm;font-size:10px;color:var(--dim);display:flex;justify-conte
 <body>
 <div class="bar"><button class="p" onclick="print()">PRINT / SAVE PDF</button><button onclick="history.length>1?history.back():close()">BACK</button></div>
 <div id="out"></div>
+<script src="i18n.js" data-docs></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 const ID=new URLSearchParams(location.search).get("id")||"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dt=s=>s?new Date(s).toLocaleString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+const dt=s=>s?new Date(s).toLocaleString(LOCALE,{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
 async function j(u){const r=await fetch(u,{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 function qr(t){const q=qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let d="";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges"><path d="${d}"/></svg>`}
 (async()=>{const out=document.getElementById("out");try{
