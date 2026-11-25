@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.5 (all machines)
+
+_2026-11-25_
+
+### Changes
+- **Revo Panel – lights**: the light switch moved from next to START PRINT to a bulb in the top bar (yellow when the light is on); tapping LIGHT on the machine drawing switches it too. START PRINT now takes the whole width.
+
 ## Revo OS 1.6.4 (all machines)
 
 _2026-11-25_
