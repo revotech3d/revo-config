@@ -742,7 +742,23 @@
 "WYŁĄCZYĆ MASZYNĘ?": "SHUT DOWN THE MACHINE?",
 "Maszyna wyłączy system. Odczekaj 30 s przed odcięciem zasilania. Włączysz ją ponownie wyłącznikiem na maszynie.": "The machine shuts down its system. Wait 30 s before you cut the power. Switch it on again with the switch on the machine.",
 "URUCHOMIĆ PONOWNIE?": "RESTART THE MACHINE?",
-"Maszyna uruchomi się ponownie (ok. 1 min), a panel sam się odświeży.": "The machine restarts (about 1 min) and the panel reloads by itself."
+"Maszyna uruchomi się ponownie (ok. 1 min), a panel sam się odświeży.": "The machine restarts (about 1 min) and the panel reloads by itself.",
+"Akceptowalnie, siatka skompensuje.": "Acceptable, the mesh will compensate.",
+"KALIBRACJA DYSZY": "NOZZLE CALIBRATION",
+"KALIBRACJA PASA": "BELT CALIBRATION",
+"KOD Z EKRANU": "CODE FROM THE SCREEN",
+"Licencja aktywna.": "License active.",
+"Nie rusza": "Does not move",
+"OSTATNI WYDRUK": "LAST PRINT",
+"PIN do zmiany": "PIN to change",
+"PIN serwisowy": "Service PIN",
+"Pomiar w toku…": "Measuring…",
+"RESTART SYSTEMU?": "RESTART THE SYSTEM?",
+"Restart systemu…": "Restarting the system…",
+"Wznawiam druk…": "Resuming the print…",
+"Zapisano dane firmy": "Company details saved",
+"Oświetlenie: włączone": "Lights: on",
+"Oświetlenie: wyłączone": "Lights: off"
 },
 "re": [
 [

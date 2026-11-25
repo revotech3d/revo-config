@@ -95,7 +95,6 @@ b.din,.kv b,.temps b,#jobpct,#hours,.sz-g{font-family:var(--mono);font-weight:40
 header{border-bottom:1px solid var(--line);background:#0B1219;margin:-16px -24px 0;padding:8px 24px}
 .pill{border-radius:0;background:transparent;border:1px solid var(--line);font-family:var(--mono);font-weight:400;font-size:12px}
 .pill b{border-radius:0;width:8px;height:8px}
-#lang{display:none!important}
 .card,.file,dialog,#log,.cam,.kv div,.temps div,#drop,.tin,.cmd input,.btn,#toast,.job img,.file img{border-radius:0!important}
 .card{background:linear-gradient(180deg,#0B1219,#070B0F);border:1px solid var(--line);padding:0 16px 16px;gap:10px}
 .card>.lab:first-child,.card>div:first-child:has(>.lab){margin:0 -16px 4px;padding:0 10px;min-height:28px;display:flex;align-items:center;background:#0F1922;border-bottom:1px solid var(--line)}
@@ -239,7 +238,7 @@ main{padding-bottom:92px}.odash,.ofiles{height:calc(100vh - 112px)}
 header{position:relative;width:auto;height:44px;margin:-18px -18px 0 -18px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0B1219,#070B0F 60%)}
 header .l{display:flex;align-items:center;gap:18px}header .l img{height:24px;filter:drop-shadow(0 0 6px rgba(90,169,230,.35))}
 header #mid{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.2em;color:#5E7586!important}header #osver{font-family:var(--mono);font-weight:400;font-size:11px;color:#4E6272!important}
-header #state,header #lang{display:none!important}header #opchip{font-size:11px;color:#9FB1BF!important}
+header #state{display:none!important}header #lang{margin-left:10px;height:30px;padding:0 6px;background:transparent;border:1px solid var(--line);border-radius:6px;color:#9FB1BF;font-family:var(--mono);font-size:12px;cursor:pointer;flex:none}header #lang:hover{border-color:var(--accent);color:#fff}header #lang option{background:#0B1219;color:#E6E8EB}header #opchip{font-size:11px;color:#9FB1BF!important}
 .lmsg{margin-left:auto;display:inline-flex;align-items:center;gap:8px;max-width:min(560px,46vw);height:30px;padding:0 10px;background:transparent;border:1px solid var(--line);border-radius:0;color:#C9D4DD;font-family:var(--mono);font-size:12px;cursor:pointer}.lmsg i{font-style:normal;color:var(--c)}.lmsg time{color:#5E7586}.lmsg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmsg:hover{border-color:var(--c)}#sndon:not(.hide)+#lastmsg{margin-left:10px}#sndon{color:#fff;border-color:#F0A04B;animation:sndp 1.2s ease-in-out infinite}@keyframes sndp{50%{background:rgba(240,160,75,.28)}}#b-mute .off{display:none}#b-mute.muted{color:#F0A04B;border-color:#F0A04B}#b-mute.muted .on{display:none}#b-mute.muted .off{display:inline}header #b-light.lit{color:#FFD45A;border-color:#FFD45A}header #b-light:hover{color:#FFD45A;border-color:#FFD45A}
 header .pwr{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;margin-left:10px;padding:0;background:transparent;border:1px solid var(--line);border-radius:6px;color:#9FB1BF;cursor:pointer;flex:none}header .pwr:hover,header .pwr:focus-visible{color:#FF4D52;border-color:#FF4D52}
 .odash,.ofiles,.okon{height:calc(100vh - 156px)}
@@ -299,6 +298,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
     <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="farma">Farma</button><button data-go="mission.html" data-ico="mission" title="[r]evo Mission – orders, queue, clients">Mission</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
     <button id="sndon" class="lmsg hide" type="button" style="--c:#F0A04B" title="Kliknij, żeby panel mógł grać dźwięki – też w karcie w tle"><i>■</i><span>DŹWIĘK WYŁĄCZONY · KLIKNIJ</span></button>
     <button id="lastmsg" class="lmsg hide" type="button" title=""><i>■</i><time></time><span></span></button>
+    <select id="lang" title="Language" aria-label="Language"></select>
     <button id="b-light" class="pwr hide" type="button" title="Oświetlenie" aria-label="Oświetlenie" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
     <button id="b-mute" class="pwr" type="button" title="Wycisz dźwięki" aria-label="Wycisz dźwięki" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
     <button id="b-power" class="pwr" type="button" title="Zasilanie" aria-label="Zasilanie"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
@@ -604,21 +604,29 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 <div id="toast"></div>
 
 <script>
-// ---------- PL / EN: słownik w lang/en.json (wspólny z ekranem maszyny) ----------
-const LANG="en"; // tylko angielski interfejs
+// ---------- Languages: the panel is written in Polish, newer parts in English; every language is a dictionary in
+// lang/<code>.json (shared with the machine screen) keyed by the source text. English is the default; the choice is kept
+// per browser.
+const LANGS=[["en","English"],["pl","Polski"],["de","Deutsch"],["fr","Français"],["es","Español"],["it","Italiano"],["cs","Čeština"]];
+const LANG=(()=>{try{const v=localStorage.getItem("revo_lang");if(LANGS.some(l=>l[0]===v))return v}catch(e){}return "en"})();
 let I18N=null;
 function tr(t){if(!I18N||!t)return t;const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),k=m[2];if(!k)return t;
   if(I18N.exact[k]!=null)return m[1]+I18N.exact[k]+m[3];
   for(const [re,rep] of I18N.re){if(re.test(k))return m[1]+k.replace(re,rep)+m[3]}return t}
 function trNode(n){if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
-  if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||n.id==="log")return;
+  if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||n.id==="log"||n.id==="lang")return;
   for(const a of ["placeholder","title"]){const v=n.getAttribute&&n.getAttribute(a);if(v){const t2=tr(v);if(t2!==v)n.setAttribute(a,t2)}}
   n.childNodes.forEach(trNode)}
 (async()=>{const b=document.getElementById("lang");
-  if(b){b.innerHTML=LANG==="en"?'<span style="opacity:.45">PL</span> · <b style="color:#fff;background:none;width:auto;height:auto">EN</b>':'<b style="color:#fff;background:none;width:auto;height:auto">PL</b> · <span style="opacity:.45">EN</span>';
-    b.onclick=()=>{try{localStorage.setItem("revo_lang",LANG==="en"?"pl":"en")}catch(e){}location.reload()}}
-  if(LANG!=="en")return;document.documentElement.lang="en";
-  try{const d=await (await fetch("lang/en.json",{cache:"no-cache"})).json();I18N={exact:d.exact,re:d.re.map(([p,r])=>[new RegExp(p),r])};
+  if(b){b.innerHTML=LANGS.map(([c,n])=>`<option value="${c}"${c===LANG?" selected":""}>${c.toUpperCase()} · ${n}</option>`).join("");
+    b.onchange=()=>{try{localStorage.setItem("revo_lang",b.value)}catch(e){}location.reload()}}
+  document.documentElement.lang=LANG;
+  // English underneath: a text not yet in the chosen language shows in English, never in the Polish source
+  const get=async c=>{try{return await (await fetch(`lang/${c}.json`,{cache:"no-cache"})).json()}catch(e){return null}};
+  // Polish: the source needs nothing, only the parts written in English (lang/pl.json, keyed by the English text)
+  const en=LANG==="pl"?null:await get("en"),own=LANG==="en"?null:await get(LANG);if(!en&&!own)return;
+  const d={exact:Object.assign({},en&&en.exact,own&&own.exact),re:[...((own&&own.re)||[]),...((en&&en.re)||[])]};
+  try{I18N={exact:d.exact,re:d.re.map(([p,r])=>[new RegExp(p),r])};
     trNode(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(trNode)}))
       .observe(document.body,{subtree:true,childList:true,characterData:true})}catch(e){}})();
 </script>
@@ -682,11 +690,11 @@ document.querySelectorAll("nav.tabs button[data-t]").forEach(b=>b.onclick=()=>ta
 document.querySelectorAll("nav.tabs button[data-go]").forEach(b=>b.onclick=()=>location.href=b.dataset.go);
 $("b-files").onclick=()=>tab("pliki");
 
-let BELT=true;let agent=null,cfg={chamber:"temperature_sensor chamber",light_pin:""},nozzle=null,curFile=null,lightOn=false;const meta={};
+let MSTATE=null;let BELT=true;let agent=null,cfg={chamber:"temperature_sensor chamber",light_pin:""},nozzle=null,curFile=null,lightOn=false;const meta={};
 function paint(state,progress){
   const c=COLORS[state]||COLORS.offline,lit=["drukowanie","nagrzewanie","pauza"].includes(state)?Math.max(1,Math.round(progress*60)):60;
   [...bar.children].forEach((e,i)=>{e.style.background=i<lit?c:"";e.style.boxShadow=i<lit?`0 0 6px ${c}55`:""});
-  bar.classList.toggle("blink",state==="blad"||state==="pauza");const p=$("state");p.style.color=c;p.lastElementChild.textContent=LABEL[state]||state;
+  MSTATE=state;bar.classList.toggle("blink",state==="blad"||state==="pauza");const p=$("state");p.style.color=c;p.lastElementChild.textContent=LABEL[state]||state;
 }
 async function loadCfg(){
   try{const s=(await j("/printer/objects/query?gcode_macro%20_REVO_CFG&save_variables")).result.status;
@@ -1180,7 +1188,7 @@ function watchJob(ps,f){if(lastPs==="printing"&&ps!=="printing"&&ps!=="paused"){
 // odpowiedź (przyciski z makra) wysyłana do maszyny; okno znika, gdy maszyna zamknie pytanie (prompt_end)
 let PR_KEY="",PR_DONE="",PR_LATER={},KODY=null;
 async function kodHelp(code){try{KODY=KODY||(await (await fetch("kody.json",{cache:"no-cache"})).json()).kody||[];
-  const k=KODY.find(x=>x.kod===code);return k?(LANG==="en"?k.rozwiazanie_en:k.rozwiazanie_pl)||"":""}catch(e){return""}}
+  const k=KODY.find(x=>x.kod===code);return k?(LANG==="pl"?k.rozwiazanie_pl:k["rozwiazanie_"+LANG]||k.rozwiazanie_en)||"":""}catch(e){return""}}
 async function tickPrompt(){if(typeof SES==="undefined"||!SES)return;let g;try{g=(await j("/server/gcode_store?count=80")).result.gcode_store}catch(e){return}
   const L=g.filter(x=>x.type==="response").map(x=>({t:x.time,m:x.message.replace(/^\/\/ ?/,"")}));
   let b=-1;for(let i=L.length-1;i>=0;i--)if(/^action:prompt_begin/.test(L[i].m)){b=i;break}
@@ -1458,7 +1466,7 @@ async function slow(){
   try{const r=await (await fetch("/printer/objects/query?bed_mesh")).json();const b=r.result.status.bed_mesh;const m=b.probed_matrix||[];
     if(m.length&&m[0].length){const v=m.flat();mesh={n:b.profile_name||"default",mn:Math.min(...v),mx:Math.max(...v)}}else mesh=null}catch(e){}
 }
-function it(n,s,o,k,full){return `<div class="it"><div><b>${n}</b><em style="color:${k};background:${full?k:"transparent"}"></em></div><span>STATUS: <span style="display:inline;color:${k}">${s}</span> · ${o}</span></div>`}
+function it(n,s,o,k,full){return `<div class="it"><div><b>${n}</b><em style="color:${k};background:${full?k:"transparent"}"></em></div><span>STATUS: <span style="display:inline;color:${k}">${s}</span> · <span style="display:inline">${esc(tr(o))}</span></span></div>`}
 function row(n,v,u,al){return `<div class="${al?"al":""}"><span>${n}</span><b>${v}</b><i>${u}</i></div>`}
 function tick(){
   const st=txt("state").replace(/…$/,"")||"—",col=$("state")?.style.color||OK;
@@ -1475,8 +1483,8 @@ function tick(){
   $("anal").textContent=(belt?"BELT":"BED")+" · ANALYSIS";
   const ex=fast.extruder||{},hb=fast.heater_bed||{},fn=fast.fan,dg=v=>v==null?"—":Math.round(v)+"°";
   $("co-noz").textContent=`${txt("noz").replace(/^·\s*/,"")||"Ø ?"}\n${dg(ex.temperature)} → ${ex.target?dg(ex.target):"OFF"}`;
-  $("anbed").textContent=`${belt?"BELT":"BED"} TEMP ${dg(hb.temperature)} → ${hb.target?dg(hb.target):"OFF"}`;
-  $("co-ch").textContent=`${txt("tc")||"—"}\nPASSIVE`;
+  $("anbed").textContent=`${tr(belt?"BELT":"BED")} ${dg(hb.temperature)} → ${hb.target?dg(hb.target):tr("OFF")}`;
+  $("co-ch").textContent=`${txt("tc")||"—"}\n${tr("PASSIVE")}`;
   const lo=typeof lightOn!=="undefined"&&!$("b-light").classList.contains("hide")?lightOn:null;const cl=$("co-light").parentElement;cl.classList.toggle("on",lo===true);cl.classList.toggle("off",lo!==true);
   $("co-light").textContent=lo===null?"NOT FITTED":lo?"ON":"OFF";
   $("co-fan").textContent=fn?Math.round((fn.speed||0)*100)+" %":"—";
@@ -1485,9 +1493,10 @@ function tick(){
   const pct=txt("jobpct"),busy=!$("b-pause").classList.contains("hide")||!$("b-resume").classList.contains("hide");
   $("sjob").classList.toggle("hide",!busy);$("w-schem").classList.toggle("busy",busy);
   const noz=txt("noz").replace(/^·\s*/,""),sp=(document.querySelector(".sz-g")?.textContent||"–").trim(),mat=(document.querySelector(".sz-mat")?.textContent||"").trim();
-  const offline=/BRAK|NO CONN|ŁĄCZ|CONNECT/i.test(st);
+  // decided by the machine state, never by the shown (translated) text
+  const offline=!MSTATE||MSTATE==="offline",failed=MSTATE==="blad";
   const sbOn=!$("sbanner").classList.contains("hide");
-  const L=[it("SYSTEMS",offline?"OFFLINE":/BŁĄD|ERROR/i.test(st)?"ERROR":"OK",st.toLowerCase(),offline?N:/BŁĄD|ERROR/i.test(st)?E:OK,!offline),
+  const L=[it("SYSTEMS",offline?"OFFLINE":failed?"ERROR":"OK",st.toLowerCase(),offline?N:failed?E:OK,!offline),
     it("NOZZLE",noz?"SET":"UNKNOWN",noz||"set on the screen",noz?OK:W,!!noz),
     it("PROBE",mesh?"OK":"NO MESH",mesh?"mesh "+mesh.n:"run a scan",mesh?OK:W,!!mesh),
     it("FILAMENT",/^\d/.test(sp)?"OK":"UNKNOWN",(mat?mat+" · ":"")+sp,/^\d/.test(sp)?OK:W,/^\d/.test(sp)),
@@ -1500,8 +1509,8 @@ function tick(){
   const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v};
   set("tv-noz",noz?noz.replace(/\s.*/,""):"—");// temperatura teraz → cel (gdy grzeje), a w polu obok aktualny cel – wcześniej cel nie był nigdzie widoczny
   const tt=(id,g)=>tv(txt(id))+(g>0?`→${Math.round(g)}°`:"");set("tv-te",tt("te",TGT.e));set("tv-tb",tt("tb",TGT.b));
-  for(const [id,g] of [["tc-te",TGT.e],["tc-tb",TGT.b]]){const e=$(id);if(e)e.placeholder=g>0?`target ${Math.round(g)}°C`:"target °C (off)"}set("tv-tc",tv(txt("tc")));
-  set("tv-sp",sp.replace(/\s*g$/,""));set("tv-mat",/not set|nieustaw/i.test(mat)||!mat?"—":mat.split(" · ")[0]);set("tv-h",txt("hours"));set("tv-pr",busy?pct||"0%":"—");
+  for(const [id,g] of [["tc-te",TGT.e],["tc-tb",TGT.b]]){const e=$(id);if(e)e.placeholder=g>0?`${tr("target °C").replace("°C","")}${Math.round(g)}°C`:tr("target °C (off)")}set("tv-tc",tv(txt("tc")));
+  set("tv-sp",sp.replace(/\s*g$/,""));set("tv-mat",/not set|nieustaw/i.test(mat)||mat===tr("materiał nieustawiony")||!mat?"—":mat.split(" · ")[0]);set("tv-h",txt("hours"));set("tv-pr",busy?pct||"0%":"—");
   // live toolhead speed and volumetric flow (1.75 mm filament: π·0.875² ≈ 2.405 mm² per mm of filament)
   const mr=fast.motion_report||{};set("tv-vel",busy?String(Math.round(mr.live_velocity||0)):"—");
   set("tv-fl",busy?(Math.max(0,mr.live_extruder_velocity||0)*2.405).toFixed(1):"—");set("tv-sv",sbOn?"DUE":"OK");
