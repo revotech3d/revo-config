@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.4 (all machines)
+
+_2026-11-25_
+
+### Fixes
+- **Revo Panel bottom bar**: Mission now has its icon like the other items and opens the Mission page again (the tap was taken by the tab switch and did nothing).
+
 ## Revo OS 1.6.3 (all machines)
 
 _2026-11-20_

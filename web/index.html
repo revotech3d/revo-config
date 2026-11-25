@@ -296,7 +296,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <span id="state" class="pill din"><b></b><span>ŁĄCZENIE…</span></span>
       <button id="opchip" class="pill din hide" style="cursor:pointer;background:transparent;color:#C9CDD2" title="Operator"></button>
 </div>
-    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="farma">Farma</button><button onclick="location.href='mission.html'" title="[r]evo Mission – orders, queue, clients">Mission</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
+    <nav class="tabs"><button data-t="pulpit" class="on">Pulpit</button><button data-t="pliki">Pliki</button><button data-t="historia">Historia</button><button data-t="ruch">Ruch</button><button data-t="filament">Filament</button><button data-t="mapa">Mapa stołu</button><button data-t="konsola">Konsola</button><button data-t="farma">Farma</button><button data-go="mission.html" data-ico="mission" title="[r]evo Mission – orders, queue, clients">Mission</button><button data-t="biblioteka">Biblioteka</button><button data-t="info">Serwis</button></nav>
     <button id="sndon" class="lmsg hide" type="button" style="--c:#F0A04B" title="Kliknij, żeby panel mógł grać dźwięki – też w karcie w tle"><i>■</i><span>DŹWIĘK WYŁĄCZONY · KLIKNIJ</span></button>
     <button id="lastmsg" class="lmsg hide" type="button" title=""><i>■</i><time></time><span></span></button>
     <button id="b-mute" class="pwr" type="button" title="Wycisz dźwięki" aria-label="Wycisz dźwięki" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
@@ -676,7 +676,9 @@ function ask(title,body,fn){$("asky").classList.remove("hide");$("askt").textCon
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function tab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
   ["pulpit","pliki","historia","ruch","filament","mapa","konsola","farma","biblioteka","info"].forEach(k=>$("t-"+k).classList.toggle("hide",k!==t));if(t==="farma")loadFarma();if(t==="mapa")loadMesh();if(t==="historia")loadHist();if(t==="info")loadTools();if(t==="biblioteka")loadLib();if(t==="pliki")loadFiles();if(t==="konsola"){loadLog(true);$("cmd").focus()}}
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.querySelectorAll("nav.tabs button[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+// Mission is its own page, not a tab of this one
+document.querySelectorAll("nav.tabs button[data-go]").forEach(b=>b.onclick=()=>location.href=b.dataset.go);
 $("b-files").onclick=()=>tab("pliki");
 
 let BELT=true;let agent=null,cfg={chamber:"temperature_sensor chamber",light_pin:""},nozzle=null,curFile=null,lightOn=false;const meta={};
@@ -1425,8 +1427,8 @@ function diagHtml(d){if(!d||!d.kontrole)return"";const C={ok:"var(--ok)",uwaga:"
 </script>
 <script>
 // OrionUI: ikony dolnego menu i heksagony z kropek
-(()=>{const I={pulpit:"M3 12l9-8 9 8M5 10v10h14V10",pliki:"M6 3h8l4 4v14H6zM14 3v4h4",historia:"M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18",ruch:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3",filament:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",mapa:"M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",konsola:"M4 5h16v14H4zM7 9l3 3-3 3M12 15h5",farma:"M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v4H3zM14 15h7v4h-7z",biblioteka:"M4 4h6v16H4zM10 4h6v16h-6zM16 6l4 1-3 14-4-1",info:"M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-2 2-3-3z"};
-document.querySelectorAll("nav.tabs button[data-t]").forEach(b=>{const d=I[b.dataset.t];if(d)b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>')});
+(()=>{const I={pulpit:"M3 12l9-8 9 8M5 10v10h14V10",pliki:"M6 3h8l4 4v14H6zM14 3v4h4",historia:"M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18",ruch:"M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3",filament:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",mapa:"M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",konsola:"M4 5h16v14H4zM7 9l3 3-3 3M12 15h5",farma:"M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v4H3zM14 15h7v4h-7z",biblioteka:"M4 4h6v16H4zM10 4h6v16h-6zM16 6l4 1-3 14-4-1",info:"M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-2 2-3-3z",mission:"M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8 12l2 2 4-4M8 17h8"};
+document.querySelectorAll("nav.tabs button[data-t],nav.tabs button[data-ico]").forEach(b=>{const d=I[b.dataset.t||b.dataset.ico];if(d)b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>')});
 const N=44;
 document.querySelectorAll("#hexy>div").forEach(c=>{const w=c.clientWidth||150,h=122,P=[[w*.22,3],[w*.78,3],[w-3,h/2],[w*.78,h-3],[w*.22,h-3],[3,h/2],[w*.22,3]];let L=[],T=0;for(let i=0;i<6;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);L.push(l);T+=l}
   let o='';for(let j=0;j<N;j++){let d=T*j/N,s=0;while(d>L[s]){d-=L[s];s++}const t=d/L[s];o+='<i style="left:'+((P[s][0]+(P[s+1][0]-P[s][0])*t)/w*100).toFixed(2)+'%;top:'+(P[s][1]+(P[s+1][1]-P[s][1])*t).toFixed(1)+'px"></i>'}
