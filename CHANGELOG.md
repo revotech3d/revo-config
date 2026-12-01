@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.6 (all machines)
+
+_2026-12-01_
+
+### Security
+- **Moonraker trusts only the machine itself**: the installer now sets `trusted_clients` to 127.0.0.1 / ::1. From the network the machine is reached only through nginx – Revo Panel, Mainsail with its password and the slicer with the API key. Before, a fresh install kept Mainsail's default and trusted the whole local network, so anyone on the customer's network could control the printer directly on port 7125.
+
 ## Revo OS 1.6.5 (all machines)
 
 _2026-11-25_

@@ -144,6 +144,16 @@ for sec in ("KlipperScreen", "mainsail", "crowsnest", "cartographer_plugin", "so
 s = re.sub(r"(?ms)^\[announcements\]\n.*?(?=^\[|\Z)", "", s)
 if "enable_system_updates" not in s:
     s = re.sub(r"(?m)^\[update_manager\]\n", "[update_manager]\nenable_system_updates: False\n", s, count=1)
+# Moonraker ufa wyłącznie samej maszynie: z sieci wchodzi się tylko przez nginx (Revo Panel, Mainsail z hasłem,
+# slicer z kluczem API). Domyślny Mainsail ufa całej sieci lokalnej – wtedy każdy w sieci klienta steruje maszyną.
+ZAUFANE = "trusted_clients:\n    127.0.0.0/8\n    ::1/128\n"
+if not re.search(r"(?m)^\[authorization\]", s):
+    s += "\n[authorization]\n" + ZAUFANE
+else:
+    sek = re.search(r"(?ms)^\[authorization\]\n.*?(?=^\[|\Z)", s)
+    b = re.sub(r"(?m)^trusted_clients:[^\n]*\n(?:[ \t]+[^\n]*\n|[ \t]*\n(?=[ \t]))*", "", sek.group(0))
+    b = b.replace("[authorization]\n", "[authorization]\n" + ZAUFANE, 1)
+    s = s[:sek.start()] + b + s[sek.end():]
 for inc in ("revo/moonraker-revo.conf", "revo-aktualizacje.conf"):
     if inc not in s:
         s += f"\n[include {inc}]\n"
