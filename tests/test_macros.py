@@ -767,8 +767,8 @@ def test_selftest_steps_skipped_without_hardware():
 
 
 def test_resonance_map_points():
-    plan = plan_with(CFG_SETTINGS_FULL)
-    o = lines(step_out(plan, "Resonance map"))
+    plan = plan_with(CFG_SETTINGS_FULL, cfg=dict(CFG_BELT, resonance_points=5))
+    o = lines(step_out(plan, "Resonance map", cfg=dict(CFG_BELT, resonance_points=5)))
     tests = [l for l in o if l.startswith("TEST_RESONANCES")]
     assert len(tests) == 10 and "AXIS=X POINT=175.5,175.5,20.0" in tests[0] and "NAME=revomap0" in tests[0]
     assert "POINT=52.6,52.6,20.0" in tests[2] and all("HZ_PER_SEC=2" in t for t in tests)
@@ -820,3 +820,14 @@ def test_save_calibration_step_and_finish():
     assert "UPDATE_DELAYED_GCODE ID=_REVO_TEST_SAVECFG" in MACROS["_REVO_TEST_FINISH"].render(printer=p, params={})
     p["gcode_macro _REVO_TEST"]["savecfg"] = 0
     assert "_REVO_TEST_SAVECFG" not in MACROS["_REVO_TEST_FINISH"].render(printer=p, params={})
+
+
+def test_shaper_map_restored_after_start():
+    p = tp()
+    p["configfile"]["settings"]["input_shaper"] = {}
+    p["gcode"] = {"commands": {"SET_INPUT_SHAPER_MAP": {}}}
+    p["save_variables"]["variables"]["revo_shaper_map"] = {"x": {"typ": "mzv", "size": [3, 3], "min": [52.6, 52.6], "max": [298.3, 298.3], "freqs": [40, 41, 42, 43, 44, 45, 46, 47, 48]}}
+    out = lines(MACROS["_REVO_SHAPER_MAP"].render(printer=p, params={}))
+    assert out == ["SET_INPUT_SHAPER_MAP AXIS=X SIZE=3,3 MIN=52.6,52.6 MAX=298.3,298.3 FREQS=40,41,42,43,44,45,46,47,48"]
+    p["gcode"] = {"commands": {}}   # starsze Kalico bez mapy
+    assert lines(MACROS["_REVO_SHAPER_MAP"].render(printer=p, params={})) == []

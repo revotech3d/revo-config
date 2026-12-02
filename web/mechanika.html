@@ -63,7 +63,7 @@ const col=(v,lo,hi)=>{const t=hi>lo?(v-lo)/(hi-lo):.5;return `hsl(${Math.round(2
 
 // mapa jednej osi: pole maszyny, punkty pomiaru z najlepszą częstotliwością shapera
 function mapa(ax,d,W,H){
-  const P=d.punkty,hz=P.map(p=>p.shaper.hz),lo=Math.min(...hz),hi=Math.max(...hz);
+  const P=d.punkty.map(p=>({...p,shaper:p.mapa||p.shaper})),hz=P.map(p=>p.shaper.hz),lo=Math.min(...hz),hi=Math.max(...hz);
   const xs=P.map(p=>p.x),ys=P.map(p=>p.y),x0=0,y0=0,x1=W||Math.max(...xs)/.85,y1=H||Math.max(...ys)/.85;
   const S=300,X=x=>20+(x-x0)/(x1-x0)*(S-40),Y=y=>S-20-(y-y0)/(y1-y0)*(S-40);
   const dots=P.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="27" fill="${col(p.shaper.hz,lo,hi)}" fill-opacity=".18" stroke="${col(p.shaper.hz,lo,hi)}" stroke-width="2"/>
@@ -97,7 +97,7 @@ async function main(){
   <h1>Machine mechanics report<small>Raport mechaniki maszyny – mierzony przy instalacji i przy każdym przeglądzie</small></h1>`;
   if(ax.length){
     h+=`<div class="sec"><h2>Resonance map <i>/ mapa rezonansów – najlepsza częstotliwość input shapera w punktach pola</i></h2>
-    <p class="lead">Each axis has its own natural frequency, and it changes across the build area: belts get shorter or longer as the head moves. Revo OS uses this map to tune vibration compensation to the head position.</p>
+    <p class="lead">Each axis has its own natural frequency, and it changes across the build area: belts get shorter or longer as the head moves. Revo OS uses this map to tune vibration compensation to the head position.${r.mapa_shaper||r.mapa_shapera?" <b>Position-dependent compensation is on.</b>":""}</p>
     <div class="maps">${ax.map(a=>mapa(a,rez[a])).join("")}</div>
     <table style="margin-top:10px"><tr><th>Point / punkt</th><th class="r">X, mm</th><th class="r">Y, mm</th>${ax.map(a=>`<th class="r">${a.toUpperCase()} peak / szczyt</th><th class="r">${a.toUpperCase()} shaper</th>`).join("")}</tr>
     ${rez[ax[0]].punkty.map((p,k)=>`<tr><td>${k+1}</td><td class="r">${num(p.x)}</td><td class="r">${num(p.y)}</td>${ax.map(a=>{const q=rez[a].punkty[k]||{};return `<td class="r">${num(q.szczyt_hz)} Hz</td><td class="r">${esc((q.shaper?.typ||"").toUpperCase())} ${num(q.shaper?.hz)} Hz</td>`}).join("")}</tr>`).join("")}</table></div>`;
