@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.9 (all machines)
+
+_2026-12-02_
+
+### Changes
+- **Revo Panel shows what the machine is doing outside a print**: during the machine test, a resonance measurement, bed probing or a calibration the dashboard no longer says READY. The state turns blue and says what is going on – RESONANCE MEASUREMENT, BED MEASUREMENT, CALIBRATION, MACHINE TEST or WORKING – with the latest step from the console (for example “Testing frequency 64 Hz”).
+
 ## Revo OS 1.6.8 (all machines)
 
 _2026-12-02_

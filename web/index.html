@@ -605,8 +605,8 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 
 <script src="i18n.js"></script>
 <script>
-const COLORS={kalibracja:"#F0A04B",gotowa:"#3ED663",drukowanie:"#F2F3F5",nagrzewanie:"#F0A04B",pauza:"#F0A04B",blad:"#FF4D52",serwis:"#5BA8FF",offline:"#6E747C"};
-const LABEL={kalibracja:"KALIBRACJA",gotowa:"GOTOWA",drukowanie:"DRUKUJE",nagrzewanie:"NAGRZEWA",pauza:"PAUZA",blad:"BŁĄD",serwis:"SERWIS",offline:"BRAK POŁĄCZENIA"};
+const COLORS={praca:"#5BA8FF",kalibracja:"#F0A04B",gotowa:"#3ED663",drukowanie:"#F2F3F5",nagrzewanie:"#F0A04B",pauza:"#F0A04B",blad:"#FF4D52",serwis:"#5BA8FF",offline:"#6E747C"};
+const LABEL={praca:"PRACUJE",kalibracja:"KALIBRACJA",gotowa:"GOTOWA",drukowanie:"DRUKUJE",nagrzewanie:"NAGRZEWA",pauza:"PAUZA",blad:"BŁĄD",serwis:"SERWIS",offline:"BRAK POŁĄCZENIA"};
 const KIND={blad:"#FF4D52",alarm:"#FF4D52",sukces:"#3ED663",komunikat:"#F0A04B",zalecenie:"#F0A04B",serwis:"#5BA8FF",info:"#E6E8EB"};
 const $=id=>document.getElementById(id),bar=$("bar");
 for(let i=0;i<60;i++)bar.appendChild(document.createElement("i"));
@@ -664,7 +664,7 @@ document.querySelectorAll("nav.tabs button[data-t]").forEach(b=>b.onclick=()=>ta
 document.querySelectorAll("nav.tabs button[data-go]").forEach(b=>b.onclick=()=>location.href=b.dataset.go);
 $("b-files").onclick=()=>tab("pliki");
 
-let MSTATE=null;let BELT=true;let agent=null,cfg={chamber:"temperature_sensor chamber",light_pin:""},nozzle=null,curFile=null,lightOn=false;const meta={};
+let MSTATE=null;let LAST_INFO="";let BELT=true;let agent=null,cfg={chamber:"temperature_sensor chamber",light_pin:""},nozzle=null,curFile=null,lightOn=false;const meta={};
 function paint(state,progress){
   const c=COLORS[state]||COLORS.offline,lit=["drukowanie","nagrzewanie","pauza"].includes(state)?Math.max(1,Math.round(progress*60)):60;
   [...bar.children].forEach((e,i)=>{e.style.background=i<lit?c:"";e.style.boxShadow=i<lit?`0 0 6px ${c}55`:""});
@@ -700,7 +700,7 @@ async function tick(){
   let state="offline",progress=0;
   try{
     const ch=encodeURIComponent(cfg.chamber),lp=cfg.light_pin?"&"+encodeURIComponent("output_pin "+cfg.light_pin):"";
-    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&gcode_macro%20FLAT_BELT&gcode_macro%20_REVO_LIMIT&gcode_move=speed_factor,extrude_factor&display_status&${ch}${lp}${await fsQuery()}`)).result.status;
+    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&gcode_macro%20FLAT_BELT&gcode_macro%20_REVO_LIMIT&gcode_move=speed_factor,extrude_factor&display_status&idle_timeout&gcode_macro%20_REVO_TEST&${ch}${lp}${await fsQuery()}`)).result.status;
     drawLim(s.toolhead,s["gcode_macro _REVO_LIMIT"]);const pos=s.toolhead?.position||[],hm=s.toolhead?.homed_axes||"";["px","py","pz"].forEach((id,i)=>$(id).textContent=pos[i]!=null?pos[i].toFixed(2):"–");
     $("homed").textContent=hm?"Zbazowane osie: "+hm.toUpperCase().split("").join(", "):"Osie nie są zbazowane – najpierw BAZUJ.";
     $("fe").textContent=s.extruder?.temperature!=null?Math.round(s.extruder.temperature)+"°":"–";
@@ -709,16 +709,19 @@ async function tick(){
     const heating=ps==="printing"&&[s.extruder,s.heater_bed].some(h=>h&&h.target>0&&h.temperature<h.target-5);
     const kh=(s["gcode_macro _REVO_KALIB"]||{}).co||"",kal=kh&&(s[kh]?.target||0)>0;
     LABEL.kalibracja=kh==="extruder"?"KALIBRACJA DYSZY":BELT?"KALIBRACJA PASA":"KALIBRACJA STOŁU";
-    state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):kal?"kalibracja":"gotowa";
+    // poza drukiem: maszyna wykonuje polecenia (test maszyny, pomiar rezonansów, siatka, bazowanie…) – pulpit mówi co
+    const tf=(s["gcode_macro _REVO_TEST"]||{}).faza||"",testOn=["run","ask","reason","repeat"].includes(tf),busy=!["printing","paused"].includes(ps)&&s.idle_timeout?.state==="Printing";
+    const co=praca(LAST_INFO,testOn);LABEL.praca=co;
+    state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):kal?"kalibracja":(busy||testOn)?"praca":"gotowa";
     const t=v=>v==null?"–":Math.round(v)+"°";
     TGT={e:s.extruder?.target||0,b:s.heater_bed?.target||0};$("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
     $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300,s.extruder?.power);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120,s.heater_bed?.power);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;const b=$("b-light");b.classList.remove("hide");b.classList.toggle("lit",lightOn);b.setAttribute("aria-pressed",String(lightOn));b.title="Oświetlenie: "+(lightOn?"włączone":"wyłączone");$("co-light").parentElement.classList.add("tap")}else{$("b-light").classList.add("hide");$("co-light").parentElement.classList.remove("tap")}
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";if(s["gcode_macro FLAT_BELT"])LAST_FB=s["gcode_macro FLAT_BELT"];stateAlert(ps,s);watchJob(ps,f);
-    const stg=(s.display_status&&s.display_status.message||"").trim();$("joblab").textContent=kal&&!active?"KALIBRACJA":ps==="paused"?"PAUZA":active&&stg&&SEQ.some(x=>x[1].test(stg))?tr("DRUKUJE")+" · ▸ "+stg.toUpperCase():active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
+    const stg=(s.display_status&&s.display_status.message||"").trim();$("joblab").textContent=kal&&!active?"KALIBRACJA":state==="praca"?tr(co):ps==="paused"?"PAUZA":active&&stg&&SEQ.some(x=>x[1].test(stg))?tr("DRUKUJE")+" · ▸ "+stg.toUpperCase():active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
     seqLive(stg,ps,s);
-    $("jobname").textContent=f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";
+    $("jobname").textContent=state==="praca"&&!kal?(LAST_INFO?tr("W toku")+": "+tr(LAST_INFO):tr("Maszyna pracuje – nie dotykaj"))+(testOn?" · "+tr("test maszyny"):""):f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";
     const bp=active?beltProg(s["gcode_macro FLAT_BELT"],s.print_stats,f):null;if(bp)progress=bp.p;
     $("jobpct").textContent=bp?bp.txt:f?Math.floor(progress*100)+"%":"";
     $("jobbar").style.width=(progress*100)+"%";beltLive(s["gcode_macro FLAT_BELT"],active,s.print_stats);spdLive(s.gcode_move,active);
@@ -1226,7 +1229,9 @@ function stateAlert(ps,s){if(!ST_READY)return;const down=s.webhooks.state!=="rea
   const msg=(down?s.webhooks.state_message:s.print_stats.message)||LAST_ERR.m||"";
   queueAlert({key:st+now,head:"err",at:now,...splitMsg(msg.trim()),title:down?"":tr("Błąd druku")});drawAlert()}
 // ostatni komunikat maszyny w nagłówku – widoczny na każdej zakładce; klik otwiera konsolę
-function lastMsg(g){const e=g.filter(x=>x.type==="response"&&/^(!! |echo: |\/\/ (?!action:))/.test(x.message)).pop(),b=$("lastmsg");if(!b||!e)return;
+// co robi maszyna poza drukiem – z ostatniej odpowiedzi konsoli (Testing frequency…, Probing point…, MPC…)
+function praca(m,testOn){return /Testing frequency|Probing point|Testing axis|resonance/i.test(m)?"POMIAR REZONANSÓW":/mesh|probe|probing/i.test(m)?"POMIAR STOŁU":/MPC|calibrat/i.test(m)?"KALIBRACJA":testOn?"TEST MASZYNY":"PRACUJE"}
+function lastMsg(g){const e=g.filter(x=>x.type==="response"&&/^(!! |echo: |\/\/ (?!action:))/.test(x.message)).pop(),b=$("lastmsg");if(e)LAST_INFO=(Date.now()/1000-e.time<120)?e.message.replace(/^(!! |echo: |\/\/ )/,"").split("\n")[0].slice(0,90):"";if(!b||!e)return;
   const err=/^!! /.test(e.message),t=new Date(e.time*1000).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
   b.classList.remove("hide");b.style.setProperty("--c",err?"#FF4D52":"#5AA9E6");b.querySelector("time").textContent=t;
   b.querySelector("span").textContent=tr(e.message.replace(/^(!! |echo: |\/\/ )/,""));b.title=b.querySelector("span").textContent}
