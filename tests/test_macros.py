@@ -776,6 +776,9 @@ def test_resonance_map_points():
     assert o[-1].startswith("_REVO_TEST_AUTO WYNIK=ok")
     plan9 = plan_with(CFG_SETTINGS_FULL, cfg=dict(CFG_BELT, resonance_points=9))
     assert sum(l.startswith("TEST_RESONANCES") for l in lines(step_out(plan9, "Resonance map", cfg=dict(CFG_BELT, resonance_points=9)))) == 18
+    plan25 = plan_with(CFG_SETTINGS_FULL)   # domyślnie 5×5
+    o25 = [l for l in lines(step_out(plan25, "Resonance map")) if l.startswith("TEST_RESONANCES")]
+    assert len(o25) == 50 and "POINT=28.1,28.1,20.0" in o25[0] and "POINT=322.9,322.9,20.0" in o25[-1]
 
 
 def test_mpc_and_mesh_steps():

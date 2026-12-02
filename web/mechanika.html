@@ -66,9 +66,10 @@ function mapa(ax,d,W,H){
   const P=d.punkty.map(p=>({...p,shaper:p.mapa||p.shaper})),hz=P.map(p=>p.shaper.hz),lo=Math.min(...hz),hi=Math.max(...hz);
   const xs=P.map(p=>p.x),ys=P.map(p=>p.y),x0=0,y0=0,x1=W||Math.max(...xs)/.85,y1=H||Math.max(...ys)/.85;
   const S=300,X=x=>20+(x-x0)/(x1-x0)*(S-40),Y=y=>S-20-(y-y0)/(y1-y0)*(S-40);
-  const dots=P.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="27" fill="${col(p.shaper.hz,lo,hi)}" fill-opacity=".18" stroke="${col(p.shaper.hz,lo,hi)}" stroke-width="2"/>
-    <text x="${X(p.x).toFixed(1)}" y="${(Y(p.y)-2).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#16181b">${num(p.shaper.hz)}</text>
-    <text x="${X(p.x).toFixed(1)}" y="${(Y(p.y)+13).toFixed(1)}" text-anchor="middle" font-size="10" fill="#4a4f56">${esc(p.shaper.typ.toUpperCase())} · Hz</text>`).join("");
+  const R=Math.min(27,Math.round(95/Math.sqrt(P.length))),F1=R<20?11:15,F2=R<20?0:10;
+  const dots=P.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${R}" fill="${col(p.shaper.hz,lo,hi)}" fill-opacity=".18" stroke="${col(p.shaper.hz,lo,hi)}" stroke-width="2"/>
+    <text x="${X(p.x).toFixed(1)}" y="${(Y(p.y)+(F2?-2:4)).toFixed(1)}" text-anchor="middle" font-size="${F1}" font-weight="700" fill="#16181b">${num(p.shaper.hz)}</text>
+    ${F2?`<text x="${X(p.x).toFixed(1)}" y="${(Y(p.y)+13).toFixed(1)}" text-anchor="middle" font-size="${F2}" fill="#4a4f56">${esc(p.shaper.typ.toUpperCase())} · Hz</text>`:""}`).join("");
   const frame=`<rect x="20" y="20" width="${S-40}" height="${S-40}" fill="none" stroke="#c9cdd2"/><text x="20" y="14" font-size="10" fill="#7a8088">REAR / TYŁ</text><text x="${S-20}" y="${S-6}" text-anchor="end" font-size="10" fill="#7a8088">X →</text>`;
   const sp=d.rozrzut_proc,cls=sp>15?"bad":sp>7?"wa":"ok";
   return `<figure style="margin:0"><svg viewBox="0 0 ${S} ${S}">${frame}${dots}</svg>
@@ -108,7 +109,7 @@ async function main(){
   if(r.mpc){const m=r.mpc;
     h+=`<div class="sec"><h2>Nozzle heater model (MPC) <i>/ model grzania dyszy</i></h2><div class="two">${row("Block heat capacity",num(m.block_heat_capacity,2)+" J/K")}${row("Sensor responsiveness",num(m.sensor_responsiveness,3))}${row("Heat loss to air",num(m.ambient_transfer,3)+" W/K")}</div></div>`}
   h+=`<div class="sec"><h2>Machine test <i>/ test maszyny</i></h2><div class="two">${row("Steps OK",`${r.test?.ok??"—"} / ${r.test?.total??"—"}`)}${row("Stopped",esc(r.test?.stopped||"—"))}</div></div>
-  <footer><span>[r]evo OS · ${esc(r.maszyna?.agent||"")}</span><span>Revotech · revo3d.pl</span></footer></div>`;
+  <footer><span>Agent Revo ${esc(r.maszyna?.agent||"")}</span><span>Revotech · revo3d.pl</span></footer></div>`;
   out.innerHTML=h}
 main()
 </script>
