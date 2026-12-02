@@ -9,6 +9,20 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.7 (all machines)
+
+_2026-12-02_
+
+### New
+- **Machine test measures the mechanics**: three new steps. A resonance map – the head shakes in X and Y at 5 points of the bed (or 9, `variable_resonance_points` in `_REVO_CFG`) and the accelerometer measures each one, because belts get longer or shorter as the head moves and the natural frequency changes across the bed. The nozzle heater model (MPC_CALIBRATE) on machines with MPC. The bed mesh on the heated bed, with a flatness limit (`variable_mesh_max_range`, 1.0 mm). At the end the test asks whether to save the new MPC calibration; the machine restarts after the test.
+- **Machine mechanics report** in Revo Panel (machine test → MECHANICS REPORT): resonance map per axis with the best input shaper frequency at each point and the spread across the bed, bed mesh heat map, MPC values. Printable as PDF for the customer. The Revo agent analyses the measurement and sends the report to Revotech.
+
+### Changes
+- **Machine templates**: the Revon 600 nozzle now uses MPC like the Belt (estimated values until the machine test calibrates them). Both templates get a nozzle `[verify_heater extruder]` with a wider tolerance, so quick changes of the target temperature do not trigger a heating error.
+
+### Update
+- Machines already installed keep their printer.cfg: MPC and `verify_heater` for the nozzle are added by service.
+
 ## Revo OS 1.6.6 (all machines)
 
 _2026-12-01_

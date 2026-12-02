@@ -113,7 +113,7 @@ def test_full_plan_structure():
     assert {"Thermistors", "Motor stepper_x", "Endstop X", "Homing X Y Z", "Nozzle heating 200°C"} <= crit
     assert "Part cooling fan" not in crit
     assert "M140 S60" in out and values(out, "faza") == ["run"]  # pas grzeje się w tle
-    assert 900 < sum(s[5] for s in plan) < 1800
+    assert 900 < sum(s[5] for s in plan) < 3600
 
 
 def test_each_step_kind():
@@ -729,3 +729,94 @@ def test_air_watch_cools_proportionally_and_purges_after_print():
     assert "FAN=air_filter SPEED=1" in out and "VARIABLE=after VALUE=1" in out
     out = MACROS["_REVO_AIR_WATCH"].render(printer=_air_printer("warm", after=59, state="standby"), params={})
     assert "REVO_AIR OFF=1" in out
+
+
+CFG_SETTINGS_FULL = {"resonance_tester": {}, "bed_mesh": {}, "extruder": {"control": "mpc"}}
+
+
+def plan_with(settings, cfg=CFG_BELT):
+    p = tp(faza="idle", cfg=cfg)
+    p["configfile"]["settings"].update(settings)
+    out = MACROS["REVO_SELFTEST"].render(printer=p, params={})
+    return values(out, "plan")[0]
+
+
+def step_out(plan, name, cfg=CFG_BELT, settings=None, **extra):
+    i = [s[0] for s in plan].index(name)
+    p = tp(i, plan=plan, cfg=cfg)
+    p["configfile"]["settings"].update(settings or CFG_SETTINGS_FULL)
+    p.update(extra)
+    return MACROS["_REVO_TEST_STEP"].render(printer=p, params={})
+
+
+def test_selftest_calibration_steps_order():
+    names = [s[0] for s in plan_with(CFG_SETTINGS_FULL)]
+    for n in ["Resonance map", "Nozzle MPC calibration", "Belt mesh", "Save calibration"]:
+        assert n in names
+    # rezonans na zimno przed grzaniem, MPC przed testem grzania dyszy, siatka po nagrzaniu pasa
+    assert names.index("Probe repeatability") < names.index("Resonance map") < names.index("Nozzle MPC calibration") < names.index("Nozzle heating 200°C")
+    assert names.index("Belt heating 60°C") < names.index("Belt mesh")
+    assert names[-1] == "Save calibration"
+
+
+def test_selftest_steps_skipped_without_hardware():
+    names = [s[0] for s in plan_with({"extruder": {"control": "pid"}})]
+    assert not {"Resonance map", "Nozzle MPC calibration", "Belt mesh", "Save calibration"} & set(names)
+    names = [s[0] for s in plan_with(CFG_SETTINGS_FULL, cfg=dict(CFG_BELT, resonance_points=0))]
+    assert "Resonance map" not in names
+
+
+def test_resonance_map_points():
+    plan = plan_with(CFG_SETTINGS_FULL)
+    o = lines(step_out(plan, "Resonance map"))
+    tests = [l for l in o if l.startswith("TEST_RESONANCES")]
+    assert len(tests) == 10 and "AXIS=X POINT=175.5,175.5,20.0" in tests[0] and "NAME=revomap0" in tests[0]
+    assert "POINT=52.6,52.6,20.0" in tests[2] and all("HZ_PER_SEC=2" in t for t in tests)
+    assert values("\n".join(o), "revo_resonance_map")[0]["points"][4] == [298.3, 298.3, 20.0]
+    assert o[-1].startswith("_REVO_TEST_AUTO WYNIK=ok")
+    plan9 = plan_with(CFG_SETTINGS_FULL, cfg=dict(CFG_BELT, resonance_points=9))
+    assert sum(l.startswith("TEST_RESONANCES") for l in lines(step_out(plan9, "Resonance map", cfg=dict(CFG_BELT, resonance_points=9)))) == 18
+
+
+def test_mpc_and_mesh_steps():
+    plan = plan_with(CFG_SETTINGS_FULL)
+    assert lines(step_out(plan, "Nozzle MPC calibration"))[1:] == ["MPC_CALIBRATE HEATER=extruder TARGET=200", "_REVO_TEST_MPC_EVAL"]
+    assert lines(step_out(plan, "Belt mesh"))[1:] == ["BED_MESH_CALIBRATE PROFILE=revo_selftest", "_REVO_TEST_MESH_EVAL"]
+
+
+def test_mpc_eval():
+    p = tp()
+    p["configfile"]["save_config_pending_items"] = {"extruder": {"block_heat_capacity": "14.2", "sensor_responsiveness": "0.11", "ambient_transfer": "0.08"}}
+    assert "WYNIK=ok" in MACROS["_REVO_TEST_MPC_EVAL"].render(printer=p, params={})
+    assert "WYNIK=problem" in MACROS["_REVO_TEST_MPC_EVAL"].render(printer=tp(), params={})
+
+
+def test_mesh_eval():
+    p = tp()
+    p["bed_mesh"] = {"profiles": {"revo_selftest": {"points": [[0.1, -0.2], [0.3, 0.0]], "mesh_params": {"min_x": 10, "max_x": 340, "min_y": 10, "max_y": 340}}}}
+    out = MACROS["_REVO_TEST_MESH_EVAL"].render(printer=p, params={})
+    m = values(out, "revo_selftest_mesh")[0]
+    assert m["range"] == 0.5 and m["points"][0] == [0.1, -0.2] and m["x"] == [10, 340]
+    assert "BED_MESH_PROFILE REMOVE=revo_selftest" in out and "WYNIK=ok" in out
+    p["gcode_macro _REVO_CFG"]["mesh_max_range"] = 0.3
+    assert "WYNIK=problem" in MACROS["_REVO_TEST_MESH_EVAL"].render(printer=p, params={})
+    p["bed_mesh"] = {"profiles": {}}
+    assert "no mesh" in MACROS["_REVO_TEST_MESH_EVAL"].render(printer=p, params={})
+
+
+def test_save_calibration_step_and_finish():
+    plan = plan_with(CFG_SETTINGS_FULL)
+    i = [s[0] for s in plan].index("Save calibration")
+    p = tp(i, plan=plan, cfg=CFG_BELT)
+    p["configfile"]["save_config_pending_items"] = {"extruder": {"block_heat_capacity": "14"}}
+    out = MACROS["_REVO_TEST_STEP"].render(printer=p, params={})
+    assert "REVO_TEST_ZAPISZ" in out and "_REVO_TEST_ASK" in out
+    assert "nothing to save" in step_out(plan, "Save calibration")
+    p = tp(i, faza="ask", plan=plan)
+    out = MACROS["REVO_TEST_ZAPISZ"].render(printer=p, params={})
+    assert values(out, "savecfg") == [1] and "_REVO_TEST_SAVE WYNIK=ok" in out
+    p = tp(len(plan), plan=plan)
+    p["gcode_macro _REVO_TEST"]["savecfg"] = 1
+    assert "UPDATE_DELAYED_GCODE ID=_REVO_TEST_SAVECFG" in MACROS["_REVO_TEST_FINISH"].render(printer=p, params={})
+    p["gcode_macro _REVO_TEST"]["savecfg"] = 0
+    assert "_REVO_TEST_SAVECFG" not in MACROS["_REVO_TEST_FINISH"].render(printer=p, params={})

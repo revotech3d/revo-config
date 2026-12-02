@@ -497,6 +497,7 @@
 "Pełny test, ok. 15–25 min": "Full test, approx. 15–25 min",
 "Pełny test, ok. 25–35 min": "Full test, approx. 25–35 min",
 "Maszyna sprawdzi po kolei elektronikę, każdy silnik, krańcówki, osie, pas, grzanie, wentylatory i oświetlenie, a na koniec ORBITA – wszystkie osie naraz. Przy każdym kroku potwierdzasz na ekranie maszyny lub tutaj, czy działa. Po teście wydrukujesz protokół do podpisu. Zdejmij wydruki z pasa i załaduj filament.": "The machine checks electronics, every motor, endstops, axes, belt, heating, fans and lights, and finally ORBITA – all axes at once. At each step you confirm on the machine screen or here that it works. After the test you can print a report for signature. Remove prints from the belt and load filament.",
+"Maszyna sprawdzi po kolei elektronikę, każdy silnik, krańcówki, osie, pas, grzanie, wentylatory i oświetlenie, zmierzy mapę rezonansów, model grzania dyszy (MPC) i siatkę stołu, a na koniec ORBITA – wszystkie osie naraz. Przy każdym kroku potwierdzasz na ekranie maszyny lub tutaj, czy działa. Po teście wydrukujesz protokół do podpisu. Zdejmij wydruki z pasa i załaduj filament.": "The machine checks electronics, every motor, endstops, axes, belt, heating, fans and lights, measures the resonance map, the nozzle heating model (MPC) and the bed mesh, and finally ORBITA – all axes at once. At each step you confirm on the machine screen or here that it works. After the test you can print a report for signature. Remove prints from the belt and load filament.",
 "PROTOKÓŁ": "REPORT",
 "Maszyna wykonuje krok…": "Machine is running the step…",
 "Co jest nie tak?": "What is wrong?",
@@ -1093,5 +1094,7 @@
 "^krok krytyczny: (.*)$",
 "critical step: $1"
 ]
-]
+],
+"Pełny test, ok. 45–60 min": "Full test, approx. 45–60 min",
+"RAPORT MECHANIKI": "MECHANICS REPORT"
 }

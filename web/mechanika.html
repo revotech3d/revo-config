@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raport mechaniki · Revo OS</title>
+<!-- Raport mechaniki maszyny do druku / PDF (Revo Panel). ?id=M-RRRRMMDD-GGMM, domyślnie ostatni.
+     Dane: agent Revo (/revo/mechanika/<id>) z testu maszyny – mapa rezonansów (szczyt widma i najlepszy
+     shaper w każdym punkcie pola), siatka stołu, parametry MPC dyszy. -->
+<style>
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(fonts/BarlowSemiCondensed-Medium.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(fonts/BarlowSemiCondensed-Bold.ttf) format("truetype")}
+:root{--desk:#d7dade;--ink:#16181b;--mid:#4a4f56;--dim:#7a8088;--line:#c9cdd2;--soft:#eef0f2;--ok:#1f8a3c;--warn:#a07000;--bad:#c62828;--f:"Barlow Semi Condensed",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--desk);color:var(--ink);font:13px/1.45 var(--f)}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px 16px}
+.bar button,.bar select{font:600 14px var(--f);letter-spacing:.08em;padding:10px 18px;border-radius:6px;border:1px solid #9aa0a8;background:#fff;cursor:pointer}
+.bar button.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.page{max-width:210mm;margin:0 auto 24px;background:#fff;padding:16mm;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+header img{max-height:34px;filter:invert(1)}
+header .co{text-align:right;color:var(--mid);font-size:11px}
+header .co b{color:var(--ink);font-size:12px}
+h1{font:700 22px/1.1 var(--f);letter-spacing:.06em;margin:14px 0 2px;text-transform:uppercase}
+h1 small{display:block;font-size:13px;font-weight:500;color:var(--dim);letter-spacing:.04em;margin-top:3px;text-transform:none}
+h2{font:700 13px var(--f);letter-spacing:.1em;text-transform:uppercase;margin:18px 0 6px;color:var(--mid)}
+h2 i{font-style:normal;font-weight:500;color:var(--dim);letter-spacing:.04em;text-transform:none}
+p.lead{margin:4px 0 8px;color:var(--mid)}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.maps svg{width:100%;display:block;border:1px solid var(--line);border-radius:4px;background:#fafbfc}
+.maps figcaption{font-size:12px;color:var(--mid);margin-top:4px}
+.maps figcaption b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--ink);padding:4px 6px}
+td{border-bottom:1px solid var(--soft);padding:4px 6px}
+td.r,th.r{text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.two div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--soft);padding:3px 0}
+.two span{color:var(--dim)}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:700;font-size:11px}
+.tag.ok{background:#eaf6ee;color:var(--ok)}.tag.wa{background:#fff6e0;color:var(--warn)}.tag.bad{background:#fdecea;color:var(--bad)}
+footer{margin-top:8mm;font-size:10px;color:var(--dim);display:flex;justify-content:space-between;gap:12px}
+.sec{break-inside:avoid}
+.err{max-width:210mm;margin:40px auto;padding:20px;background:#fff;border-radius:6px}
+@media screen and (max-width:720px){.page{padding:18px 16px}.maps,.two{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff}.bar{display:none}.page{box-shadow:none;padding:0;max-width:none;margin:0}}
+</style>
+</head>
+<body>
+<div class="bar"><button class="p" onclick="print()">PRINT / SAVE PDF</button><select id="lista"></select><button onclick="history.length>1?history.back():close()">BACK</button></div>
+<div id="out"></div>
+<script src="i18n.js" data-docs></script>
+<script>
+const Q=new URLSearchParams(location.search),ID=Q.get("id")||"ostatni";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L=typeof LOCALE!=="undefined"?LOCALE:"pl-PL";
+const num=(x,d=1)=>x==null||x===""?"—":Number(x).toLocaleString(L,{maximumFractionDigits:d});
+const dt=s=>{const d=new Date(s);return isNaN(d)?"—":d.toLocaleString(L,{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};
+async function j(u){const r=await fetch(u,{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
+const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+// kolor od niebieskiego (niska częstotliwość) do czerwonego (wysoka) w zakresie lo..hi
+const col=(v,lo,hi)=>{const t=hi>lo?(v-lo)/(hi-lo):.5;return `hsl(${Math.round(220-220*t)} 70% 48%)`};
+
+// mapa jednej osi: pole maszyny, punkty pomiaru z najlepszą częstotliwością shapera
+function mapa(ax,d,W,H){
+  const P=d.punkty,hz=P.map(p=>p.shaper.hz),lo=Math.min(...hz),hi=Math.max(...hz);
+  const xs=P.map(p=>p.x),ys=P.map(p=>p.y),x0=0,y0=0,x1=W||Math.max(...xs)/.85,y1=H||Math.max(...ys)/.85;
+  const S=300,X=x=>20+(x-x0)/(x1-x0)*(S-40),Y=y=>S-20-(y-y0)/(y1-y0)*(S-40);
+  const dots=P.map(p=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="27" fill="${col(p.shaper.hz,lo,hi)}" fill-opacity=".18" stroke="${col(p.shaper.hz,lo,hi)}" stroke-width="2"/>
+    <text x="${X(p.x).toFixed(1)}" y="${(Y(p.y)-2).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#16181b">${num(p.shaper.hz)}</text>
+    <text x="${X(p.x).toFixed(1)}" y="${(Y(p.y)+13).toFixed(1)}" text-anchor="middle" font-size="10" fill="#4a4f56">${esc(p.shaper.typ.toUpperCase())} · Hz</text>`).join("");
+  const frame=`<rect x="20" y="20" width="${S-40}" height="${S-40}" fill="none" stroke="#c9cdd2"/><text x="20" y="14" font-size="10" fill="#7a8088">REAR / TYŁ</text><text x="${S-20}" y="${S-6}" text-anchor="end" font-size="10" fill="#7a8088">X →</text>`;
+  const sp=d.rozrzut_proc,cls=sp>15?"bad":sp>7?"wa":"ok";
+  return `<figure style="margin:0"><svg viewBox="0 0 ${S} ${S}">${frame}${dots}</svg>
+    <figcaption><b>Axis ${ax.toUpperCase()} / Oś ${ax.toUpperCase()}</b> · ${num(lo)}–${num(hi)} Hz · spread / rozrzut <span class="tag ${cls}">${num(sp)}%</span></figcaption></figure>`}
+
+// siatka stołu: mapa cieplna wysokości
+function siatka(m){
+  const R=m.points||[];if(!R.length)return"";const ny=R.length,nx=R[0].length,S=300,cw=(S-40)/nx,ch=(S-40)/ny;
+  const lo=m.min,hi=m.max,c=v=>{const t=hi>lo?(v-lo)/(hi-lo):.5;return `hsl(${Math.round(220-220*t)} 65% ${Math.round(55+10*Math.abs(t-.5))}%)`};
+  let cells="";R.forEach((r,j)=>r.forEach((v,i)=>{const x=20+i*cw,y=S-20-(j+1)*ch;
+    cells+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${c(v)}"/>`;
+    if(nx<=9)cells+=`<text x="${(x+cw/2).toFixed(1)}" y="${(y+ch/2+4).toFixed(1)}" text-anchor="middle" font-size="${nx>6?9:11}" fill="#16181b">${num(v,2)}</text>`}));
+  return `<svg viewBox="0 0 ${S} ${S}">${cells}<rect x="20" y="20" width="${S-40}" height="${S-40}" fill="none" stroke="#c9cdd2"/><text x="20" y="14" font-size="10" fill="#7a8088">REAR / TYŁ</text></svg>`}
+
+async function main(){
+  const out=document.getElementById("out");
+  let r,lista=[];
+  try{[r,lista]=await Promise.all([j("/revo/mechanika/"+encodeURIComponent(ID)),j("/revo/mechanika").then(x=>x.raporty).catch(()=>[])])}
+  catch(e){out.innerHTML=`<div class="err"><b>No machine mechanics report yet.</b><br>Run the machine test (TEST MASZYNY) – the report is made from the resonance map, bed mesh and MPC calibration.</div>`;return}
+  const sel=document.getElementById("lista");
+  sel.innerHTML=lista.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?" selected":""}>${esc(x.id)}</option>`).join("");
+  sel.onchange=()=>location.search="?id="+encodeURIComponent(sel.value);
+  const rez=r.rezonanse||{},ax=Object.keys(rez);
+  const shp=r.obecny_shaper||{};
+  let h=`<div class="page"><header><img src="logo.png" alt="revo3d"><div class="co"><b>${esc(r.maszyna?.id||"")}</b><br>${dt(r.data)}<br>${esc(r.id)}</div></header>
+  <h1>Machine mechanics report<small>Raport mechaniki maszyny – mierzony przy instalacji i przy każdym przeglądzie</small></h1>`;
+  if(ax.length){
+    h+=`<div class="sec"><h2>Resonance map <i>/ mapa rezonansów – najlepsza częstotliwość input shapera w punktach pola</i></h2>
+    <p class="lead">Each axis has its own natural frequency, and it changes across the build area: belts get shorter or longer as the head moves. Revo OS uses this map to tune vibration compensation to the head position.</p>
+    <div class="maps">${ax.map(a=>mapa(a,rez[a])).join("")}</div>
+    <table style="margin-top:10px"><tr><th>Point / punkt</th><th class="r">X, mm</th><th class="r">Y, mm</th>${ax.map(a=>`<th class="r">${a.toUpperCase()} peak / szczyt</th><th class="r">${a.toUpperCase()} shaper</th>`).join("")}</tr>
+    ${rez[ax[0]].punkty.map((p,k)=>`<tr><td>${k+1}</td><td class="r">${num(p.x)}</td><td class="r">${num(p.y)}</td>${ax.map(a=>{const q=rez[a].punkty[k]||{};return `<td class="r">${num(q.szczyt_hz)} Hz</td><td class="r">${esc((q.shaper?.typ||"").toUpperCase())} ${num(q.shaper?.hz)} Hz</td>`}).join("")}</tr>`).join("")}</table></div>`;
+  }
+  if(r.siatka){const m=r.siatka,cls=m.range>1?"bad":m.range>.5?"wa":"ok";
+    h+=`<div class="sec"><h2>Bed mesh <i>/ siatka stołu</i></h2><div class="maps"><figure style="margin:0">${siatka(m)}</figure>
+      <div class="two" style="grid-template-columns:1fr;align-content:start">${row("Flatness / płaskość",`<span class="tag ${cls}">${num(m.range,3)} mm</span>`)}${row("Lowest / najniżej",num(m.min,3)+" mm")}${row("Highest / najwyżej",num(m.max,3)+" mm")}${row("Points / punkty",(m.points[0]||[]).length+" × "+m.points.length)}</div></div></div>`}
+  if(r.mpc){const m=r.mpc;
+    h+=`<div class="sec"><h2>Nozzle heater model (MPC) <i>/ model grzania dyszy</i></h2><div class="two">${row("Block heat capacity",num(m.block_heat_capacity,2)+" J/K")}${row("Sensor responsiveness",num(m.sensor_responsiveness,3))}${row("Heat loss to air",num(m.ambient_transfer,3)+" W/K")}</div></div>`}
+  h+=`<div class="sec"><h2>Machine test <i>/ test maszyny</i></h2><div class="two">${row("Steps OK",`${r.test?.ok??"—"} / ${r.test?.total??"—"}`)}${row("Stopped",esc(r.test?.stopped||"—"))}</div></div>
+  <footer><span>[r]evo OS · ${esc(r.maszyna?.agent||"")}</span><span>Revotech · revo3d.pl</span></footer></div>`;
+  out.innerHTML=h}
+main()
+</script>
+</body>
+</html>
