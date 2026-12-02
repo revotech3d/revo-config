@@ -9,6 +9,15 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.8 (all machines)
+
+_2026-12-02_
+
+### Changes
+- **Resonance map 5×5 by default**: 25 points, closer to the edges (8% instead of 15%), where the belt frequency changes fastest – a denser grid for position-dependent input shaping. For periodic service set `variable_resonance_points: 9` (3×3). The full machine test takes about 1.5–2 h.
+- The mechanics report fits 25 points on the map.
+- **Resonances measured with the Cartographer accelerometer** (templates): the ADXL345 on the Cartographer board sits low, next to the nozzle, so it shows what the nozzle does; `[resonance_tester] accel_chip: adxl345 cartographer`. The EBB36 accelerometer stays for comparison – it is mounted vertically, so without an `axes_map` its Y reading is the vertical axis. Installed machines get this at service.
+
 ## Revo OS 1.6.7 (all machines)
 
 _2026-12-02_
