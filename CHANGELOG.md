@@ -9,6 +9,17 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.10 (Belt)
+
+_2026-12-04_
+
+### New
+- **Belt height check after every advance**: at the start of a print, after the bed mesh, the probe measures two points on the clean belt 15 mm behind the print. After every belt advance it measures them again and scans the mesh under the print again, so a belt that rises behind the print after the advance is corrected point by point. A change larger than `variable_belt_zcheck_max` (0.5 mm) pauses the print with REVO-0104 (belt lifted by a stiff part, creased or slack). The console shows the change after every advance. Off: `variable_belt_zcheck: False` in `_REVO_CFG`.
+
+### Changes
+- **Mainsail: larger current print panel**: bigger values (time, layer, estimates), a thicker progress bar and a larger progress ring, readable from a distance.
+- **Revo Panel in [r]evo Slicer no longer shows “No connection”** after the slicer window was in the background: when the page's timers were paused (macOS App Nap) the panel refreshes at once instead of reporting a lost connection.
+
 ## Revo OS 1.6.9 (all machines)
 
 _2026-12-02_
