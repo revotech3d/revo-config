@@ -21,3 +21,11 @@
   content: "Logowanie do panelu administratora jest zgłaszane do producenta. Dostęp bez autoryzacji producenta skutkuje utratą gwarancji oraz dostępu do obsługi serwisowej, zgodnie z warunkami gwarancji.";
   display: block; margin-top: 14px; padding: 10px 12px; border-left: 3px solid var(--revo-accent);
   background: rgba(217,220,224,0.06); color: var(--revo-text); font-size: 13px; line-height: 1.45; }
+
+/* Panel postępu bieżącego druku: większe liczby, czytelne z odległości od maszyny */
+.status-panel .row.text-center strong { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--revo-muted); font-weight: 500; }
+.status-panel .row.text-center span.text-no-wrap { display: inline-block; margin-top: 4px; font-size: 1.6rem; line-height: 1.2; font-weight: 500; color: var(--revo-text); }
+.status-panel .row.text-center { padding-top: 16px !important; padding-bottom: 12px !important; }
+.status-panel .v-progress-linear { height: 12px !important; border-radius: 6px; }
+.status-panel .v-toolbar .v-progress-circular { transform: scale(1.35); }
+@media (max-width: 600px) { .status-panel .row.text-center span.text-no-wrap { font-size: 1.25rem; } }
