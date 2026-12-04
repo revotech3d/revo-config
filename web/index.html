@@ -634,7 +634,7 @@ const zrodlo=m=>{const n=(m&&m.slicer||"").toLowerCase();return n==="revoslicer"
 // gdy na maszynie jest nowa wersja panelu (np. po aktualizacji / restarcie maszyny).
 // Karta w tle: zegar w osobnym wątku (niżej) dalej sprawdza maszynę. Powrót do karty, wybudzenie komputera,
 // powrót sieci: od razu nowe zapytanie i 10 s cierpliwości, zanim pasek się pokaże (sieć po uśpieniu wstaje kilka sekund).
-let LAST_OK=Date.now(),CONN_DOWN=false,GRACE=0,PANEL_VER=null;
+let LAST_OK=Date.now(),LAST_TICK=Date.now(),CONN_DOWN=false,GRACE=0,PANEL_VER=null;
 const panelVer=()=>fetch("index.html",{method:"HEAD",cache:"no-store",signal:AbortSignal.timeout(5000)}).then(r=>r.headers.get("etag")||r.headers.get("last-modified")||"").catch(()=>null);
 panelVer().then(v=>PANEL_VER=v);
 function refreshAll(){try{tick();tickPrompt();tickQueue();quick();if(!$("t-pliki").classList.contains("hide"))loadFiles()}catch(e){}}
@@ -642,6 +642,8 @@ function wake(){GRACE=Date.now()+10000;LAST_OK=Math.max(LAST_OK,Date.now()-1000)
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
 ["pageshow","online","focus","resume"].forEach(ev=>(ev==="resume"?document:window).addEventListener(ev,wake));
 async function connCheck(){if(typeof SES==="undefined"||!SES){LAST_OK=Date.now();return}
+  // zegary strony stały (okno slicera w tle, macOS App Nap): nie było zapytań, więc to nie jest brak połączenia
+  if(Date.now()-LAST_TICK>4000){wake();tick();return}
   const down=Date.now()-LAST_OK>8000&&Date.now()>GRACE,b=$("connbar");if(!b)return;
   if(down&&!CONN_DOWN){CONN_DOWN=true;b.textContent=tr("Brak połączenia z maszyną – łączę ponownie…");b.classList.remove("hide")}
   else if(!down&&CONN_DOWN){CONN_DOWN=false;const v=await panelVer();
@@ -696,7 +698,7 @@ async function thumbFor(file){
     meta[file]=t?"/server/files/gcodes/"+enc(dir+t.relative_path):""}catch(e){}
   return meta[file];
 }
-async function tick(){
+async function tick(){LAST_TICK=Date.now();
   let state="offline",progress=0;
   try{
     const ch=encodeURIComponent(cfg.chamber),lp=cfg.light_pin?"&"+encodeURIComponent("output_pin "+cfg.light_pin):"";
@@ -1149,7 +1151,7 @@ function sndRemind(){if(!$("promptdlg").open){if(RING.length)ringStop();SND_KIND
 // więc stan maszyny, okna i dźwięki przychodzą od razu także wtedy, gdy panel jest w innej karcie
 let WK_N=0;
 try{const wk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"],{type:"text/javascript"})));
-  wk.onmessage=()=>{blinkStep();sndRemind();if(WK_N++%2)return;if(!document.hidden||typeof SES==="undefined"||!SES)return;tick();tickPrompt();connCheck()}}catch(e){setInterval(blinkStep,1000);setInterval(sndRemind,2000)}
+  wk.onmessage=()=>{blinkStep();sndRemind();if(WK_N++%2)return;if(typeof SES==="undefined"||!SES)return;if(document.hidden||Date.now()-LAST_TICK>3000){tick();tickPrompt();connCheck()}}}catch(e){setInterval(blinkStep,1000);setInterval(sndRemind,2000)}
 // TA-DAAM po skończonym druku: tryb Belt i ile sztuk / stołów / metrów (stan makra FLAT_BELT zostaje do następnego druku)
 let LAST_FB=null;
 function tada(f){const fb=LAST_FB||{},mode=fb.mode,done=+fb.done||0,[one,many]=SB_UNIT[fb.unit]||SB_UNIT.segment;
