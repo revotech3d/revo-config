@@ -32,6 +32,17 @@
    "wzorzec": "Belt module is off"
   },
   {
+   "kod": "REVO-0104",
+   "kategoria": "Plik i slicer",
+   "tytul_en": "Belt height changed after the advance",
+   "tytul_pl": "Wysokość pasa zmieniła się po wysuwie",
+   "przyczyna_pl": "po wysuwie pasa sonda zmierzyła za wydrukiem wysokość różną od startowej o więcej niż limit: pas uniesiony przez sztywny wydruk, zagięty albo luźny",
+   "przyczyna_en": "after the belt advance the probe measured the belt behind the print more than the limit away from its height at the start: the belt is lifted by a stiff part, creased or slack",
+   "rozwiazanie_pl": "Sprawdź pas i wysunięty wydruk (podeprzyj go albo odetnij), naciąg pasa. Wznów druk, gdy pas leży płasko.",
+   "rozwiazanie_en": "Check the belt and the part that came out (support it or cut it off) and the belt tension. Resume when the belt lies flat.",
+   "wzorzec": "Belt height changed"
+  },
+  {
    "kod": "REVO-0201",
    "kategoria": "Filament",
    "tytul_en": "Filament may run out",
