@@ -9,6 +9,20 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.11 (all machines)
+
+_2026-12-05_
+
+### New
+- **Spool description in Revo Panel**: manufacturer, batch, production date, roll number and notes for the spool on the machine. The description goes into every print report; with an NFC tag it follows the spool to another machine.
+- **[r]evo Mission → Quality**: defective parts from part removal grouped by spool, batch and preset, against the same material on the machine. A clearly worse spool, batch or preset is flagged, with a better preset when there is one. The manager can approve the better preset; [r]evo Slicer then offers it, and Quality shows the defect rate before and after the change.
+- **Witness bar result**: the print report has a WITNESS BAR RESULT button. The breaking force goes into the report and its checksum, with the strength in MPa.
+- **Batch passport in the order report**: for every print the preset, layer height, filament with batch and roll, and the witness bar result.
+- **[r]evo Desk**: support for the e-paper desk module (fleet, print closest to the end, Mission queue with filament stock, alarm).
+
+### Update
+- Needs agent 1.9.56, which installs with this update.
+
 ## Revo OS 1.6.10 (Belt)
 
 _2026-12-04_
