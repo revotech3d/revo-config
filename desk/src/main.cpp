@@ -308,9 +308,20 @@ static void screen_mission(JsonObject mi, long now)
         text(800 - 28 - text_w(u8g2_font_helvR18_te, r), y, u8g2_font_helvR18_te, r);
         display.drawFastHLine(28, y + 16, 744, GxEPD_BLACK);
         y += 66;
-        if (y > 400) break;
+        if (y > 340) break;
     }
     if (y == 112) text(28, y, u8g2_font_helvR18_te, "Kolejka pusta.");
+    // stan filamentu z magazynu szpul NFC: najmniej na początku, poniżej 500 g dopisek „zamów”
+    String fil;
+    for (JsonObject f : mi["filament"].as<JsonArray>()) {
+        const int g = f["g"] | 0;
+        String    e = String((const char *) (f["material"] | "")) + " " + (const char *) (f["kolor"] | "") + " " +
+                   (g >= 1000 ? String(g / 1000.0f, 1) + " kg" : String(g) + " g") + (g < 500 ? " zamów" : "");
+        e.trim();
+        if (text_w(u8g2_font_helvR14_te, "filament: " + fil + "  ·  " + e) > 744) break;
+        fil += (fil.length() ? "  ·  " : "") + e;
+    }
+    if (fil.length()) text(28, 420, u8g2_font_helvR14_te, "filament: " + fil);
     if (po) text(28, 455, u8g2_font_helvB14_te, String(po) + " po terminie");
     text(800 - 28 - text_w(u8g2_font_helvR12_te, hhmm(now)), 455, u8g2_font_helvR12_te, hhmm(now));
 }
