@@ -353,7 +353,24 @@
 "•••••••• saved": "•••••••• uloženo",
 "Test e-mail sent": "Testovací e-mail odeslán",
 "Test sent": "Test odeslán",
-"Sign in": "Přihlásit se"
+"Sign in": "Přihlásit se",
+"Quality": "Kvalita",
+"WHAT SPOILS PRINTS": "CO KAZÍ TISKY",
+"Refresh": "Obnovit",
+"Defective parts from part removal, grouped by spool, batch and preset, against the same material on this machine. A group is flagged when it is clearly worse: usually a faulty spool or batch.": "Vadné díly z odebrání, seskupené podle cívky, šarže a presetu, ve srovnání se stejným materiálem na tomto stroji. Skupina se nahlásí, když je výrazně horší: obvykle vadná cívka nebo šarže.",
+"Spool": "Cívka",
+"Batch": "Šarže",
+"Preset": "Preset",
+"Group": "Skupina",
+"What": "Co",
+"Prints": "Tisky",
+"Defective": "Vadné",
+"Material average": "Průměr materiálu",
+"Reasons": "Důvody",
+"Prints with part removal": "Tisky s odebráním",
+"Without a spool description": "Bez popisu cívky",
+"Better preset": "Lepší preset",
+"Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "Nic nevybočuje. Popisujte každou novou cívku (šarže, datum výroby, číslo role) v Revo Panelu, aby se tu vadná ukázala."
 },
 "re": [
 [

@@ -353,7 +353,24 @@
 "•••••••• saved": "•••••••• guardada",
 "Test e-mail sent": "Correo de prueba enviado",
 "Test sent": "Prueba enviada",
-"Sign in": "Iniciar sesión"
+"Sign in": "Iniciar sesión",
+"Quality": "Calidad",
+"WHAT SPOILS PRINTS": "QUÉ ESTROPEA LAS IMPRESIONES",
+"Refresh": "Actualizar",
+"Defective parts from part removal, grouped by spool, batch and preset, against the same material on this machine. A group is flagged when it is clearly worse: usually a faulty spool or batch.": "Piezas defectuosas de la retirada, agrupadas por bobina, lote y preajuste, frente al mismo material en esta máquina. Un grupo se señala cuando es claramente peor: normalmente una bobina o un lote defectuoso.",
+"Spool": "Bobina",
+"Batch": "Lote",
+"Preset": "Preajuste",
+"Group": "Grupo",
+"What": "Qué",
+"Prints": "Impresiones",
+"Defective": "Defectuosas",
+"Material average": "Media del material",
+"Reasons": "Motivos",
+"Prints with part removal": "Impresiones con retirada",
+"Without a spool description": "Sin descripción de bobina",
+"Better preset": "Mejor preajuste",
+"Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "No destaca nada. Describe cada bobina nueva (lote, fecha de fabricación, número de rollo) en Revo Panel para que una defectuosa aparezca aquí."
 },
 "re": [
 [

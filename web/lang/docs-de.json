@@ -353,7 +353,24 @@
 "•••••••• saved": "•••••••• gespeichert",
 "Test e-mail sent": "Test-E-Mail gesendet",
 "Test sent": "Test gesendet",
-"Sign in": "Anmelden"
+"Sign in": "Anmelden",
+"Quality": "Qualität",
+"WHAT SPOILS PRINTS": "WAS DRUCKE VERDIRBT",
+"Refresh": "Aktualisieren",
+"Defective parts from part removal, grouped by spool, batch and preset, against the same material on this machine. A group is flagged when it is clearly worse: usually a faulty spool or batch.": "Fehlerhafte Teile aus der Teileentnahme, nach Spule, Charge und Preset gruppiert, im Vergleich zum gleichen Material auf dieser Maschine. Eine Gruppe wird gemeldet, wenn sie deutlich schlechter ist: meist eine fehlerhafte Spule oder Charge.",
+"Spool": "Spule",
+"Batch": "Charge",
+"Preset": "Preset",
+"Group": "Gruppe",
+"What": "Was",
+"Prints": "Drucke",
+"Defective": "Fehlerhaft",
+"Material average": "Materialdurchschnitt",
+"Reasons": "Gründe",
+"Prints with part removal": "Drucke mit Teileentnahme",
+"Without a spool description": "Ohne Spulenbeschreibung",
+"Better preset": "Besseres Preset",
+"Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "Nichts fällt auf. Beschreibe jede neue Spule (Charge, Herstellungsdatum, Rollennummer) im Revo Panel, dann erscheint eine fehlerhafte hier."
 },
 "re": [
 [

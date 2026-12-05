@@ -145,7 +145,24 @@
 "•••••••• saved": "•••••••• zapisane",
 "Test e-mail sent": "Testowy e-mail wysłany",
 "Test sent": "Test wysłany",
-"Sign in": "Zaloguj się"
+"Sign in": "Zaloguj się",
+"Quality": "Jakość",
+"WHAT SPOILS PRINTS": "CO PSUJE WYDRUKI",
+"Refresh": "Odśwież",
+"Defective parts from part removal, grouped by spool, batch and preset, against the same material on this machine. A group is flagged when it is clearly worse: usually a faulty spool or batch.": "Wadliwe części z odbioru, zestawione po szpuli, partii i presecie, na tle tego samego materiału na tej maszynie. Grupa jest zgłaszana, gdy jest wyraźnie gorsza: zwykle to wadliwa szpula albo partia.",
+"Spool": "Szpula",
+"Batch": "Partia",
+"Preset": "Preset",
+"Group": "Grupa",
+"What": "Co",
+"Prints": "Wydruki",
+"Defective": "Wadliwe",
+"Material average": "Średnia materiału",
+"Reasons": "Powody",
+"Prints with part removal": "Wydruki z odbiorem",
+"Without a spool description": "Bez opisu szpuli",
+"Better preset": "Lepszy preset",
+"Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "Nic nie odstaje. Opisuj każdą nową szpulę (partia, data produkcji, numer rolki) w Revo Panel, a wadliwa pokaże się tutaj."
 },
 "re": [
 [

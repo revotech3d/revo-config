@@ -55,7 +55,7 @@ textarea{resize:vertical;min-height:60px}
 <main>
 <header><h1>[R]EVO MISSION<small>PRODUCTION · ORDERS · QUEUE</small></h1><a class="btn" href="./">← REVO PANEL</a></header>
 <div class="note" id="note"><span id="notetx">No shift handover note.</span><button class="sm" id="noteed">Shift note</button></div>
-<div class="tabs"><button data-t="zl" class="on">Orders</button><button data-t="kol">Queue</button><button data-t="kl">Clients</button><button data-t="sk">Shops</button></div>
+<div class="tabs"><button data-t="zl" class="on">Orders</button><button data-t="kol">Queue</button><button data-t="kl">Clients</button><button data-t="sk">Shops</button><button data-t="jk">Quality</button></div>
 
 <section id="v-zl">
   <div class="win" id="zledit" hidden></div>
@@ -74,6 +74,11 @@ textarea{resize:vertical;min-height:60px}
 <section id="v-kl" class="hide">
   <div class="win" id="kledit" hidden></div>
   <div class="win"><div class="wt"><span><i>■</i> CLIENTS</span><button class="p sm" id="klnew">+ New client</button></div><div id="kllist"></div></div>
+</section>
+<section id="v-jk" class="hide">
+  <div class="win"><div class="wt"><span><i>■</i> WHAT SPOILS PRINTS</span><button class="sm" id="jkref">Refresh</button></div>
+    <p class="dim" style="margin:0 0 10px">Defective parts from part removal, grouped by spool, batch and preset, against the same material on this machine. A group is flagged when it is clearly worse: usually a faulty spool or batch.</p>
+    <div id="jklist"></div></div>
 </section>
 <section id="v-sk" class="hide">
   <div class="win"><div class="wt"><span><i>■</i> BASE.COM (BASELINKER) · ALLEGRO · WOOCOMMERCE · SHOPIFY</span><span id="skerr" class="mono" style="color:var(--err)"></span></div>
@@ -223,7 +228,18 @@ $("skform").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b={base_st
 $("skget").onclick=async()=>{try{const r=await j("/revo/sklepy/pobierz",{});toast(r.nowe+" new orders");load()}catch(e){toast(e.message)}};
 $("sktest").onclick=async()=>{try{await j("/revo/sklepy/test",{});toast("Test sent")}catch(e){toast(e.message)}};
 
-function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="sk"){loadSk();loadPo()}["zl","kol","kl","sk"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==t));try{localStorage.setItem("revo_mission_tab",t)}catch(e){}}
+// ---------- jakość: co psuje wydruki ----------
+const JK_R={szpula:"Spool",partia:"Batch",preset:"Preset"};
+async function loadJk(){let d;try{d=await j("/revo/sesja/diagnoza")}catch(e){$("jklist").textContent=e.message;return}
+  const pct=x=>Math.round(x*100)+"%",Z=d.zgloszenia||[];
+  const mats=Object.entries(d.materialy||{}).map(([m,v])=>`${esc(m)} ${pct(v.odsetek)}`).join(" · ");
+  $("jklist").innerHTML=`<div class="mono dim" style="margin-bottom:10px"><span>Prints with part removal</span>: ${d.wydruki}${mats?` · <span>Defective</span>: ${mats}`:""}${d.bez_opisu_szpuli?` · <span>Without a spool description</span>: ${d.bez_opisu_szpuli}`:""}</div>`+
+   (Z.length?`<table><thead><tr><th>Group</th><th>What</th><th>Prints</th><th>Defective</th><th>Material average</th><th class="hm">Reasons</th></tr></thead><tbody>${Z.map(z=>`<tr><td><span class="st">${JK_R[z.rodzaj]||z.rodzaj}</span></td>
+     <td>${esc(z.opis)}${z.lepszy_preset?`<div class="dim"><span>Better preset</span>: ${esc(z.lepszy_preset.preset)} · ${pct(z.lepszy_preset.odsetek)}</div>`:""}<div class="mono dim">${esc((z.od||"").slice(0,10))} – ${esc((z.do||"").slice(0,10))}</div></td>
+     <td class="mono">${z.wydruki}</td><td class="mono" style="color:var(--err)">${z.wadliwe} · ${pct(z.odsetek)}</td><td class="mono dim">${pct(z.tlo)}</td><td class="hm">${esc((z.powody||[]).join(", "))}</td></tr>`).join("")}</tbody></table>`
+    :`<p>Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.</p>`)}
+$("jkref").onclick=loadJk;
+function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="sk"){loadSk();loadPo()}if(t==="jk")loadJk();["zl","kol","kl","sk","jk"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==t));try{localStorage.setItem("revo_mission_tab",t)}catch(e){}}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 try{const t=localStorage.getItem("revo_mission_tab");if(t)tab(t)}catch(e){}
 load().then(()=>{const h=decodeURIComponent(location.hash.slice(1));const z=h&&D.zlecenia.find(x=>x.numer===h||x.id===h);if(z){tab("zl");editZ(z)}});setInterval(()=>{if(document.visibilityState==="visible"&&$("zledit").hidden&&$("kledit").hidden)load()},20000);

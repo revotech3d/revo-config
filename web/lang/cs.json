@@ -970,7 +970,15 @@
 "Wznawiam druk…": "Obnovuji tisk…",
 "Zapisano dane firmy": "Údaje firmy uloženy",
 "Oświetlenie: włączone": "Osvětlení: zap",
-"Oświetlenie: wyłączone": "Osvětlení: vyp"
+"Oświetlenie: wyłączone": "Osvětlení: vyp",
+"SPOOL DESCRIPTION": "POPIS CÍVKY",
+"Saved with every print from this spool. Mission → Quality shows when one spool or batch gives more defective parts than the rest.": "Ukládá se ke každému tisku z této cívky. Mission → Kvalita ukáže, když jedna cívka nebo šarže dává víc vadných dílů než ostatní.",
+"Manufacturer": "Výrobce",
+"Batch / lot": "Šarže",
+"Production date": "Datum výroby",
+"Roll number": "Číslo role",
+"Notes": "Poznámky",
+"No spool description: batch, production date and roll number help find faulty spools.": "Chybí popis cívky: šarže, datum výroby a číslo role pomáhají najít vadné cívky."
 },
 "re": [
 [

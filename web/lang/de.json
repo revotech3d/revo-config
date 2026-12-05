@@ -970,7 +970,15 @@
 "Wznawiam druk…": "Druck wird fortgesetzt…",
 "Zapisano dane firmy": "Firmendaten gespeichert",
 "Oświetlenie: włączone": "Licht: an",
-"Oświetlenie: wyłączone": "Licht: aus"
+"Oświetlenie: wyłączone": "Licht: aus",
+"SPOOL DESCRIPTION": "SPULENBESCHREIBUNG",
+"Saved with every print from this spool. Mission → Quality shows when one spool or batch gives more defective parts than the rest.": "Wird bei jedem Druck von dieser Spule gespeichert. Mission → Qualität zeigt, wenn eine Spule oder Charge mehr fehlerhafte Teile liefert als der Rest.",
+"Manufacturer": "Hersteller",
+"Batch / lot": "Charge",
+"Production date": "Herstellungsdatum",
+"Roll number": "Rollennummer",
+"Notes": "Notizen",
+"No spool description: batch, production date and roll number help find faulty spools.": "Keine Spulenbeschreibung: Charge, Herstellungsdatum und Rollennummer helfen, fehlerhafte Spulen zu finden."
 },
 "re": [
 [

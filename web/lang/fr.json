@@ -970,7 +970,15 @@
 "Wznawiam druk…": "Reprise de l'impression…",
 "Zapisano dane firmy": "Coordonnées de l'entreprise enregistrées",
 "Oświetlenie: włączone": "Éclairage : activé",
-"Oświetlenie: wyłączone": "Éclairage : désactivé"
+"Oświetlenie: wyłączone": "Éclairage : désactivé",
+"SPOOL DESCRIPTION": "DESCRIPTION DE LA BOBINE",
+"Saved with every print from this spool. Mission → Quality shows when one spool or batch gives more defective parts than the rest.": "Enregistré avec chaque impression de cette bobine. Mission → Qualité montre quand une bobine ou un lot donne plus de pièces défectueuses que le reste.",
+"Manufacturer": "Fabricant",
+"Batch / lot": "Lot",
+"Production date": "Date de fabrication",
+"Roll number": "Numéro de bobine",
+"Notes": "Remarques",
+"No spool description: batch, production date and roll number help find faulty spools.": "Pas de description de bobine : le lot, la date de fabrication et le numéro de bobine aident à trouver les bobines défectueuses."
 },
 "re": [
 [

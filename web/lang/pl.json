@@ -204,7 +204,15 @@
 "CHAMBER": "KOMORA",
 "FILAMENT": "FILAMENT",
 "PASSIVE": "PASYWNA",
-"OK": "OK"
+"OK": "OK",
+"SPOOL DESCRIPTION": "OPIS SZPULI",
+"Saved with every print from this spool. Mission → Quality shows when one spool or batch gives more defective parts than the rest.": "Zapisuje się przy każdym wydruku z tej szpuli. Mission → Jakość pokaże, gdy jedna szpula albo partia daje więcej wadliwych części niż reszta.",
+"Manufacturer": "Producent",
+"Batch / lot": "Partia",
+"Production date": "Data produkcji",
+"Roll number": "Numer rolki",
+"Notes": "Uwagi",
+"No spool description: batch, production date and roll number help find faulty spools.": "Brak opisu szpuli: partia, data produkcji i numer rolki pomagają znaleźć wadliwe szpule."
 },
 "re": []
 }
