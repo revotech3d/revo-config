@@ -710,7 +710,7 @@ async function tick(){LAST_TICK=Date.now();
     $("fn").textContent=nozzle?"Ø"+String(nozzle).split(" ")[0]:"–";$("fnt").textContent=nozzle?String(nozzle).split(" ")[1]||"":"";
     const ps=s.print_stats.state;progress=s.virtual_sdcard.progress||0;
     const heating=ps==="printing"&&[s.extruder,s.heater_bed].some(h=>h&&h.target>0&&h.temperature<h.target-5);
-    const kh=(s["gcode_macro _REVO_KALIB"]||{}).co||"",kal=kh&&(s[kh]?.target||0)>0;
+    const kh=(s["gcode_macro _REVO_KALIB"]||{}).co||"",kal=kh==="silniki"||(kh&&(s[kh]?.target||0)>0);
     LABEL.kalibracja=kh==="extruder"?"KALIBRACJA DYSZY":BELT?"KALIBRACJA PASA":"KALIBRACJA STOŁU";
     // poza drukiem: maszyna wykonuje polecenia (test maszyny, pomiar rezonansów, siatka, bazowanie…) – pulpit mówi co
     const tf=(s["gcode_macro _REVO_TEST"]||{}).faza||"",testOn=["run","ask","reason","repeat"].includes(tf),busy=!["printing","paused"].includes(ps)&&s.idle_timeout?.state==="Printing";
