@@ -370,7 +370,14 @@
 "Prints with part removal": "Impresiones con retirada",
 "Without a spool description": "Sin descripción de bobina",
 "Better preset": "Mejor preajuste",
-"Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "No destaca nada. Describe cada bobina nueva (lote, fecha de fabricación, número de rollo) en Revo Panel para que una defectuosa aparezca aquí."
+"Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "No destaca nada. Describe cada bobina nueva (lote, fecha de fabricación, número de rollo) en Revo Panel para que una defectuosa aparezca aquí.",
+"Próbka świadek": "Probeta testigo",
+"/ witness bar · ISO 527-2 1BA, drukowana z serią": "/ ISO 527-2 1BA, impresa con la serie",
+"Siła zerwania / Breaking force": "Fuerza de rotura",
+"Wytrzymałość / Strength": "Resistencia",
+"Przekrój / Cross-section": "Sección",
+"Uwagi / Notes": "Notas",
+"WITNESS BAR RESULT": "RESULTADO DE LA PROBETA"
 },
 "re": [
 [

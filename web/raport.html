@@ -73,7 +73,7 @@ footer{margin-top:8mm;font-size:10px;color:var(--dim);display:flex;justify-conte
 </style>
 </head>
 <body>
-<div class="bar"><button class="p" onclick="print()">PRINT / SAVE PDF</button><button id="other"></button><button id="serwis">SEND TO REVOTECH SERVICE</button><button onclick="history.length>1?history.back():close()">BACK</button></div>
+<div class="bar"><button class="p" onclick="print()">PRINT / SAVE PDF</button><button id="other"></button><button id="serwis">SEND TO REVOTECH SERVICE</button><button id="proba">WITNESS BAR RESULT</button><button onclick="history.length>1?history.back():close()">BACK</button></div>
 <div id="out"></div>
 <script src="i18n.js" data-docs></script>
 <script src="vendor/qrcode.js"></script>
@@ -137,6 +137,7 @@ function render(r,f,st){const g=r.gcode||{},k=r.koniec||{},o=r.odbior,m=r.maszyn
   ${Object.keys(r.ustawienia||{}).length?ustaw(r.ustawienia):""}
   <h2>Filament i temperatury <i>/ filament and temperatures</i></h2><div class="two">${row("Typ / Type",esc(g.filament_type||"—"))}${row("Profil / Profile",esc(g.filament_name||"—"))}
     ${["dysza","stol","komora"].map(n=>{const t=(r.temperatury||{})[n];return t&&t.srednia!=null?row({dysza:"Dysza / Nozzle",stol:"Stół / Bed",komora:"Komora / Chamber"}[n],(t.zadana?num(t.zadana,0)+"°C · ":"")+`${num(t.min)}–${num(t.max)}°C`):""}).join("")}</div>`;
+  if(r.proba)h+=`<h2>Próbka świadek <i>/ witness bar · ISO 527-2 1BA, drukowana z serią</i></h2><div class="two">${row("Siła zerwania / Breaking force",num(r.proba.sila_n,0)+" N")}${row("Wytrzymałość / Strength",num(r.proba.mpa,1)+" MPa")}${row("Przekrój / Cross-section",num(r.proba.przekroj_mm2,1)+" mm²")}${r.proba.uwagi?row("Uwagi / Notes",esc(r.proba.uwagi)):""}</div>`;
   if(FULL){const P=r.przerwy||[],zf=P.filter(p=>p.powod==="filament"),zp=P.filter(p=>p.powod!=="filament");
     if(r.zdjecia&&(r.zdjecia.pierwsza||r.zdjecia.koniec))h+=`<h2>Zdjęcia z kamery <i>/ camera snapshots</i></h2><div class="photos">${r.zdjecia.pierwsza?`<figure><img src="/revo/zdjecie/${encodeURIComponent(r.zdjecia.pierwsza)}" alt=""><figcaption><b>Pierwsza warstwa</b> · first layer</figcaption></figure>`:""}${r.zdjecia.koniec?`<figure><img src="/revo/zdjecie/${encodeURIComponent(r.zdjecia.koniec)}" alt=""><figcaption><b>Koniec druku</b> · ${dt(k.at)}</figcaption></figure>`:""}</div>`;
     h+=`<h2>Przerwy i dostęp do komory <i>/ interruptions and chamber access</i></h2><div class="grid" style="margin-top:4px">
@@ -171,6 +172,9 @@ function sekcje(pg){let sec=null;for(const el of [...pg.children]){if(el.tagName
   document.getElementById("serwis").onclick=async()=>{const u=prompt("Send the full report to Revotech service (serwis@revo3d.pl). What should we look at?","");if(u===null)return;
     try{const r=await fetch("/revo/raporty/"+encodeURIComponent(ID)+"/serwis",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({uwagi:u})});
       alert(r.ok?"Sent. Revotech service will get the report with the next connection.":"Not sent: "+((await r.json().catch(()=>({}))).message||r.status))}catch(e){alert(e.message)}};
+  document.getElementById("proba").onclick=async()=>{const n=prompt("Force at which the witness bar broke, in newtons (bar 5 × 4 mm):","");if(n===null||!n.trim())return;
+    try{const r=await fetch("/revo/raporty/"+encodeURIComponent(ID)+"/proba",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({sila_n:parseFloat(n.replace(",","."))})});
+      const d=await r.json().catch(()=>({}));if(!r.ok){alert(d.message||r.status);return}location.reload()}catch(e){alert(e.message)}};
   other.textContent=FULL?"BASIC REPORT":"FULL REPORT";other.onclick=()=>{Q.set("typ",FULL?"odbiorca":"pelny");location.search=Q.toString()};
   try{const [r,f]=await Promise.all([j("/revo/raporty/"+encodeURIComponent(ID)),j("/revo/firma").catch(()=>({}))]);
     document.title=`${r.id} · ${FULL?"raport pełny":"raport dla odbiorcy"}`;out.innerHTML=render(r,f);sekcje(out.querySelector(".page"))}

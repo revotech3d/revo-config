@@ -207,7 +207,13 @@
 "Suma kontrolna SHA-256 / checksum": "SHA-256 checksum",
 "Kontrola / Inspection": "Inspection",
 "Raport wydruku · pełny": "Print report · full",
-"Raport wydruku · dla odbiorcy": "Print report · for the recipient"
+"Raport wydruku · dla odbiorcy": "Print report · for the recipient",
+"Próbka świadek": "Witness bar",
+"/ witness bar · ISO 527-2 1BA, drukowana z serią": "/ ISO 527-2 1BA, printed with the batch",
+"Siła zerwania / Breaking force": "Breaking force",
+"Wytrzymałość / Strength": "Strength",
+"Przekrój / Cross-section": "Cross-section",
+"Uwagi / Notes": "Notes"
 },
 "re": [
 [

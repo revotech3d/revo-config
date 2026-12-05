@@ -370,7 +370,14 @@
 "Prints with part removal": "Tisky s odebráním",
 "Without a spool description": "Bez popisu cívky",
 "Better preset": "Lepší preset",
-"Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "Nic nevybočuje. Popisujte každou novou cívku (šarže, datum výroby, číslo role) v Revo Panelu, aby se tu vadná ukázala."
+"Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "Nic nevybočuje. Popisujte každou novou cívku (šarže, datum výroby, číslo role) v Revo Panelu, aby se tu vadná ukázala.",
+"Próbka świadek": "Svědečný vzorek",
+"/ witness bar · ISO 527-2 1BA, drukowana z serią": "/ ISO 527-2 1BA, tištěný se sérií",
+"Siła zerwania / Breaking force": "Síla při přetržení",
+"Wytrzymałość / Strength": "Pevnost",
+"Przekrój / Cross-section": "Průřez",
+"Uwagi / Notes": "Poznámky",
+"WITNESS BAR RESULT": "VÝSLEDEK VZORKU"
 },
 "re": [
 [
