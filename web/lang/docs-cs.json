@@ -380,7 +380,16 @@
 "WITNESS BAR RESULT": "VÝSLEDEK VZORKU",
 "Warstwa": "Vrstva",
 "Filament": "Filament",
-"Proces i próby / process and witness bars": "Proces a svědečné vzorky"
+"Proces i próby / process and witness bars": "Proces a svědečné vzorky",
+"Change approved": "Změna schválena",
+"Approve the change": "Schválit změnu",
+"APPROVED PRESET CHANGES": "SCHVÁLENÉ ZMĚNY PRESETŮ",
+"From": "Z",
+"To": "Na",
+"Approved": "Schváleno",
+"Defective before": "Vadné před",
+"Defective after": "Vadné po",
+"The slicer shows an approved change when this material is selected, and switches the preset only when someone confirms it there.": "Slicer ukáže schválenou změnu, když je vybrán tento materiál, a preset přepne až po potvrzení."
 },
 "re": [
 [

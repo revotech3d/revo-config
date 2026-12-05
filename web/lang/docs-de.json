@@ -380,7 +380,16 @@
 "WITNESS BAR RESULT": "ERGEBNIS ZEUGENPROBE",
 "Warstwa": "Schicht",
 "Filament": "Filament",
-"Proces i próby / process and witness bars": "Prozess und Zeugenproben"
+"Proces i próby / process and witness bars": "Prozess und Zeugenproben",
+"Change approved": "Änderung freigegeben",
+"Approve the change": "Änderung freigeben",
+"APPROVED PRESET CHANGES": "FREIGEGEBENE PRESET-ÄNDERUNGEN",
+"From": "Von",
+"To": "Auf",
+"Approved": "Freigegeben",
+"Defective before": "Fehlerhaft vorher",
+"Defective after": "Fehlerhaft nachher",
+"The slicer shows an approved change when this material is selected, and switches the preset only when someone confirms it there.": "Der Slicer zeigt eine freigegebene Änderung, wenn dieses Material gewählt ist, und wechselt das Preset erst nach Bestätigung."
 },
 "re": [
 [

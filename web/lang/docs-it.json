@@ -380,7 +380,16 @@
 "WITNESS BAR RESULT": "RISULTATO DEL PROVINO",
 "Warstwa": "Strato",
 "Filament": "Filamento",
-"Proces i próby / process and witness bars": "Processo e provini testimone"
+"Proces i próby / process and witness bars": "Processo e provini testimone",
+"Change approved": "Modifica approvata",
+"Approve the change": "Approva la modifica",
+"APPROVED PRESET CHANGES": "MODIFICHE AI PRESET APPROVATE",
+"From": "Da",
+"To": "A",
+"Approved": "Approvato",
+"Defective before": "Difettosi prima",
+"Defective after": "Difettosi dopo",
+"The slicer shows an approved change when this material is selected, and switches the preset only when someone confirms it there.": "Lo slicer mostra una modifica approvata quando è scelto questo materiale e cambia il preset solo dopo conferma."
 },
 "re": [
 [

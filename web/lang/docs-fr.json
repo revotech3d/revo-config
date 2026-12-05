@@ -380,7 +380,16 @@
 "WITNESS BAR RESULT": "RÉSULTAT DE L'ÉPROUVETTE",
 "Warstwa": "Couche",
 "Filament": "Filament",
-"Proces i próby / process and witness bars": "Procédé et éprouvettes témoins"
+"Proces i próby / process and witness bars": "Procédé et éprouvettes témoins",
+"Change approved": "Changement approuvé",
+"Approve the change": "Approuver le changement",
+"APPROVED PRESET CHANGES": "CHANGEMENTS DE PRÉRÉGLAGE APPROUVÉS",
+"From": "De",
+"To": "Vers",
+"Approved": "Approuvé",
+"Defective before": "Défectueuses avant",
+"Defective after": "Défectueuses après",
+"The slicer shows an approved change when this material is selected, and switches the preset only when someone confirms it there.": "Le slicer affiche un changement approuvé quand ce matériau est choisi et ne change de préréglage qu'après confirmation."
 },
 "re": [
 [

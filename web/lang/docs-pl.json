@@ -163,7 +163,16 @@
 "Without a spool description": "Bez opisu szpuli",
 "Better preset": "Lepszy preset",
 "Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.": "Nic nie odstaje. Opisuj każdą nową szpulę (partia, data produkcji, numer rolki) w Revo Panel, a wadliwa pokaże się tutaj.",
-"WITNESS BAR RESULT": "WYNIK PRÓBKI ŚWIADKA"
+"WITNESS BAR RESULT": "WYNIK PRÓBKI ŚWIADKA",
+"Change approved": "Zmiana zatwierdzona",
+"Approve the change": "Zatwierdź zmianę",
+"APPROVED PRESET CHANGES": "ZATWIERDZONE ZMIANY PRESETÓW",
+"From": "Z",
+"To": "Na",
+"Approved": "Zatwierdzono",
+"Defective before": "Wadliwe przed",
+"Defective after": "Wadliwe po",
+"The slicer shows an approved change when this material is selected, and switches the preset only when someone confirms it there.": "Slicer pokazuje zatwierdzoną zmianę, gdy wybierzesz ten materiał, i zmienia preset dopiero po potwierdzeniu."
 },
 "re": [
 [
