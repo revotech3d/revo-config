@@ -9,6 +9,13 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.12 (all machines)
+**New**
+- Motor tuning: the accelerometer measures how evenly each XY motor turns and the driver settings are tuned for the smoothest motion (REVO_MOTION_TUNE, and a step in the machine test before the resonance map).
+
+**Update**
+- Security updates.
+
 ## Revo OS 1.6.11 (all machines)
 
 _2026-12-05_
