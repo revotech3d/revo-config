@@ -42,13 +42,15 @@ struct Machine {
 
 // ------------------------------------------------------------------ ustawienia i sieć
 
-static String cfg_hub, cfg_key;
+static String cfg_hub, cfg_key, cfg_sel, cfg_known;   // sel: wybrane drukarki po przecinku (puste = wszystkie), known: ostatnio widziane
 
 static void load_cfg()
 {
     prefs.begin("desk", true);
     cfg_hub = prefs.getString("hub", "");
     cfg_key = prefs.getString("key", "");
+    cfg_sel = prefs.getString("sel", "");
+    cfg_known = prefs.getString("known", "");
     prefs.end();
 }
 
@@ -57,6 +59,8 @@ static void save_cfg()
     prefs.begin("desk", false);
     prefs.putString("hub", cfg_hub);
     prefs.putString("key", cfg_key);
+    prefs.putString("sel", cfg_sel);
+    prefs.putString("known", cfg_known);
     prefs.end();
 }
 
@@ -97,6 +101,37 @@ static String find_hub()
     return first;
 }
 
+static bool in_list(const String &list, const String &name)
+{
+    return ("," + list + ",").indexOf("," + name + ",") >= 0;
+}
+
+static bool shown(const String &name)
+{
+    return cfg_sel.isEmpty() || in_list(cfg_sel, name);
+}
+
+// Pola wyboru drukarek widzianych przy ostatnim odczycie; skrypt przepisuje zaznaczenie do pola „sel”.
+static String select_html()
+{
+    if (cfg_known.isEmpty())
+        return "<p>Lista drukarek pojawi się po pierwszym połączeniu z hubem. Do tego czasu moduł pokazuje wszystkie.</p>";
+    String h = "<p><b>Które drukarki pokazywać</b> (nic nie zaznaczone = wszystkie)</p>";
+    int    from = 0;
+    while (from <= int(cfg_known.length())) {
+        int to = cfg_known.indexOf(',', from);
+        if (to < 0) to = cfg_known.length();
+        const String n = cfg_known.substring(from, to);
+        if (n.length())
+            h += "<label style='display:block;margin:6px 0'><input type='checkbox' class='dsel' value='" + n + "'" +
+                 (in_list(cfg_sel, n) ? " checked" : "") + " style='width:auto'> " + n + "</label>";
+        from = to + 1;
+    }
+    h += "<script>document.querySelectorAll('.dsel').forEach(c=>c.onchange=()=>{document.getElementById('sel').value="
+         "[...document.querySelectorAll('.dsel:checked')].map(x=>x.value).join(',')})</script>";
+    return h;
+}
+
 static void portal(bool force)
 {
     WiFiManager wm;
@@ -104,14 +139,21 @@ static void portal(bool force)
     WiFiManagerParameter p_key("key", "Klucz API (puste = pobierz z huba)", cfg_key.c_str(), 64);
     wm.addParameter(&p_hub);
     wm.addParameter(&p_key);
+    const String         sel_html = select_html();
+    WiFiManagerParameter p_list(sel_html.c_str());
+    WiFiManagerParameter p_sel("sel", "Wybrane (po przecinku)", cfg_sel.c_str(), 200);
+    wm.addParameter(&p_list);
+    wm.addParameter(&p_sel);
     wm.setTitle("[r]evo Desk");
     wm.setConfigPortalTimeout(300);
     char ap[24];
     snprintf(ap, sizeof ap, "revo-desk-%04X", uint16_t(ESP.getEfuseMac() & 0xFFFF));
     const bool ok = force ? wm.startConfigPortal(ap) : wm.autoConnect(ap);
-    if (force || String(p_hub.getValue()) != cfg_hub || String(p_key.getValue()) != cfg_key) {
+    if (force || String(p_hub.getValue()) != cfg_hub || String(p_key.getValue()) != cfg_key || String(p_sel.getValue()) != cfg_sel) {
         cfg_hub = p_hub.getValue();
         cfg_key = p_key.getValue();
+        cfg_sel = p_sel.getValue();
+        cfg_sel.replace(" ", "");
         save_cfg();
     }
     if (!ok)
@@ -385,10 +427,13 @@ void setup()
         timeval tv{now, 0};
         settimeofday(&tv, nullptr);
     }
+    String known;
     for (JsonObject m : doc["maszyny"].as<JsonArray>()) {
-        if (n >= 8) break;
+        const String id = (const char *) (m["machine_id"] | "");
+        known += (known.length() ? "," : "") + id;
+        if (n >= 8 || !shown(id)) continue;
         Machine &x = ms[n++];
-        x.name     = (const char *) (m["machine_id"] | "");
+        x.name     = id;
         x.state    = (const char *) (m["state"] | "");
         x.file     = (const char *) (m["plik"] | "");
         x.kod      = (const char *) (m["kod"] | "");
@@ -403,6 +448,11 @@ void setup()
         x.offline  = m["offline"] | false;
         x.own      = true;
         x.model    = (const char *) (m["model"] | "");
+    }
+
+    if (ok && known.length() && known != cfg_known) {   // nowa lista do wyboru w portalu
+        cfg_known = known;
+        save_cfg();
     }
 
     // wybór ekranu: alarm przejmuje, inaczej rotacja flota → najbliżej końca → Mission
@@ -428,6 +478,7 @@ void setup()
             if (!ok)
                 screen_message(cfg_hub.isEmpty() ? "SZUKAM HUBA" : "BRAK POŁĄCZENIA",
                                cfg_hub.isEmpty() ? "Nie znalazłem Revona w tej sieci." : "Hub " + cfg_hub + " nie odpowiada.");
+            else if (n == 0 && screen != 2) screen_message("BRAK DRUKAREK", cfg_sel.length() ? "Żadna z wybranych nie odpowiada. Zmień wybór: 2× reset." : "Hub nie zgłasza żadnej maszyny.");
             else if (screen == 9) screen_alarm(ms[alarm], now);
             else if (screen == 0) screen_fleet(ms, n, now);
             else if (screen == 1) screen_one(ms[soonest], now);

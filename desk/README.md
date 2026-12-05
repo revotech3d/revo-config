@@ -30,6 +30,8 @@ Mission → [r]evo Desk.
 
 Ponowna konfiguracja: dwa razy reset w ciągu 5 sekund.
 
+Wybór drukarek: w portalu konfiguracji jest lista drukarek widzianych przy ostatnim odczycie. Zaznacz te, które moduł ma pokazywać; bez zaznaczenia pokazuje wszystkie (do 8). Lista pojawia się po pierwszym połączeniu z hubem, więc przy nowym module zrób konfigurację, poczekaj na pierwszy odczyt i wejdź w portal drugi raz (2× reset).
+
 ## Działanie
 
 - Dane: `GET http://<hub>/revo/sesja/desk?k=<klucz>` (agent Revo OS 1.9.56+): maszyny farmy, bieżący wydruk, plan dnia.
