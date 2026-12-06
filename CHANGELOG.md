@@ -9,6 +9,10 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.14 (all machines)
+**Changes**
+- Saving a calibration tells you on the screen and in Revo Panel that the machine restarts, and confirms when it is back.
+
 ## Revo OS 1.6.13 (all machines)
 **Changes**
 - Motor calibration is shown on the machine screen and in Revo Panel while it runs.
