@@ -12,7 +12,7 @@ CFG = Path(__file__).resolve().parents[1] / "revo" / "revo.cfg"
 
 def load():
     cp = configparser.RawConfigParser(inline_comment_prefixes=("#", ";"), strict=False)
-    cp.read(CFG, encoding="utf-8")
+    cp.read([CFG, CFG.with_name("revo-live.cfg")], encoding="utf-8")
     env = jinja2.Environment("{%", "%}", "{", "}")
     macros, variables = {}, {}
     for sec in cp.sections():
@@ -834,3 +834,40 @@ def test_shaper_map_restored_after_start():
     assert out == ["SET_INPUT_SHAPER_MAP AXIS=X SIZE=3,3 MIN=52.6,52.6 MAX=298.3,298.3 FREQS=40,41,42,43,44,45,46,47,48"]
     p["gcode"] = {"commands": {}}   # starsze Kalico bez mapy
     assert lines(MACROS["_REVO_SHAPER_MAP"].render(printer=p, params={})) == []
+
+
+def live(**kw):
+    p = printer()
+    p["gcode_macro _REVO_LIVE"].update(kw)
+    p["toolhead"]["max_accel"] = 20000
+    p["configfile"]["settings"].update(extruder={"max_temp": 300}, heater_bed={"max_temp": 120})
+    p["print_stats"]["filename"] = "a.gcode"
+    return p
+
+
+def test_live_category_setting_kept_and_applied():
+    out = MACROS["REVO_LIVE"].render(printer=live(), params={"CAT": "infill", "KEY": "accel", "VALUE": "8000"}, rawparams="")
+    assert values(out, "cat") == [{"infill": {"accel": 8000.0}}]
+    p = live(cat={"infill": {"accel": 8000.0, "fan": 50.0}}, type="infill")
+    out = MACROS["SET_VELOCITY_LIMIT"].render(printer=p, params={"ACCEL": "3000"}, rawparams="")
+    assert "_REVO_SET_VELOCITY_LIMIT ACCEL=8000.0" in out
+    out = MACROS["M106"].render(printer=p, params={"S": "255"}, rawparams="S255")
+    assert "M106.1 S127" in lines(out)
+    out = MACROS["M106"].render(printer=live(type="infill"), params={"S": "255"}, rawparams="S255")
+    assert "M106.1 S255" in lines(out)
+
+
+def test_live_limits_and_reset():
+    with pytest.raises(Exception):
+        MACROS["REVO_LIVE"].render(printer=live(), params={"KEY": "nozzle", "VALUE": "400"}, rawparams="")
+    out = MACROS["REVO_LIVE"].render(printer=live(cat={"top": {"fan": 80.0}}), params={"CAT": "top", "RESET": "1"}, rawparams="")
+    assert values(out, "cat") == [{}]
+    out = MACROS["M104"].render(printer=live(glob={"nozzle": 225.0}), params={"S": "210"}, rawparams="S210")
+    assert "M104.1 S225.0" in out
+
+
+def test_live_pause_at_layer_and_new_print_resets():
+    out = MACROS["_REVO_LAYER"].render(printer=live(pause_layer=80, file="a.gcode"), params={"N": "80"}, rawparams="")
+    assert "PAUSE" in lines(out)
+    out = MACROS["_REVO_LAYER"].render(printer=live(file="old.gcode"), params={"N": "1"}, rawparams="")
+    assert "_REVO_LIVE_RESET" in out

@@ -279,7 +279,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 #w-schem.busy .ana,#w-schem.busy #co-fsw{display:none}.sjob{bottom:158px!important;top:auto;flex-direction:row!important;align-items:center;gap:18px!important;padding:16px 20px!important}
 .sjob .job{flex:1;min-width:0;gap:16px}.sjob .job img{width:76px;height:76px}.sjob .job>div{gap:6px!important}#jobname{font-size:21px}#jobpct{font-size:44px;line-height:1}.sjob #joblab{font-size:13px;letter-spacing:.2em;color:#5AA9E6}.sjob .prog{height:10px}.sjob .jkv{font-size:13px;gap:26px}.sjob .jkv b{font-size:19px}
 .sjob .row{flex:none;flex-direction:column;gap:6px}.lr{display:grid;grid-template-columns:1fr 70px 90px 70px;gap:8px;align-items:center}.lr span{font-family:var(--mono);font-size:12px;color:#9FB1BF;letter-spacing:.06em}.lr em{display:block;font-style:normal;color:#5E7586;font-size:11px}.lr b{font-family:var(--mono);font-weight:400;font-size:18px;color:#fff;text-align:right}.lr .btn{height:34px!important;flex:none}.lr .tctl{height:34px}
-.sspd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sspd.hide{display:none}.sspd span{font-family:var(--mono);font-size:12px;color:#9FB1BF;letter-spacing:.1em}.sspd .btn{height:34px!important;min-width:38px;padding:0 9px;font-size:13px!important;flex:none}.sspd b{font-family:var(--mono);font-weight:400;font-size:18px;min-width:56px;text-align:center;color:#fff}
+.slive{margin:8px 0;font-family:var(--mono);font-size:12px;color:#9FB1BF}.slive.hide{display:none}.slive summary{cursor:pointer;letter-spacing:.1em}.slive summary b{color:#5AA0FF;font-weight:400;margin-left:8px}.slive table{border-collapse:collapse;margin-top:8px;width:100%}.slive td,.slive th{padding:3px 4px;text-align:left;font-weight:400}.slive tr.now td:first-child{color:#5AA0FF}.slive input{width:70px;background:#0b0e12;border:1px solid #2b333d;color:#fff;font-family:var(--mono);font-size:12px;padding:4px}.slive .lvrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center}.slive .lvlog{margin-top:8px;color:#6c7a87;max-height:90px;overflow:auto}.sspd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sspd.hide{display:none}.sspd span{font-family:var(--mono);font-size:12px;color:#9FB1BF;letter-spacing:.1em}.sspd .btn{height:34px!important;min-width:38px;padding:0 9px;font-size:13px!important;flex:none}.sspd b{font-family:var(--mono);font-weight:400;font-size:18px;min-width:56px;text-align:center;color:#fff}
 .sbelt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sbsp{flex-basis:100%;font-family:var(--mono);font-size:12px;letter-spacing:1px;color:#9FB3C4}.sbsp.hide{display:none}.sbq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}.sbq.hide{display:none}.sbq .btn{height:36px!important;min-width:40px;padding:0 10px;font-size:14px!important;flex:none}.sbq .lab{margin-right:4px;white-space:nowrap}.sbq #sbqi.on{border-color:#5AA0FF;color:#5AA0FF}.sbq b{min-width:110px;margin:0 4px;text-align:center;white-space:nowrap;font-family:var(--mono);font-weight:400;font-size:18px;min-width:44px;text-align:center;color:#fff}.sbelt.hide{display:none}.sbm{background:#5AA9E6;color:#070B0F;font-family:var(--mono);font-size:14px;letter-spacing:.14em;padding:3px 10px}.sbelt b{font-family:var(--mono);font-weight:400;font-size:22px;color:#fff}.sbelt span:last-child{font-family:var(--mono);font-size:13px;color:#9FB1BF}
 .sjob .row .btn{flex:none!important;height:48px!important;min-width:150px;font-size:15px!important;letter-spacing:.14em}
 .jkv{white-space:nowrap;gap:12px!important}
@@ -351,6 +351,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
           <span id="jobname">No active job</span>
           <div class="sbelt hide" id="sbelt"><span class="sbm" id="sbm"></span><b id="sbc"></b><span id="sbs"></span><span class="sbsp hide" id="sbsp"></span><span class="sbq hide" id="sbq"><span class="lab din" id="sbql">PIECES TO PRINT</span><button type="button" class="btn g din" id="sbq-" title="One less">−</button><b id="sbqv">–</b><button type="button" class="btn g din" id="sbq+" title="One more">+</button><button type="button" class="btn g din" id="sbqi" title="Keep printing until you stop it">∞ NO LIMIT</button><button type="button" class="btn g din" id="sbqf">STOP AFTER THIS ONE</button></span></div>
           <div class="sspd hide" id="sspd"><span>SPEED</span><button type="button" class="btn g din" data-spd="-10">−</button><b id="spdv">100%</b><button type="button" class="btn g din" data-spd="10">+</button><button type="button" class="btn g din" data-spdset="100">100%</button><span style="margin-left:14px">FLOW</span><button type="button" class="btn g din" data-flw="-1">−</button><b id="flwv">100%</b><button type="button" class="btn g din" data-flw="1">+</button></div>
+          <details class="slive hide" id="slive"><summary class="din">UNTIL THE END OF THE PRINT <b id="lvnow"></b></summary><div id="lvbody"></div></details>
           <div class="prog"><i id="jobbar" style="width:0"></i></div><span class="sub" id="series" style="color:var(--warn)"></span>
           <div class="jkv"><span>REMAINING <b id="left">–</b></span><span>ELAPSED <b id="dur">–</b></span><span>LAYER <b id="layer">–</b></span></div></div></div>
         <div class="row"><button class="btn g din hide" id="b-pause">PAUSE</button><button class="btn din hide" id="b-resume">RESUME</button><button class="btn r din hide" id="b-cancel">CANCEL</button></div>
@@ -703,7 +704,7 @@ async function tick(){LAST_TICK=Date.now();
   let state="offline",progress=0;
   try{
     const ch=encodeURIComponent(cfg.chamber),lp=cfg.light_pin?"&"+encodeURIComponent("output_pin "+cfg.light_pin):"";
-    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&gcode_macro%20FLAT_BELT&gcode_macro%20_REVO_LIMIT&gcode_move=speed_factor,extrude_factor&display_status&idle_timeout&gcode_macro%20_REVO_TEST&${ch}${lp}${await fsQuery()}`)).result.status;
+    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&gcode_macro%20FLAT_BELT&gcode_macro%20_REVO_LIMIT&gcode_macro%20_REVO_LIVE&gcode_move=speed_factor,extrude_factor&display_status&idle_timeout&gcode_macro%20_REVO_TEST&${ch}${lp}${await fsQuery()}`)).result.status;
     drawLim(s.toolhead,s["gcode_macro _REVO_LIMIT"]);const pos=s.toolhead?.position||[],hm=s.toolhead?.homed_axes||"";["px","py","pz"].forEach((id,i)=>$(id).textContent=pos[i]!=null?pos[i].toFixed(2):"–");
     $("homed").textContent=hm?"Zbazowane osie: "+hm.toUpperCase().split("").join(", "):"Osie nie są zbazowane – najpierw BAZUJ.";
     $("fe").textContent=s.extruder?.temperature!=null?Math.round(s.extruder.temperature)+"°":"–";
@@ -727,7 +728,7 @@ async function tick(){LAST_TICK=Date.now();
     $("jobname").textContent=state==="praca"&&!kal?(LAST_INFO?tr("W toku")+": "+tr(LAST_INFO):tr("Maszyna pracuje – nie dotykaj"))+(testOn?" · "+tr("test maszyny"):""):f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";
     const bp=active?beltProg(s["gcode_macro FLAT_BELT"],s.print_stats,f):null;if(bp)progress=bp.p;
     $("jobpct").textContent=bp?bp.txt:f?Math.floor(progress*100)+"%":"";
-    $("jobbar").style.width=(progress*100)+"%";beltLive(s["gcode_macro FLAT_BELT"],active,s.print_stats);spdLive(s.gcode_move,active);
+    $("jobbar").style.width=(progress*100)+"%";beltLive(s["gcode_macro FLAT_BELT"],active,s.print_stats);spdLive(s.gcode_move,active);liveLive(s["gcode_macro _REVO_LIVE"],active);
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
     const est=meta[f+"#m"]?.estimated_time;$("left").textContent=active?(bp?bp.left:progress>0.02&&dur?fmt(dur/progress-dur):est?fmt(est-dur):"–"):"–";
     const inf=s.print_stats.info||{};$("layer").textContent=active&&inf.current_layer!=null?`${inf.current_layer} / ${inf.total_layer??"?"}`:"–";
@@ -892,6 +893,29 @@ function spdSend(){SPD.hold=Date.now()+3000;$("spdv").textContent=SPD.s+"%";$("f
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-spd],[data-spdset],[data-flw]");if(!t)return;
   if(t.dataset.spd||t.dataset.spdset){SPD.s=Math.max(10,Math.min(300,t.dataset.spdset?+t.dataset.spdset:SPD.s+ +t.dataset.spd));spdSend();gc("M220 S"+SPD.s).then(()=>toast("Print speed "+SPD.s+"%"))}
   else{SPD.f=Math.max(50,Math.min(150,SPD.f+ +t.dataset.flw));spdSend();gc("M221 S"+SPD.f).then(()=>toast("Flow "+SPD.f+"%"))}})
+
+// sterowanie do końca wydruku (revo-live.cfg): ustawienia na kategorię i globalne, pauza na warstwie, dziennik zmian
+const LV_CATS=[["outer","OUTER WALL"],["inner","INNER WALL"],["infill","INFILL"],["solid","SOLID"],["top","TOP"],["bridge","BRIDGE"],["overhang","OVERHANG"],["support","SUPPORT"]],
+  LV_KEYS=[["accel","ACCEL"],["fan","FAN %"],["speed","SPEED %"],["flow","FLOW %"]],
+  LV_GLOB=[["nozzle","NOZZLE °C"],["bed","BED °C"],["scv","CORNER mm/s"],["mcr","CRUISE RATIO"]];
+let LV={built:0,hold:0};
+function lvBuild(){$("lvbody").innerHTML=`<table><tr><th></th>${LV_KEYS.map(([,n])=>`<th>${n}</th>`).join("")}<th></th></tr>`+
+  LV_CATS.map(([c,n])=>`<tr id="lvr-${c}"><td>${n}</td>${LV_KEYS.map(([k])=>`<td><input data-lvc="${c}" data-lvk="${k}" inputmode="decimal" placeholder="slicer"></td>`).join("")}<td><button type="button" class="btn g din" data-lvreset="${c}">×</button></td></tr>`).join("")+`</table>`+
+  `<div class="lvrow">${LV_GLOB.map(([k,n])=>`<span>${n} <input data-lvc="" data-lvk="${k}" inputmode="decimal" placeholder="slicer"></span>`).join("")}</div>`+
+  `<div class="lvrow"><span>PAUSE AT LAYER <input id="lvpl" inputmode="numeric" placeholder="–"></span><button type="button" class="btn r din" data-lvreset="*">RESET ALL</button></div><div class="lvlog" id="lvlog"></div>`;LV.built=1}
+function liveLive(L,active){$("slive").classList.toggle("hide",!active||!L);if(!L||!active)return;if(!LV.built)lvBuild();
+  const cur=L.type;$("lvnow").textContent=(LV_CATS.find(([c])=>c===cur)||[0,""])[1];LV_CATS.forEach(([c])=>$("lvr-"+c).classList.toggle("now",c===cur));
+  if(Date.now()>=SPD.hold&&L.glob){SPD.s=Math.round(L.glob.speed??100);SPD.f=Math.round(L.glob.flow??100);$("spdv").textContent=SPD.s+"%";$("flwv").textContent=SPD.f+"%"}
+  if(Date.now()<LV.hold)return;
+  document.querySelectorAll("[data-lvk]").forEach(i=>{if(i===document.activeElement)return;const src=i.dataset.lvc?(L.cat[i.dataset.lvc]||{}):L.glob,v=src[i.dataset.lvk];i.value=v==null?"":v});
+  if(document.activeElement!==$("lvpl"))$("lvpl").value=L.pause_layer||"";
+  $("lvlog").innerHTML=(L.log||[]).slice(-12).reverse().map(x=>{const[l,c,kv]=String(x).split(":");return`<div>layer ${esc(l)} · ${esc(c==="*"?"all":c)} · ${esc(kv)}</div>`}).join("")}
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="lvpl"){gc("REVO_LIVE PAUSE_LAYER="+(+t.value||0)).then(()=>toast(+t.value?"Pause at layer "+t.value:"Layer pause off"));return}
+  if(!t.dataset||!t.dataset.lvk)return;LV.hold=Date.now()+3000;const v=t.value.trim()===""?-1:+t.value.replace(",",".");
+  if(isNaN(v)){toast("Number expected");return}
+  gc(`REVO_LIVE${t.dataset.lvc?" CAT="+t.dataset.lvc:""} KEY=${t.dataset.lvk} VALUE=${v}`).then(()=>toast(v<0?"Back to the slicer value":"Kept until the end of the print"))});
+document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-lvreset]");if(!t)return;const c=t.dataset.lvreset;
+  gc(c==="*"?"REVO_LIVE RESET=1":"REVO_LIVE RESET=1 CAT="+c).then(()=>toast(c==="*"?"All live settings cleared":"Back to the slicer values"))});
 function sbqTxt(v){return v?(SBQ.endless?(((+SBQ.fb.start_len||0)+(v-1)*(+SBQ.fb.advance||0))/1000).toFixed(2)+" M":v+" "+(v===1?SBQ.one:SBQ.many||"")):"∞ NO LIMIT"}
 function sbqSet(v){SBQ.val=v;SBQ.pending=v;$("sbqv").textContent=sbqTxt(v);$("sbqi").classList.toggle("on",!v);clearTimeout(SBQ.t);
   SBQ.t=setTimeout(()=>{gc("FLAT_BELT_SET_TARGET TARGET="+SBQ.pending).then(()=>toast(SBQ.pending?`Print ${$("sbqv").textContent.toLowerCase()} in total`:"No limit – prints until stopped")).finally(()=>{setTimeout(()=>SBQ.pending=null,3000)})},900)}
@@ -914,7 +938,7 @@ $("cmd").onkeydown=ev=>{if(ev.key==="ArrowUp"&&hi>0){$("cmd").value=hist[--hi]}e
 setInterval(()=>{if(!$("t-konsola").classList.contains("hide"))loadLog()},1500);
 $("b-pause").onclick=()=>(PAUSED_HERE=Date.now()/1000,post("/printer/print/pause").then(()=>toast("Wstrzymuję druk…")).catch(e=>toast(e.message)));
 $("b-resume").onclick=()=>post("/printer/print/resume").then(()=>toast("Wznawiam druk…")).catch(e=>toast(e.message));
-$("b-cancel").onclick=()=>ask("ANULOWAĆ DRUK?","Druk zostanie przerwany i nie da się go wznowić.",()=>post("/printer/print/cancel").then(()=>toast("Anuluję druk…")).catch(e=>toast(e.message)));
+$("b-cancel").onclick=()=>ask("ANULOWAĆ DRUK?","Druk zostanie przerwany i nie da się go wznowić.",()=>gc("HEATER_INTERRUPT").then(()=>post("/printer/print/cancel")).then(()=>toast("Anuluję druk…")).catch(e=>toast(e.message)));
 document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{const g=`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${b.dataset.e}\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${b.dataset.b}`;
   post("/printer/gcode/script?script="+encodeURIComponent(g)).then(()=>toast(+b.dataset.e?`Nagrzewanie: dysza ${b.dataset.e}°C, pas ${b.dataset.b}°C`:"Grzanie wyłączone")).catch(e=>toast(e.message))});
 const toggleLight=()=>post("/printer/gcode/script?script="+encodeURIComponent(`SET_PIN PIN=${cfg.light_pin} VALUE=${lightOn?0:1}`)).catch(e=>toast(e.message));
