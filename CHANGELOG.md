@@ -9,6 +9,17 @@ Każde wydanie na GitHubie ma ten sam opis w zakładce Releases.
 - Każde wydanie ma opis zmian (Nowe / Zmiany / Aktualizacja).
 - **Po każdym wydaniu** dopisujemy wersję do „Historii wersji” na revo3d.pl/revo-os (język dla klienta, bez szczegółów technicznych), a nowe funkcje do sekcji „Nowe w ostatnich wersjach”.
 
+## Revo OS 1.6.15 (all machines)
+**New**
+- Live print settings that stay until the end of the print: acceleration, fan, speed and flow per feature (outer wall, inner wall, infill, top, bridges, overhangs, supports), plus nozzle and bed temperature and corner smoothing. Set them in Revo Panel under "Until the end of the print"; settings from the G-code no longer override them.
+- Pause at a chosen layer, set during the print.
+- A log of live changes made during the print.
+- `REVO_SHAPER_MAP_SHOW` prints the stored zonal input shaper map.
+
+**Changes**
+- Cancel works while the printer is heating: it no longer waits for the target temperature.
+- Revon Belt template: square corner velocity 8, arc resolution 0.5 mm.
+
 ## Revo OS 1.6.14 (all machines)
 **Changes**
 - Saving a calibration tells you on the screen and in Revo Panel that the machine restarts, and confirms when it is back.
