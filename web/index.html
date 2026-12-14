@@ -728,7 +728,7 @@ async function tick(){LAST_TICK=Date.now();
     $("jobname").textContent=state==="praca"&&!kal?(LAST_INFO?tr("W toku")+": "+tr(LAST_INFO):tr("Maszyna pracuje – nie dotykaj"))+(testOn?" · "+tr("test maszyny"):""):f&&active?f.replace(/\.gcode$/,"")+(zrodlo(meta[f+"#m"])?"  ·  z "+zrodlo(meta[f+"#m"]):""):kal?LABEL.kalibracja.charAt(0)+LABEL.kalibracja.slice(1).toLowerCase()+" – trwa, nie dotykaj maszyny":f?f.replace(/\.gcode$/,""):"Brak aktywnego zadania";
     const bp=active?beltProg(s["gcode_macro FLAT_BELT"],s.print_stats,f):null;if(bp)progress=bp.p;
     $("jobpct").textContent=bp?bp.txt:f?Math.floor(progress*100)+"%":"";
-    $("jobbar").style.width=(progress*100)+"%";beltLive(s["gcode_macro FLAT_BELT"],active,s.print_stats);spdLive(s.gcode_move,active);liveLive(s["gcode_macro _REVO_LIVE"],active);
+    $("jobbar").style.width=(progress*100)+"%";beltLive(s["gcode_macro FLAT_BELT"],active,s.print_stats);spdLive(s.gcode_move,active);liveLive(s["gcode_macro _REVO_LIVE"],active,s);
     const dur=s.print_stats.print_duration||0;$("dur").textContent=active?fmt(s.print_stats.total_duration):"–";
     const est=meta[f+"#m"]?.estimated_time;$("left").textContent=active?(bp?bp.left:progress>0.02&&dur?fmt(dur/progress-dur):est?fmt(est-dur):"–"):"–";
     const inf=s.print_stats.info||{};$("layer").textContent=active&&inf.current_layer!=null?`${inf.current_layer} / ${inf.total_layer??"?"}`:"–";
@@ -903,11 +903,15 @@ function lvBuild(){$("lvbody").innerHTML=`<table><tr><th></th>${LV_KEYS.map(([,n
   LV_CATS.map(([c,n])=>`<tr id="lvr-${c}"><td>${n}</td>${LV_KEYS.map(([k])=>`<td><input data-lvc="${c}" data-lvk="${k}" inputmode="decimal" placeholder="slicer"></td>`).join("")}<td><button type="button" class="btn g din" data-lvreset="${c}">×</button></td></tr>`).join("")+`</table>`+
   `<div class="lvrow">${LV_GLOB.map(([k,n])=>`<span>${n} <input data-lvc="" data-lvk="${k}" inputmode="decimal" placeholder="slicer"></span>`).join("")}</div>`+
   `<div class="lvrow"><span>PAUSE AT LAYER <input id="lvpl" inputmode="numeric" placeholder="–"></span><button type="button" class="btn r din" data-lvreset="*">RESET ALL</button></div><div class="lvlog" id="lvlog"></div>`;LV.built=1}
-function liveLive(L,active){$("slive").classList.toggle("hide",!active||!L);if(!L||!active)return;if(!LV.built)lvBuild();
+function liveLive(L,active,S){$("slive").classList.toggle("hide",!active||!L);if(!L||!active)return;if(!LV.built)lvBuild();
   const cur=L.type;$("lvnow").textContent=(LV_CATS.find(([c])=>c===cur)||[0,""])[1];LV_CATS.forEach(([c])=>$("lvr-"+c).classList.toggle("now",c===cur));
   if(Date.now()>=SPD.hold&&L.glob){SPD.s=Math.round(L.glob.speed??100);SPD.f=Math.round(L.glob.flow??100);$("spdv").textContent=SPD.s+"%";$("flwv").textContent=SPD.f+"%"}
   if(Date.now()<LV.hold)return;
-  document.querySelectorAll("[data-lvk]").forEach(i=>{if(i===document.activeElement)return;const src=i.dataset.lvc?(L.cat[i.dataset.lvc]||{}):L.glob,v=src[i.dataset.lvk];i.value=v==null?"":v});
+  // grey placeholder = what the file (slicer) set: per-category accel/fan seen by the machine, speed/flow 100 %, targets and limits from the machine
+  const th=(S&&S.toolhead)||{},fv={nozzle:L.glob.nozzle==null?S?.extruder?.target:null,bed:L.glob.bed==null?S?.heater_bed?.target:null,scv:L.glob.scv==null?th.square_corner_velocity:null,mcr:L.glob.mcr==null?th.minimum_cruise_ratio:null};
+  document.querySelectorAll("[data-lvk]").forEach(i=>{const c=i.dataset.lvc,k=i.dataset.lvk,seen=c?((L.seen||{})[c]||{})[k]:fv[k];
+    const ph=c?(seen!=null?seen:(k==="speed"||k==="flow")?100:null):seen;i.placeholder=ph==null||ph===""?"slicer":String(+(+ph).toFixed(2));
+    if(i===document.activeElement)return;const src=c?(L.cat[c]||{}):L.glob,v=src[k];i.value=v==null?"":v});
   if(document.activeElement!==$("lvpl"))$("lvpl").value=L.pause_layer||"";
   $("lvlog").innerHTML=(L.log||[]).slice(-12).reverse().map(x=>{const[l,c,kv]=String(x).split(":");return`<div>layer ${esc(l)} · ${esc(c==="*"?"all":c)} · ${esc(kv)}</div>`}).join("")}
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="lvpl"){gc("REVO_LIVE PAUSE_LAYER="+(+t.value||0)).then(()=>toast(+t.value?"Pause at layer "+t.value:"Layer pause off"));return}
