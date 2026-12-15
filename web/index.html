@@ -548,9 +548,8 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
         <input name="pin" placeholder="PIN 4–8 cyfr" required inputmode="numeric" pattern="[0-9]{4,8}"><select name="rola"><option value="operator">operator</option><option value="kierownik">kierownik</option></select>
         <button class="btn din" style="background:var(--ok);color:#0E0F11">DODAJ</button></form></div>
     <div class="card hide" id="powcard"><span class="lab din">NOTIFICATIONS</span>
-      <span class="sub">E-mail when a print finishes, pauses (e.g. filament ran out) or the machine stops with an error. Sent when the machine is online.</span>
+      <span class="sub">E-mail to this address when the machine stops with an error (max 5 a day; none on the TEST channel). Sent when the machine is online.</span>
       <form id="powform" style="display:grid;gap:8px;margin-top:8px"><input name="email" type="email" placeholder="e-mail, e.g. produkcja@firma.pl">
-        <label class="sub"><input type="checkbox" name="gotowe"> Print finished</label><label class="sub"><input type="checkbox" name="pauza"> Print paused</label><label class="sub"><input type="checkbox" name="blad"> Machine error</label>
         <button class="btn din" style="background:var(--ok);color:#0E0F11">SAVE</button></form></div>
     <div class="card"><span class="lab din">LICENSE</span>
       <div id="licbox" class="sub">…</div></div>
@@ -1344,8 +1343,8 @@ function drawOps(){const c=$("opchip");c.classList.remove("hide");$("opfab").cla
   $("oplist").querySelectorAll("[data-opp]").forEach(b=>b.onclick=()=>{const pin=prompt("Nowy PIN (4–8 cyfr) dla "+b.dataset.opp);if(pin)opSave({akcja:"pin",login:b.dataset.opp,pin})});}
 $("opfab").onclick=()=>ask("PRZYGOTOWAĆ DO WYDANIA?","Zostaną tylko konta fabryczne: wspólny Operator bez PIN-u i kierownik <b>admin</b> z PIN-em <b>4321</b>. Pozostali operatorzy zostaną usunięci, wszyscy wylogowani.",()=>jpost("/revo/operatorzy/fabryczne",{}).then(r=>{OPS=r.operatorzy;drawOps();toast("Gotowe")}).catch(e=>toast(e.message)));
 async function powLoad(){const c=$("powcard");if(!(SES&&(SES.rodzaj==="serwis"||SES.rola==="kierownik"))){c.classList.add("hide");return}
-  try{const p=await j("/revo/powiadomienia");const f=$("powform");f.email.value=p.email||"";["gotowe","pauza","blad"].forEach(k=>f[k].checked=p[k]!==false);c.classList.remove("hide")}catch(e){}}
-$("powform").onsubmit=ev=>{ev.preventDefault();const f=ev.target;jpost("/revo/powiadomienia/zapisz",{email:f.email.value.trim(),gotowe:f.gotowe.checked,pauza:f.pauza.checked,blad:f.blad.checked}).then(()=>toast("Saved")).catch(e=>toast(e.message))};
+  try{const p=await j("/revo/powiadomienia");const f=$("powform");f.email.value=p.email||"";c.classList.remove("hide")}catch(e){}}
+$("powform").onsubmit=ev=>{ev.preventDefault();const f=ev.target;jpost("/revo/powiadomienia/zapisz",{email:f.email.value.trim(),blad:true}).then(()=>toast("Saved")).catch(e=>toast(e.message))};
 let UPD=null,UPDASK=false;
 async function updCheck(){if(!(SES&&(SES.rodzaj==="serwis"||SES.rola==="kierownik")))return;try{UPD=await j("/revo/aktualizacje")}catch(e){return}
   const kb=$("kanalbox");kb.classList.toggle("hide",SES.rodzaj!=="serwis");
