@@ -539,6 +539,10 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Fabrycznie: wspólny Operator bez PIN-u i kierownik admin (PIN 4321) – tylko kierownik dodaje i usuwa operatorów.</span>
       <div id="oplist"></div>
       <button id="opfab" class="btn g din hide" style="margin-top:8px">PRZYGOTUJ DO WYDANIA</button>
+      <div id="kanalbox" class="hide" style="margin-top:12px;border-top:1px solid var(--line2);padding-top:10px"><span class="lab din">REVO OS · KANAŁ AKTUALIZACJI</span>
+        <span class="sub">Stable: tylko sprawdzone wydania (maszyny klientów). Test: także wersje testowe – tylko maszyny Revotech. Przełącza tylko serwis.</span>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn din" data-kanal="stable">STABLE</button><button class="btn g din" data-kanal="test">TEST</button></div>
+        <div class="sub" id="kanalinfo" style="margin-top:6px"></div></div>
       <form id="opform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">
         <input name="imie" placeholder="Imię i nazwisko" required><input name="login" placeholder="login (np. jan.k)" required pattern="[a-z0-9._-]{2,24}">
         <input name="pin" placeholder="PIN 4–8 cyfr" required inputmode="numeric" pattern="[0-9]{4,8}"><select name="rola"><option value="operator">operator</option><option value="kierownik">kierownik</option></select>
@@ -598,6 +602,8 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 <dialog id="tada" class="tada"><div class="tadabox"><b class="din">TA-DAAM!</b><span id="tadam" class="din">PRINT FINISHED</span><strong id="tadac"></strong><em id="tadaf"></em><button class="btn din" id="tadaok">OK</button></div></dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
+<dialog id="updq"><h3 class="din" style="margin:0 0 10px;letter-spacing:.1em">AKTUALIZUJ</h3><div id="updqb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
+  <div class="acts"><button class="btn g din" id="updign">IGNORUJ TĘ WERSJĘ</button><button class="btn g din" id="updnie">NIE</button><button class="btn din" id="updtak">TAK</button></div></dialog>
 <dialog id="opdlg" style="max-width:520px"><div class="wt" style="margin:-22px -22px 18px"><span><i>■</i> CREW SIGN-IN</span><span class="wr">LOCAL NETWORK ONLY</span></div><h3 class="din" id="lgt" style="margin:0 0 6px;letter-spacing:.14em;font-size:30px">[r]evo PANEL</h3>
   <div class="sub" id="lgsub" style="margin-bottom:10px"></div>
   <div id="opbtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
@@ -1324,12 +1330,20 @@ $("psend").onclick=async()=>{const b=$("psend");b.disabled=true;b.textContent="W
   b.textContent="WYŚLIJ ZGŁOSZENIE"};
 // logowanie do panelu (cookie HttpOnly od agenta) i operatorzy
 let OPS=[],OPCUR=null,OPSEL=null,SES=null,lgOpen=false;
-function drawOps(){const c=$("opchip");c.classList.remove("hide");$("opfab").classList.toggle("hide",!(SES&&SES.rodzaj==="serwis"));c.textContent=SES?(SES.rodzaj==="serwis"?"SERWIS REVOTECH":SES.imie?"OPERATOR · "+SES.imie:"SPAROWANO"):"ZALOGUJ";
+function drawOps(){const c=$("opchip");c.classList.remove("hide");$("opfab").classList.toggle("hide",!(SES&&SES.rodzaj==="serwis"));updCheck();c.textContent=SES?(SES.rodzaj==="serwis"?"SERWIS REVOTECH":SES.imie?"OPERATOR · "+SES.imie:"SPAROWANO"):"ZALOGUJ";
   $("oplist").innerHTML=OPS.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)"><span>${esc(o.imie)} <span class="sub">· ${esc(o.login)} · ${o.rola}</span></span><span>${o.zmien_pin?'<span class="sub" style="color:#E0A33A">PIN do zmiany </span>':''}<button class="btn g din" data-opr="${esc(o.login)}">RESET PIN</button> <button class="btn g din" data-opp="${esc(o.login)}">PIN</button> <button class="btn g din" data-opd="${esc(o.login)}">USUŃ</button></span></div>`).join("");
   $("oplist").querySelectorAll("[data-opd]").forEach(b=>b.onclick=()=>ask("USUNĄĆ OPERATORA?",esc(b.dataset.opd),()=>opSave({akcja:"usun",login:b.dataset.opd})));
   $("oplist").querySelectorAll("[data-opr]").forEach(b=>b.onclick=()=>ask("ZRESETOWAĆ PIN?",`${esc(b.dataset.opr)} dostanie PIN <b>1234</b>. Działa od razu; własny PIN można ustawić później.`,()=>opSave({akcja:"reset",login:b.dataset.opr})));
   $("oplist").querySelectorAll("[data-opp]").forEach(b=>b.onclick=()=>{const pin=prompt("Nowy PIN (4–8 cyfr) dla "+b.dataset.opp);if(pin)opSave({akcja:"pin",login:b.dataset.opp,pin})});}
 $("opfab").onclick=()=>ask("PRZYGOTOWAĆ DO WYDANIA?","Zostaną tylko konta fabryczne: wspólny Operator bez PIN-u i kierownik <b>admin</b> z PIN-em <b>4321</b>. Pozostali operatorzy zostaną usunięci, wszyscy wylogowani.",()=>jpost("/revo/operatorzy/fabryczne",{}).then(r=>{OPS=r.operatorzy;drawOps();toast("Gotowe")}).catch(e=>toast(e.message)));
+let UPD=null,UPDASK=false;
+async function updCheck(){if(!(SES&&(SES.rodzaj==="serwis"||SES.rola==="kierownik")))return;try{UPD=await j("/revo/aktualizacje")}catch(e){return}
+  const kb=$("kanalbox");kb.classList.toggle("hide",SES.rodzaj!=="serwis");
+  kb.querySelectorAll("[data-kanal]").forEach(b=>{b.classList.toggle("g",b.dataset.kanal!==UPD.kanal);b.onclick=()=>jpost("/revo/aktualizacje/kanal",{kanal:b.dataset.kanal}).then(r=>{toast("Kanał: "+r.kanal.toUpperCase()+" – sprawdzam aktualizacje");setTimeout(updCheck,15000)}).catch(e=>toast(e.message))});
+  $("kanalinfo").textContent="Revo OS "+(UPD.aktualna||"?")+(UPD.dostepna&&UPD.dostepna!==UPD.aktualna?" · dostępna "+UPD.dostepna:" · aktualny")+" · kanał "+UPD.kanal.toUpperCase();
+  if(UPD.pytaj&&!UPDASK){UPDASK=true;const v=esc(UPD.dostepna);$("updqb").innerHTML=`Jest nowa wersja Revo OS <b>${v}</b> (teraz ${esc(UPD.aktualna||"?")}). Aktualizacja ruszy, gdy maszyna nie drukuje, i potrwa 2–5 min.`;
+    const odp=d=>jpost("/revo/aktualizacje/odpowiedz",{decyzja:d,wersja:UPD.dostepna}).then(()=>{$("updq").close();toast(d==="tak"?"Aktualizacja zaplanowana":d==="ignoruj"?"Ta wersja nie będzie proponowana":"Zapytam jutro")}).catch(e=>toast(e.message));
+    $("updtak").onclick=()=>odp("tak");$("updnie").onclick=()=>odp("nie");$("updign").onclick=()=>odp("ignoruj");$("updq").showModal()}}
 const opSave=b=>jpost("/revo/operatorzy/zapisz",b).then(r=>{OPS=r.operatorzy;drawOps();toast("Zapisano")}).catch(e=>toast(e.message));
 $("opform").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));opSave({akcja:"dodaj",...d}).then(()=>ev.target.reset())};
 async function sesStan(){try{return await (await fetch("/revo/sesja/stan",{cache:"no-store"})).json()}catch(e){return null}}
