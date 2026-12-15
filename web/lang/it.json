@@ -600,7 +600,7 @@
 "Maszyna zbazuje osie i zmierzy stół. Trwa kilka minut.": "La macchina porterà gli assi in home e misurerà il piano. Richiede qualche minuto.",
 "Możesz pominąć grzanie – krok dostanie żółtą flagę, ale test nie zostanie przez to oblany.": "Puoi saltare il riscaldamento – il passaggio riceve una bandierina gialla, ma il test non fallirà per questo.",
 "NOWY POMIAR STOŁU?": "NUOVA MESH DEL PIANO?",
-"Nowy PIN: 4–8 cyfr, inny niż 0000": "Nuovo PIN: 4–8 cifre, non 0000",
+"Nowy PIN: 4–8 cyfr, inny niż 1234": "Nuovo PIN: 4–8 cifre, non 1234",
 "Nowy pomiar bazuje osie i mierzy cały stół sondą. Zapisz wynik jako profil": "Una nuova mesh porta gli assi in home e tasta tutto il piano. Salva il risultato come profilo",
 "Opis (nieobowiązkowy)": "Descrizione (facoltativa)",
 "OŚWIETLENIE:": "LUCI:",

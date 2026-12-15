@@ -600,7 +600,7 @@
 "Maszyna zbazuje osie i zmierzy stół. Trwa kilka minut.": "Die Maschine referenziert die Achsen und misst das Bett. Das dauert ein paar Minuten.",
 "Możesz pominąć grzanie – krok dostanie żółtą flagę, ale test nie zostanie przez to oblany.": "Du kannst das Aufheizen überspringen – der Schritt bekommt eine gelbe Markierung, aber der Test schlägt deswegen nicht fehl.",
 "NOWY POMIAR STOŁU?": "NEUES BETTNETZ?",
-"Nowy PIN: 4–8 cyfr, inny niż 0000": "Neue PIN: 4–8 Ziffern, nicht 0000",
+"Nowy PIN: 4–8 cyfr, inny niż 1234": "Neue PIN: 4–8 Ziffern, nicht 1234",
 "Nowy pomiar bazuje osie i mierzy cały stół sondą. Zapisz wynik jako profil": "Ein neues Netz referenziert die Achsen und tastet das ganze Bett ab. Speichere das Ergebnis als Profil",
 "Opis (nieobowiązkowy)": "Beschreibung (optional)",
 "OŚWIETLENIE:": "LICHT:",
