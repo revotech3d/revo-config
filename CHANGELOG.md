@@ -980,7 +980,7 @@ _2026-11-09_
 ### Nowe
 - **Operatorzy**: logowanie loginem i PIN-em na ekranie i w Panelu Revo; kierownik zarządza operatorami; w historii i zgłoszeniach widać, kto drukował i kto zgłosił problem.
 - **Bezpieczeństwo sieci**: Panel Revo, API Moonrakera, kamera i agent wymagają logowania (operator, serwis albo kod parowania z ekranu). Orca Slicer wysyła pliki z kluczem API. Uruchom raz: `bash ~/revo-config/tools/zabezpiecz.sh` (nginx z logowaniem, SSH tylko kluczem).
-- **Reset PIN-u**: kierownik/serwis lokalnie albo Revotech zdalnie – PIN 1234 bez dostępu, nowy PIN wymagany przy pierwszym logowaniu.
+- **Reset PIN-u**: kierownik/serwis lokalnie albo Revotech zdalnie – PIN 0000 bez dostępu, nowy PIN wymagany przy pierwszym logowaniu.
 - **Autodiagnostyka codziennie**: sterowniki silników, komunikacja z płytkami, szum termistorów, trend nagrzewania, wentylatory, Raspberry Pi.
 - **Koszt wydruku** (szacunek): filament + prąd z mierzonej mocy grzałek; ceny ustawia klient.
 - **Aktualizacje floty z panelu Revotech**: najpierw nasze zaufane maszyny, potem klienci; podpisane polecenia z commitem, przywracanie poprzedniej wersji.

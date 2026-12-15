@@ -536,8 +536,9 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="slog"> Require the manager login to connect [r]evo Slicer (off: any computer in this network can connect, like Orca Slicer)</label></div>
 </div>
 <div class="col">    <div class="card"><span class="lab din">CREW</span>
-      <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Pierwszy dodany operator jest kierownikiem – tylko kierownik dodaje i usuwa operatorów.</span>
+      <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Fabrycznie: wspólny Operator bez PIN-u i kierownik admin (PIN 4321) – tylko kierownik dodaje i usuwa operatorów.</span>
       <div id="oplist"></div>
+      <button id="opfab" class="btn g din hide" style="margin-top:8px">PRZYGOTUJ DO WYDANIA</button>
       <form id="opform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">
         <input name="imie" placeholder="Imię i nazwisko" required><input name="login" placeholder="login (np. jan.k)" required pattern="[a-z0-9._-]{2,24}">
         <input name="pin" placeholder="PIN 4–8 cyfr" required inputmode="numeric" pattern="[0-9]{4,8}"><select name="rola"><option value="operator">operator</option><option value="kierownik">kierownik</option></select>
@@ -1323,11 +1324,12 @@ $("psend").onclick=async()=>{const b=$("psend");b.disabled=true;b.textContent="W
   b.textContent="WYŚLIJ ZGŁOSZENIE"};
 // logowanie do panelu (cookie HttpOnly od agenta) i operatorzy
 let OPS=[],OPCUR=null,OPSEL=null,SES=null,lgOpen=false;
-function drawOps(){const c=$("opchip");c.classList.remove("hide");c.textContent=SES?(SES.rodzaj==="serwis"?"SERWIS REVOTECH":SES.imie?"OPERATOR · "+SES.imie:"SPAROWANO"):"ZALOGUJ";
+function drawOps(){const c=$("opchip");c.classList.remove("hide");$("opfab").classList.toggle("hide",!(SES&&SES.rodzaj==="serwis"));c.textContent=SES?(SES.rodzaj==="serwis"?"SERWIS REVOTECH":SES.imie?"OPERATOR · "+SES.imie:"SPAROWANO"):"ZALOGUJ";
   $("oplist").innerHTML=OPS.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)"><span>${esc(o.imie)} <span class="sub">· ${esc(o.login)} · ${o.rola}</span></span><span>${o.zmien_pin?'<span class="sub" style="color:#E0A33A">PIN do zmiany </span>':''}<button class="btn g din" data-opr="${esc(o.login)}">RESET PIN</button> <button class="btn g din" data-opp="${esc(o.login)}">PIN</button> <button class="btn g din" data-opd="${esc(o.login)}">USUŃ</button></span></div>`).join("");
   $("oplist").querySelectorAll("[data-opd]").forEach(b=>b.onclick=()=>ask("USUNĄĆ OPERATORA?",esc(b.dataset.opd),()=>opSave({akcja:"usun",login:b.dataset.opd})));
-  $("oplist").querySelectorAll("[data-opr]").forEach(b=>b.onclick=()=>ask("ZRESETOWAĆ PIN?",`${esc(b.dataset.opr)} dostanie PIN <b>1234</b> i przy pierwszym logowaniu musi ustawić nowy.`,()=>opSave({akcja:"reset",login:b.dataset.opr})));
+  $("oplist").querySelectorAll("[data-opr]").forEach(b=>b.onclick=()=>ask("ZRESETOWAĆ PIN?",`${esc(b.dataset.opr)} dostanie PIN <b>1234</b>. Działa od razu; własny PIN można ustawić później.`,()=>opSave({akcja:"reset",login:b.dataset.opr})));
   $("oplist").querySelectorAll("[data-opp]").forEach(b=>b.onclick=()=>{const pin=prompt("Nowy PIN (4–8 cyfr) dla "+b.dataset.opp);if(pin)opSave({akcja:"pin",login:b.dataset.opp,pin})});}
+$("opfab").onclick=()=>ask("PRZYGOTOWAĆ DO WYDANIA?","Zostaną tylko konta fabryczne: wspólny Operator bez PIN-u i kierownik <b>admin</b> z PIN-em <b>4321</b>. Pozostali operatorzy zostaną usunięci, wszyscy wylogowani.",()=>jpost("/revo/operatorzy/fabryczne",{}).then(r=>{OPS=r.operatorzy;drawOps();toast("Gotowe")}).catch(e=>toast(e.message)));
 const opSave=b=>jpost("/revo/operatorzy/zapisz",b).then(r=>{OPS=r.operatorzy;drawOps();toast("Zapisano")}).catch(e=>toast(e.message));
 $("opform").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));opSave({akcja:"dodaj",...d}).then(()=>ev.target.reset())};
 async function sesStan(){try{return await (await fetch("/revo/sesja/stan",{cache:"no-store"})).json()}catch(e){return null}}
