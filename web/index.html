@@ -723,7 +723,8 @@ async function tick(){LAST_TICK=Date.now();
     // poza drukiem: maszyna wykonuje polecenia (test maszyny, pomiar rezonansów, siatka, bazowanie…) – pulpit mówi co
     const tf=(s["gcode_macro _REVO_TEST"]||{}).faza||"",testOn=["run","ask","reason","repeat"].includes(tf),busy=!["printing","paused"].includes(ps)&&s.idle_timeout?.state==="Printing";
     const co=praca(LAST_INFO,testOn);LABEL.praca=co;
-    state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):kal?"kalibracja":(busy||testOn)?"praca":"gotowa";
+    if(s.webhooks.state==="startup")LABEL.praca="RESTART";
+    state=s.webhooks.state==="startup"?"praca":s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):kal?"kalibracja":(busy||testOn)?"praca":"gotowa";
     const t=v=>v==null?"–":Math.round(v)+"°";
     TGT={e:s.extruder?.target||0,b:s.heater_bed?.target||0};$("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
@@ -1254,7 +1255,8 @@ let FS=null;async function fsQuery(){if(FS===null){FS=[];try{FS=(await j("/print
   return (FS||[]).map(o=>"&"+encodeURIComponent(o)).join("")}
 const RUNOUT="REVO-0203 · Filament ran out or is stuck: The filament sensor stopped the print.";
 // pauza / błąd druku / zatrzymanie maszyny: okno przy przejściu w ten stan i od razu po otwarciu panelu, jeśli maszyna już w nim jest
-function stateAlert(ps,s){if(!ST_READY)return;const down=s.webhooks.state!=="ready",st=down?"down":ps==="paused"?"pause":ps==="error"?"error":"";
+function stateAlert(ps,s){if(!ST_READY)return;if(s.webhooks.state==="startup"){ST_SEEN="";return}   // Klipper wstaje (restart po zapisie kalibracji) – to nie błąd
+  const down=s.webhooks.state!=="ready",st=down?"down":ps==="paused"?"pause":ps==="error"?"error":"";
   const first=!ST_INIT;ST_INIT=true;if(st===ST_SEEN)return;ST_SEEN=st;if(!st)return;
   const now=Date.now()/1000,recent=LAST_ERR.m&&(first||now-LAST_ERR.t<30),disp=((s.display_status||{}).message||"").trim();
   const runout=(FS||[]).some(o=>s[o]&&s[o].enabled&&s[o].filament_detected===false);
@@ -1490,11 +1492,12 @@ window.orionHex=(i,temp,target,max,power)=>{const c=document.querySelectorAll("#
 (function(){
 const $=id=>document.getElementById(id),txt=id=>($(id)?.textContent||"").trim();
 const OK="#3ED663",W="#FFB347",E="#FF3B3B",N="#9FB1BF";
-let lic=null,mesh=null,vol=null;
+let lic=null,mesh=null,meshSaved=false,vol=null;
 async function slow(){
   try{const l=await (await fetch("/revo/licencja")).json();lic=l}catch(e){}
   try{const t=(await (await fetch("/printer/objects/query?toolhead=axis_maximum")).json()).result.status.toolhead.axis_maximum;vol=t.slice(0,3).map(v=>Math.round(v))}catch(e){}
   try{const r=await (await fetch("/printer/objects/query?bed_mesh")).json();const b=r.result.status.bed_mesh;const m=b.probed_matrix||[];
+    meshSaved=Object.keys(b.profiles||{}).length>0;
     if(m.length&&m[0].length){const v=m.flat();mesh={n:b.profile_name||"default",mn:Math.min(...v),mx:Math.max(...v)}}else mesh=null}catch(e){}
 }
 function it(n,s,o,k,full){return `<div class="it"><div><b>${n}</b><em style="color:${k};background:${full?k:"transparent"}"></em></div><span>STATUS: <span style="display:inline;color:${k}">${s}</span> · <span style="display:inline">${esc(tr(o))}</span></span></div>`}
@@ -1519,7 +1522,7 @@ function tick(){
   const lo=typeof lightOn!=="undefined"&&!$("b-light").classList.contains("hide")?lightOn:null;const cl=$("co-light").parentElement;cl.classList.toggle("on",lo===true);cl.classList.toggle("off",lo!==true);
   $("co-light").textContent=lo===null?"NOT FITTED":lo?"ON":"OFF";
   $("co-fan").textContent=fn?Math.round((fn.speed||0)*100)+" %":"—";
-  if(fsName&&fast[fsName]){$("co-fsw").classList.remove("hide");const f=fast[fsName];$("co-fs").textContent=f.enabled===false?"SENSOR OFF":f.filament_detected?"DETECTED":"NOT DETECTED"}
+  if(fsName&&fast[fsName]){$("co-fsw").classList.remove("hide");const f=fast[fsName];$("co-fs").textContent=f.enabled===false?"ACTIVE IN PRINT":f.filament_detected?"DETECTED":"NOT DETECTED"}
   $("anav").textContent=mesh?`MESH ${(mesh.mx-mesh.mn).toFixed(3)} · MIN ${mesh.mn.toFixed(3)} · MAX ${mesh.mx.toFixed(3)}`:"BED MESH: NO DATA";
   const pct=txt("jobpct"),busy=!$("b-pause").classList.contains("hide")||!$("b-resume").classList.contains("hide");
   $("sjob").classList.toggle("hide",!busy);$("w-schem").classList.toggle("busy",busy);
@@ -1529,7 +1532,7 @@ function tick(){
   const sbOn=!$("sbanner").classList.contains("hide");
   const L=[it("SYSTEMS",offline?"OFFLINE":failed?"ERROR":"OK",st.toLowerCase(),offline?N:failed?E:OK,!offline),
     it("NOZZLE",noz?"SET":"UNKNOWN",noz||"set on the screen",noz?OK:W,!!noz),
-    it("PROBE",mesh?"OK":"NO MESH",mesh?"mesh "+mesh.n:"run a scan",mesh?OK:W,!!mesh),
+    it("PROBE",mesh||meshSaved?"OK":"NO MESH",mesh?"mesh "+mesh.n:meshSaved?"saved · measured at each print":"run a scan",mesh||meshSaved?OK:W,!!(mesh||meshSaved)),
     it("FILAMENT",/^\d/.test(sp)?"OK":"UNKNOWN",(mat?mat+" · ":"")+sp,/^\d/.test(sp)?OK:W,/^\d/.test(sp)),
     it("LICENSE",lic?(lic.stan==="ok"?"ACTIVE":lic.stan==="proba"?"TRIAL":"INACTIVE"):"—",lic?(lic.stan==="proba"?lic.dni+" days left":lic.stan==="ok"?"verified":"see Service"):"",lic?(lic.stan==="ok"?OK:lic.stan==="proba"?W:E):N,lic&&lic.stan==="ok"),
     it("SERVICE",sbOn?"DUE":"OK",sbOn?"periodic maintenance":"periodic",sbOn?W:OK,!sbOn),
