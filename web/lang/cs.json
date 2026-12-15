@@ -600,7 +600,7 @@
 "Maszyna zbazuje osie i zmierzy stół. Trwa kilka minut.": "Stroj najede osami do výchozí polohy a změří podložku. Trvá to pár minut.",
 "Możesz pominąć grzanie – krok dostanie żółtą flagę, ale test nie zostanie przez to oblany.": "Ohřev můžeš přeskočit – krok dostane žlutou značku, ale test kvůli tomu neselže.",
 "NOWY POMIAR STOŁU?": "NOVÁ MAPA PODLOŽKY?",
-"Nowy PIN: 4–8 cyfr, inny niż 0000": "Nový PIN: 4–8 číslic, ne 0000",
+"Nowy PIN: 4–8 cyfr, inny niż 1234": "Nový PIN: 4–8 číslic, ne 1234",
 "Nowy pomiar bazuje osie i mierzy cały stół sondą. Zapisz wynik jako profil": "Nová mapa najede osami do výchozí polohy a proměří celou podložku. Výsledek ulož jako profil",
 "Opis (nieobowiązkowy)": "Popis (nepovinné)",
 "OŚWIETLENIE:": "OSVĚTLENÍ:",

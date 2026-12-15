@@ -600,7 +600,7 @@
 "Maszyna zbazuje osie i zmierzy stół. Trwa kilka minut.": "La machine va mettre les axes à l'origine et mesurer le plateau. Cela prend quelques minutes.",
 "Możesz pominąć grzanie – krok dostanie żółtą flagę, ale test nie zostanie przez to oblany.": "Vous pouvez passer la chauffe – l'étape reçoit un drapeau jaune, mais le test n'échouera pas pour autant.",
 "NOWY POMIAR STOŁU?": "NOUVEAU MAILLAGE DU PLATEAU ?",
-"Nowy PIN: 4–8 cyfr, inny niż 0000": "Nouveau PIN : 4–8 chiffres, pas 0000",
+"Nowy PIN: 4–8 cyfr, inny niż 1234": "Nouveau PIN : 4–8 chiffres, pas 1234",
 "Nowy pomiar bazuje osie i mierzy cały stół sondą. Zapisz wynik jako profil": "Un nouveau maillage met les axes à l'origine et palpe tout le plateau. Enregistrez le résultat comme profil",
 "Opis (nieobowiązkowy)": "Description (facultatif)",
 "OŚWIETLENIE:": "ÉCLAIRAGE :",

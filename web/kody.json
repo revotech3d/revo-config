@@ -170,8 +170,8 @@
    "kategoria": "System",
    "tytul_en": "The PIN was reset",
    "tytul_pl": "The PIN was reset (PIN zresetowany)",
-   "rozwiazanie_pl": "Zaloguj się PIN-em 0000 i ustaw nowy.",
-   "rozwiazanie_en": "Sign in with PIN 0000 and set a new one.",
+   "rozwiazanie_pl": "Zaloguj się PIN-em 1234 i ustaw nowy.",
+   "rozwiazanie_en": "Sign in with PIN 1234 and set a new one.",
    "wzorzec": "PIN was reset|PIN reset|PIN zresetowany"
   },
   {
