@@ -507,7 +507,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       </div></div>
   </section>
 
-  <section id="t-biblioteka" class="col hide"><div id="lib"></div></section>
+  <section id="t-biblioteka" class="col hide"><div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><span class="lab din">SZYBKI START</span><span class="sub">Od rozpakowania do pierwszego wydruku – instrukcja krok po kroku.</span></span><a class="btn din" href="https://revo3d.pl/pierwsze-uruchomienie-revo-os/" target="_blank" rel="noopener">OTWÓRZ</a></div><div id="lib"></div></section>
 
   <section id="t-konsola" class="okon hide">
     <section class="win"><div class="wt"><span><i>■</i> CONSOLE</span><span class="wr">KLIPPER · LIVE</span></div>
@@ -536,12 +536,22 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="slog"> Require the manager login to connect [r]evo Slicer (off: any computer in this network can connect, like Orca Slicer)</label></div>
 </div>
 <div class="col">    <div class="card"><span class="lab din">CREW</span>
-      <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Pierwszy dodany operator jest kierownikiem – tylko kierownik dodaje i usuwa operatorów.</span>
+      <span class="sub">Kto pracuje na maszynie: logowanie loginem i PIN-em na ekranie i tutaj. W historii i zgłoszeniach widać, kto drukował i kto zgłosił problem. Fabrycznie: wspólny Operator bez PIN-u i kierownik admin (PIN 4321) – tylko kierownik dodaje i usuwa operatorów.</span>
       <div id="oplist"></div>
+      <button id="opfab" class="btn g din hide" style="margin-top:8px">PRZYGOTUJ DO WYDANIA</button>
+      <div id="kanalbox" class="hide" style="margin-top:12px;border-top:1px solid var(--line2);padding-top:10px"><span class="lab din">REVO OS · KANAŁ AKTUALIZACJI</span>
+        <span class="sub">Stable: tylko sprawdzone wydania (maszyny klientów). Test: także wersje testowe – tylko maszyny Revotech. Przełącza tylko serwis.</span>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn din" data-kanal="stable">STABLE</button><button class="btn g din" data-kanal="test">TEST</button></div>
+        <div class="sub" id="kanalinfo" style="margin-top:6px"></div></div>
       <form id="opform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px">
         <input name="imie" placeholder="Imię i nazwisko" required><input name="login" placeholder="login (np. jan.k)" required pattern="[a-z0-9._-]{2,24}">
         <input name="pin" placeholder="PIN 4–8 cyfr" required inputmode="numeric" pattern="[0-9]{4,8}"><select name="rola"><option value="operator">operator</option><option value="kierownik">kierownik</option></select>
         <button class="btn din" style="background:var(--ok);color:#0E0F11">DODAJ</button></form></div>
+    <div class="card hide" id="powcard"><span class="lab din">NOTIFICATIONS</span>
+      <span class="sub">E-mail when a print finishes, pauses (e.g. filament ran out) or the machine stops with an error. Sent when the machine is online.</span>
+      <form id="powform" style="display:grid;gap:8px;margin-top:8px"><input name="email" type="email" placeholder="e-mail, e.g. produkcja@firma.pl">
+        <label class="sub"><input type="checkbox" name="gotowe"> Print finished</label><label class="sub"><input type="checkbox" name="pauza"> Print paused</label><label class="sub"><input type="checkbox" name="blad"> Machine error</label>
+        <button class="btn din" style="background:var(--ok);color:#0E0F11">SAVE</button></form></div>
     <div class="card"><span class="lab din">LICENSE</span>
       <div id="licbox" class="sub">…</div></div>
     <div class="card"><span class="lab din">BACKUP</span>
@@ -597,6 +607,8 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
 <dialog id="tada" class="tada"><div class="tadabox"><b class="din">TA-DAAM!</b><span id="tadam" class="din">PRINT FINISHED</span><strong id="tadac"></strong><em id="tadaf"></em><button class="btn din" id="tadaok">OK</button></div></dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
+<dialog id="updq"><h3 class="din" style="margin:0 0 10px;letter-spacing:.1em">AKTUALIZUJ</h3><div id="updqb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
+  <div class="acts"><button class="btn g din" id="updign">IGNORUJ TĘ WERSJĘ</button><button class="btn g din" id="updnie">NIE</button><button class="btn din" id="updtak">TAK</button></div></dialog>
 <dialog id="opdlg" style="max-width:520px"><div class="wt" style="margin:-22px -22px 18px"><span><i>■</i> CREW SIGN-IN</span><span class="wr">LOCAL NETWORK ONLY</span></div><h3 class="din" id="lgt" style="margin:0 0 6px;letter-spacing:.14em;font-size:30px">[r]evo PANEL</h3>
   <div class="sub" id="lgsub" style="margin-bottom:10px"></div>
   <div id="opbtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
@@ -716,7 +728,8 @@ async function tick(){LAST_TICK=Date.now();
     // poza drukiem: maszyna wykonuje polecenia (test maszyny, pomiar rezonansów, siatka, bazowanie…) – pulpit mówi co
     const tf=(s["gcode_macro _REVO_TEST"]||{}).faza||"",testOn=["run","ask","reason","repeat"].includes(tf),busy=!["printing","paused"].includes(ps)&&s.idle_timeout?.state==="Printing";
     const co=praca(LAST_INFO,testOn);LABEL.praca=co;
-    state=s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):kal?"kalibracja":(busy||testOn)?"praca":"gotowa";
+    if(s.webhooks.state==="startup")LABEL.praca="RESTART";
+    state=s.webhooks.state==="startup"?"praca":s.webhooks.state!=="ready"?"blad":ps==="error"?"blad":ps==="paused"?"pauza":ps==="printing"?(heating?"nagrzewanie":"drukowanie"):kal?"kalibracja":(busy||testOn)?"praca":"gotowa";
     const t=v=>v==null?"–":Math.round(v)+"°";
     TGT={e:s.extruder?.target||0,b:s.heater_bed?.target||0};$("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
@@ -1247,7 +1260,8 @@ let FS=null;async function fsQuery(){if(FS===null){FS=[];try{FS=(await j("/print
   return (FS||[]).map(o=>"&"+encodeURIComponent(o)).join("")}
 const RUNOUT="REVO-0203 · Filament ran out or is stuck: The filament sensor stopped the print.";
 // pauza / błąd druku / zatrzymanie maszyny: okno przy przejściu w ten stan i od razu po otwarciu panelu, jeśli maszyna już w nim jest
-function stateAlert(ps,s){if(!ST_READY)return;const down=s.webhooks.state!=="ready",st=down?"down":ps==="paused"?"pause":ps==="error"?"error":"";
+function stateAlert(ps,s){if(!ST_READY)return;if(s.webhooks.state==="startup"){ST_SEEN="";return}   // Klipper wstaje (restart po zapisie kalibracji) – to nie błąd
+  const down=s.webhooks.state!=="ready",st=down?"down":ps==="paused"?"pause":ps==="error"?"error":"";
   const first=!ST_INIT;ST_INIT=true;if(st===ST_SEEN)return;ST_SEEN=st;if(!st)return;
   const now=Date.now()/1000,recent=LAST_ERR.m&&(first||now-LAST_ERR.t<30),disp=((s.display_status||{}).message||"").trim();
   const runout=(FS||[]).some(o=>s[o]&&s[o].enabled&&s[o].filament_detected===false);
@@ -1323,11 +1337,23 @@ $("psend").onclick=async()=>{const b=$("psend");b.disabled=true;b.textContent="W
   b.textContent="WYŚLIJ ZGŁOSZENIE"};
 // logowanie do panelu (cookie HttpOnly od agenta) i operatorzy
 let OPS=[],OPCUR=null,OPSEL=null,SES=null,lgOpen=false;
-function drawOps(){const c=$("opchip");c.classList.remove("hide");c.textContent=SES?(SES.rodzaj==="serwis"?"SERWIS REVOTECH":SES.imie?"OPERATOR · "+SES.imie:"SPAROWANO"):"ZALOGUJ";
+function drawOps(){const c=$("opchip");c.classList.remove("hide");$("opfab").classList.toggle("hide",!(SES&&SES.rodzaj==="serwis"));updCheck();powLoad();c.textContent=SES?(SES.rodzaj==="serwis"?"SERWIS REVOTECH":SES.imie?"OPERATOR · "+SES.imie:"SPAROWANO"):"ZALOGUJ";
   $("oplist").innerHTML=OPS.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line2)"><span>${esc(o.imie)} <span class="sub">· ${esc(o.login)} · ${o.rola}</span></span><span>${o.zmien_pin?'<span class="sub" style="color:#E0A33A">PIN do zmiany </span>':''}<button class="btn g din" data-opr="${esc(o.login)}">RESET PIN</button> <button class="btn g din" data-opp="${esc(o.login)}">PIN</button> <button class="btn g din" data-opd="${esc(o.login)}">USUŃ</button></span></div>`).join("");
   $("oplist").querySelectorAll("[data-opd]").forEach(b=>b.onclick=()=>ask("USUNĄĆ OPERATORA?",esc(b.dataset.opd),()=>opSave({akcja:"usun",login:b.dataset.opd})));
-  $("oplist").querySelectorAll("[data-opr]").forEach(b=>b.onclick=()=>ask("ZRESETOWAĆ PIN?",`${esc(b.dataset.opr)} dostanie PIN <b>0000</b> i przy pierwszym logowaniu musi ustawić nowy.`,()=>opSave({akcja:"reset",login:b.dataset.opr})));
+  $("oplist").querySelectorAll("[data-opr]").forEach(b=>b.onclick=()=>ask("ZRESETOWAĆ PIN?",`${esc(b.dataset.opr)} dostanie PIN <b>1234</b>. Działa od razu; własny PIN można ustawić później.`,()=>opSave({akcja:"reset",login:b.dataset.opr})));
   $("oplist").querySelectorAll("[data-opp]").forEach(b=>b.onclick=()=>{const pin=prompt("Nowy PIN (4–8 cyfr) dla "+b.dataset.opp);if(pin)opSave({akcja:"pin",login:b.dataset.opp,pin})});}
+$("opfab").onclick=()=>ask("PRZYGOTOWAĆ DO WYDANIA?","Zostaną tylko konta fabryczne: wspólny Operator bez PIN-u i kierownik <b>admin</b> z PIN-em <b>4321</b>. Pozostali operatorzy zostaną usunięci, wszyscy wylogowani.",()=>jpost("/revo/operatorzy/fabryczne",{}).then(r=>{OPS=r.operatorzy;drawOps();toast("Gotowe")}).catch(e=>toast(e.message)));
+async function powLoad(){const c=$("powcard");if(!(SES&&(SES.rodzaj==="serwis"||SES.rola==="kierownik"))){c.classList.add("hide");return}
+  try{const p=await j("/revo/powiadomienia");const f=$("powform");f.email.value=p.email||"";["gotowe","pauza","blad"].forEach(k=>f[k].checked=p[k]!==false);c.classList.remove("hide")}catch(e){}}
+$("powform").onsubmit=ev=>{ev.preventDefault();const f=ev.target;jpost("/revo/powiadomienia/zapisz",{email:f.email.value.trim(),gotowe:f.gotowe.checked,pauza:f.pauza.checked,blad:f.blad.checked}).then(()=>toast("Saved")).catch(e=>toast(e.message))};
+let UPD=null,UPDASK=false;
+async function updCheck(){if(!(SES&&(SES.rodzaj==="serwis"||SES.rola==="kierownik")))return;try{UPD=await j("/revo/aktualizacje")}catch(e){return}
+  const kb=$("kanalbox");kb.classList.toggle("hide",SES.rodzaj!=="serwis");
+  kb.querySelectorAll("[data-kanal]").forEach(b=>{b.classList.toggle("g",b.dataset.kanal!==UPD.kanal);b.onclick=()=>jpost("/revo/aktualizacje/kanal",{kanal:b.dataset.kanal}).then(r=>{toast("Kanał: "+r.kanal.toUpperCase()+" – sprawdzam aktualizacje");setTimeout(updCheck,15000)}).catch(e=>toast(e.message))});
+  $("kanalinfo").textContent="Revo OS "+(UPD.aktualna||"?")+(UPD.dostepna&&UPD.dostepna!==UPD.aktualna?" · dostępna "+UPD.dostepna:" · aktualny")+" · kanał "+UPD.kanal.toUpperCase();
+  if(UPD.pytaj&&!UPDASK){UPDASK=true;const v=esc(UPD.dostepna);$("updqb").innerHTML=`Jest nowa wersja Revo OS <b>${v}</b> (teraz ${esc(UPD.aktualna||"?")}). Aktualizacja ruszy, gdy maszyna nie drukuje, i potrwa 2–5 min.`;
+    const odp=d=>jpost("/revo/aktualizacje/odpowiedz",{decyzja:d,wersja:UPD.dostepna}).then(()=>{$("updq").close();toast(d==="tak"?"Aktualizacja zaplanowana":d==="ignoruj"?"Ta wersja nie będzie proponowana":"Zapytam jutro")}).catch(e=>toast(e.message));
+    $("updtak").onclick=()=>odp("tak");$("updnie").onclick=()=>odp("nie");$("updign").onclick=()=>odp("ignoruj");$("updq").showModal()}}
 const opSave=b=>jpost("/revo/operatorzy/zapisz",b).then(r=>{OPS=r.operatorzy;drawOps();toast("Zapisano")}).catch(e=>toast(e.message));
 $("opform").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));opSave({akcja:"dodaj",...d}).then(()=>ev.target.reset())};
 async function sesStan(){try{return await (await fetch("/revo/sesja/stan",{cache:"no-store"})).json()}catch(e){return null}}
@@ -1339,7 +1365,7 @@ async function showLogin(){if(lgOpen)return;lgOpen=true;const st=await sesStan()
   $("opdlg").showModal()}
 $("opdlg").addEventListener("cancel",ev=>ev.preventDefault());
 $("oppin").onsubmit=ev=>{ev.preventDefault();const v=ev.target.pin.value,u=OPSEL==="#par"?["/revo/sesja/parowanie",{kod:v}]:OPSEL==="#serwis"?["/revo/sesja/serwis",{pin:v}]:["/revo/sesja/operator",{login:OPSEL,pin:v}];
-  if(ev.target.dataset.nowy){const n=ev.target.pin.value;jpost("/revo/sesja/zmien-pin",{login:OPSEL,pin:ev.target.dataset.stary,nowy:n}).then(()=>location.reload()).catch(e=>$("operr").textContent="Nowy PIN: 4–8 cyfr, inny niż 0000");return}
+  if(ev.target.dataset.nowy){const n=ev.target.pin.value;jpost("/revo/sesja/zmien-pin",{login:OPSEL,pin:ev.target.dataset.stary,nowy:n}).then(()=>location.reload()).catch(e=>$("operr").textContent="Nowy PIN: 4–8 cyfr, inny niż 1234");return}
   jpost(...u).then(r=>{ev.target.reset();if(OPSEL==="#par"){$("oppin").classList.add("hide");$("opbtns").innerHTML="";$("lgsub").textContent="Sparowano. Załóż konto kierownika – on dodaje kolejnych operatorów.";$("opfirst").classList.remove("hide");return}location.reload()}).catch(e=>{if(String(e.message).includes("ustaw nowy")){const f=$("oppin");f.dataset.stary=v;f.dataset.nowy="1";f.reset();f.pin.placeholder="NOWY PIN (4–8 cyfr)";$("lgsub").textContent="PIN został zresetowany. Ustaw nowy PIN.";$("operr").textContent="";return}$("operr").textContent=e.message})};
 $("opfirst").onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));jpost("/revo/operatorzy/zapisz",{akcja:"dodaj",...d})
   .then(()=>jpost("/revo/sesja/operator",{login:d.login,pin:d.pin})).then(()=>location.reload()).catch(e=>$("operr").textContent=e.message)};
@@ -1474,11 +1500,12 @@ window.orionHex=(i,temp,target,max,power)=>{const c=document.querySelectorAll("#
 (function(){
 const $=id=>document.getElementById(id),txt=id=>($(id)?.textContent||"").trim();
 const OK="#3ED663",W="#FFB347",E="#FF3B3B",N="#9FB1BF";
-let lic=null,mesh=null,vol=null;
+let lic=null,mesh=null,meshSaved=false,vol=null;
 async function slow(){
   try{const l=await (await fetch("/revo/licencja")).json();lic=l}catch(e){}
   try{const t=(await (await fetch("/printer/objects/query?toolhead=axis_maximum")).json()).result.status.toolhead.axis_maximum;vol=t.slice(0,3).map(v=>Math.round(v))}catch(e){}
   try{const r=await (await fetch("/printer/objects/query?bed_mesh")).json();const b=r.result.status.bed_mesh;const m=b.probed_matrix||[];
+    meshSaved=Object.keys(b.profiles||{}).length>0;
     if(m.length&&m[0].length){const v=m.flat();mesh={n:b.profile_name||"default",mn:Math.min(...v),mx:Math.max(...v)}}else mesh=null}catch(e){}
 }
 function it(n,s,o,k,full){return `<div class="it"><div><b>${n}</b><em style="color:${k};background:${full?k:"transparent"}"></em></div><span>STATUS: <span style="display:inline;color:${k}">${s}</span> · <span style="display:inline">${esc(tr(o))}</span></span></div>`}
@@ -1503,7 +1530,7 @@ function tick(){
   const lo=typeof lightOn!=="undefined"&&!$("b-light").classList.contains("hide")?lightOn:null;const cl=$("co-light").parentElement;cl.classList.toggle("on",lo===true);cl.classList.toggle("off",lo!==true);
   $("co-light").textContent=lo===null?"NOT FITTED":lo?"ON":"OFF";
   $("co-fan").textContent=fn?Math.round((fn.speed||0)*100)+" %":"—";
-  if(fsName&&fast[fsName]){$("co-fsw").classList.remove("hide");const f=fast[fsName];$("co-fs").textContent=f.enabled===false?"SENSOR OFF":f.filament_detected?"DETECTED":"NOT DETECTED"}
+  if(fsName&&fast[fsName]){$("co-fsw").classList.remove("hide");const f=fast[fsName];$("co-fs").textContent=f.enabled===false?"ACTIVE IN PRINT":f.filament_detected?"DETECTED":"NOT DETECTED"}
   $("anav").textContent=mesh?`MESH ${(mesh.mx-mesh.mn).toFixed(3)} · MIN ${mesh.mn.toFixed(3)} · MAX ${mesh.mx.toFixed(3)}`:"BED MESH: NO DATA";
   const pct=txt("jobpct"),busy=!$("b-pause").classList.contains("hide")||!$("b-resume").classList.contains("hide");
   $("sjob").classList.toggle("hide",!busy);$("w-schem").classList.toggle("busy",busy);
@@ -1513,7 +1540,7 @@ function tick(){
   const sbOn=!$("sbanner").classList.contains("hide");
   const L=[it("SYSTEMS",offline?"OFFLINE":failed?"ERROR":"OK",st.toLowerCase(),offline?N:failed?E:OK,!offline),
     it("NOZZLE",noz?"SET":"UNKNOWN",noz||"set on the screen",noz?OK:W,!!noz),
-    it("PROBE",mesh?"OK":"NO MESH",mesh?"mesh "+mesh.n:"run a scan",mesh?OK:W,!!mesh),
+    it("PROBE",mesh||meshSaved?"OK":"NO MESH",mesh?"mesh "+mesh.n:meshSaved?"saved · measured at each print":"run a scan",mesh||meshSaved?OK:W,!!(mesh||meshSaved)),
     it("FILAMENT",/^\d/.test(sp)?"OK":"UNKNOWN",(mat?mat+" · ":"")+sp,/^\d/.test(sp)?OK:W,/^\d/.test(sp)),
     it("LICENSE",lic?(lic.stan==="ok"?"ACTIVE":lic.stan==="proba"?"TRIAL":"INACTIVE"):"—",lic?(lic.stan==="proba"?lic.dni+" days left":lic.stan==="ok"?"verified":"see Service"):"",lic?(lic.stan==="ok"?OK:lic.stan==="proba"?W:E):N,lic&&lic.stan==="ok"),
     it("SERVICE",sbOn?"DUE":"OK",sbOn?"periodic maintenance":"periodic",sbOn?W:OK,!sbOn),

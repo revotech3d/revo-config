@@ -600,7 +600,7 @@
 "Maszyna zbazuje osie i zmierzy stół. Trwa kilka minut.": "La máquina llevará los ejes al origen y medirá la cama. Tarda unos minutos.",
 "Możesz pominąć grzanie – krok dostanie żółtą flagę, ale test nie zostanie przez to oblany.": "Puedes omitir el calentamiento – el paso recibe una marca amarilla, pero la prueba no fallará por ello.",
 "NOWY POMIAR STOŁU?": "¿NUEVA MALLA DE LA CAMA?",
-"Nowy PIN: 4–8 cyfr, inny niż 0000": "Nuevo PIN: 4–8 dígitos, no 0000",
+"Nowy PIN: 4–8 cyfr, inny niż 1234": "Nuevo PIN: 4–8 dígitos, no 1234",
 "Nowy pomiar bazuje osie i mierzy cały stół sondą. Zapisz wynik jako profil": "Una nueva malla lleva los ejes al origen y palpa toda la cama. Guarda el resultado como perfil",
 "Opis (nieobowiązkowy)": "Descripción (opcional)",
 "OŚWIETLENIE:": "LUCES:",

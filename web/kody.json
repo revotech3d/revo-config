@@ -103,6 +103,17 @@
    "wzorzec": "Change the spool"
   },
   {
+   "kod": "REVO-0206",
+   "kategoria": "Belt",
+   "tytul_en": "Part still on the belt",
+   "tytul_pl": "Part still on the belt (część wciąż na pasie)",
+   "przyczyna_pl": "Poprzedni wydruk stygnie przed zrzutem (Eject), a uruchomiono nowy wydruk.",
+   "przyczyna_en": "The previous print is cooling before the eject and a new print was started.",
+   "rozwiazanie_pl": "Poczekaj na zrzut albo naciśnij POMIŃ ZRZUT i zdejmij część ręką, potem uruchom wydruk ponownie.",
+   "rozwiazanie_en": "Wait for the eject, or press SKIP EJECT and remove the part by hand, then start the print again.",
+   "wzorzec": "REVO-0206"
+  },
+  {
    "kod": "REVO-0501",
    "kategoria": "Komora i kamera",
    "tytul_en": "Chamber door is open",
@@ -170,8 +181,8 @@
    "kategoria": "System",
    "tytul_en": "The PIN was reset",
    "tytul_pl": "The PIN was reset (PIN zresetowany)",
-   "rozwiazanie_pl": "Zaloguj się PIN-em 0000 i ustaw nowy.",
-   "rozwiazanie_en": "Sign in with PIN 0000 and set a new one.",
+   "rozwiazanie_pl": "Zaloguj się PIN-em 1234.",
+   "rozwiazanie_en": "Sign in with PIN 1234.",
    "wzorzec": "PIN was reset|PIN reset|PIN zresetowany"
   },
   {
