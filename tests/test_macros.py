@@ -871,3 +871,33 @@ def test_live_pause_at_layer_and_new_print_resets():
     assert "PAUSE" in lines(out)
     out = MACROS["_REVO_LAYER"].render(printer=live(file="old.gcode"), params={"N": "1"}, rawparams="")
     assert "_REVO_LIVE_RESET" in out
+
+
+def _mesh_printer():
+    p = printer(state="printing")
+    p["configfile"]["settings"].update(cartographer={"x_offset": 0.0, "y_offset": 20.0},
+                                       bed_mesh={"mesh_min": [10.0, 10.0], "mesh_max": [340.0, 340.0]})
+    return p
+
+
+def test_belt_mesh_scans_only_the_next_print_area_behind_the_part():
+    out = render_belt("_BELT_MESH", _mesh_printer(), AREA="50,30,150,130")
+    # nozzle from 15 mm behind the moved part (y 30 + margin), probe 20 mm further back (its offset)
+    assert "BED_MESH_CALIBRATE MESH_MIN=50.0,65.0 MESH_MAX=150.0,150.0" in out
+    assert "ADAPTIVE" not in out
+
+
+def test_belt_mesh_without_area_stays_adaptive_and_tiny_area_keeps_the_last_mesh():
+    assert "BED_MESH_CALIBRATE ADAPTIVE=1" in render_belt("_BELT_MESH", _mesh_printer(), AREA="")
+    out = render_belt("_BELT_MESH", _mesh_printer(), AREA="50,30,55,40")
+    assert "BED_MESH_CALIBRATE" not in out and "keeping the last mesh" in out
+
+
+def test_belt_height_may_drift_slowly_but_not_jump_between_advances():
+    def apply(ref, last, m):
+        p = _mesh_printer()
+        p["gcode_macro _BELT_ZCHECK"].update(ref=ref, last=last, z0=m, z1=m, mesh="50,30,150,130")
+        return render_belt("_BELT_ZCHECK_APPLY", p, MODE="CHECK")
+    slow = apply(0.0, 0.9, 1.0)        # 1 mm from the start after many advances, 0.1 mm since the last one
+    assert "PAUSE" not in slow and "_BELT_MESH AREA=50,30,150,130" in slow and values(slow, "last") == [1.0]
+    assert "PAUSE" in apply(0.0, 0.0, 0.5)   # 0.5 mm jump after one advance
