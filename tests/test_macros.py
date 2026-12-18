@@ -901,3 +901,13 @@ def test_belt_height_may_drift_slowly_but_not_jump_between_advances():
     slow = apply(0.0, 0.9, 1.0)        # 1 mm from the start after many advances, 0.1 mm since the last one
     assert "PAUSE" not in slow and "_BELT_MESH AREA=50,30,150,130" in slow and values(slow, "last") == [1.0]
     assert "PAUSE" in apply(0.0, 0.0, 0.5)   # 0.5 mm jump after one advance
+
+
+def test_belt_check_without_start_reference_still_scans_the_mesh():
+    p = printer()
+    p["toolhead"] = {"homed_axes": "xyz", "axis_minimum": {"x": 0, "y": 0, "z": 0}, "axis_maximum": {"x": 351, "y": 351, "z": 300}}
+    p["print_stats"] = {"state": "printing"}
+    p["gcode_macro _BELT_ZCHECK"] = {"has_ref": False}
+    p["probe"] = {"last_z_result": 0}
+    out = render_belt("_BELT_ZCHECK", p, MODE="CHECK", MESH="50,30,150,130")
+    assert "_BELT_ZCHECK MODE=REF" in out and "_BELT_MESH AREA=50,30,150,130" in out
