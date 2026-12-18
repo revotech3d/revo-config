@@ -657,6 +657,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
 async function connCheck(){if(typeof SES==="undefined"||!SES){LAST_OK=Date.now();return}
   // zegary strony stały (okno slicera w tle, macOS App Nap): nie było zapytań, więc to nie jest brak połączenia
   if(Date.now()-LAST_TICK>4000){wake();tick();return}
+  // Klipper zajęty (pomiar stołu sondą) odpowiada na zapytania z opóźnieniem; Moonraker odpowiada od razu – to nie jest brak połączenia
+  if(Date.now()-LAST_OK>4000){try{const r=await fetch("/server/info",{cache:"no-store",signal:AbortSignal.timeout(4000)});if(r.status<500)LAST_OK=Date.now()}catch(e){}}
   const down=Date.now()-LAST_OK>8000&&Date.now()>GRACE,b=$("connbar");if(!b)return;
   if(down&&!CONN_DOWN){CONN_DOWN=true;b.textContent=tr("Brak połączenia z maszyną – łączę ponownie…");b.classList.remove("hide")}
   else if(!down&&CONN_DOWN){CONN_DOWN=false;const v=await panelVer();
