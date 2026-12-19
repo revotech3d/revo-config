@@ -1,5 +1,15 @@
 {
 "exact": {
+"RATING AT PART REMOVAL": "HODNOCENÍ PŘI ODEBRÁNÍ",
+"The operator may rate these from 1 to 5 when confirming part removal; the averages per preset appear above. Leave all off to skip the rating. Manager only.": "Operátor je může při potvrzení odebrání ohodnotit 1 až 5; průměry podle presetu jsou výše. Vypni vše, pokud hodnotit nechceš. Jen vedoucí.",
+"Surface": "Povrch",
+"Dimensions": "Rozměry",
+"Strength": "Pevnost",
+"Layer bonding": "Spojení vrstev",
+"Details": "Detaily",
+"Colour": "Barva",
+"RATINGS 1–5 BY PRESET": "HODNOCENÍ 1–5 PODLE PRESETU",
+"Rated prints": "Hodnocené tisky",
 "Klient / Client": "Klient",
 "Zamówienie klienta / PO": "Objednávka klienta",
 "Przyjęte / Received": "Přijato",

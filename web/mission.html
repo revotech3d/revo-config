@@ -79,6 +79,9 @@ textarea{resize:vertical;min-height:60px}
   <div class="win"><div class="wt"><span><i>■</i> WHAT SPOILS PRINTS</span><button class="sm" id="jkref">Refresh</button></div>
     <p class="dim" style="margin:0 0 10px">Defective parts from part removal, grouped by spool, batch and preset, against the same material on this machine. A group is flagged when it is clearly worse: usually a faulty spool or batch.</p>
     <div id="jklist"></div></div>
+  <div class="win"><div class="wt"><span><i>■</i> RATING AT PART REMOVAL</span></div>
+    <p class="dim" style="margin:0 0 10px">The operator may rate these from 1 to 5 when confirming part removal; the averages per preset appear above. Leave all off to skip the rating. Manager only.</p>
+    <div class="row" id="jkoc"></div></div>
 </section>
 <section id="v-sk" class="hide">
   <div class="win"><div class="wt"><span><i>■</i> E-MAIL · COMPANY MAILBOX</span><span id="poerr" class="mono" style="color:var(--err)"></span></div>
@@ -198,7 +201,14 @@ $("potest").onclick=async()=>{try{await j("/revo/poczta/test",{});toast("Test e-
 
 // ---------- jakość: co psuje wydruki ----------
 const JK_R={szpula:"Spool",partia:"Batch",preset:"Preset"};
-async function loadJk(){let d;try{d=await j("/revo/sesja/diagnoza")}catch(e){$("jklist").textContent=e.message;return}
+const OCENY={powierzchnia:"Surface",wymiary:"Dimensions",wytrzymalosc:"Strength",warstwy:"Layer bonding",detale:"Details",kolor:"Colour"};
+function drawOc(){const on=(D.ustawienia&&D.ustawienia.oceny)||[];
+  $("jkoc").innerHTML=Object.entries(OCENY).map(([k,v])=>`<label style="flex-direction:row;align-items:center;gap:6px;text-transform:none;font-size:13px"><input type="checkbox" value="${k}" ${on.includes(k)?"checked":""} style="width:auto"><span>${v}</span></label>`).join("");
+  $("jkoc").querySelectorAll("input").forEach(x=>x.onchange=async()=>{const oceny=[...$("jkoc").querySelectorAll("input:checked")].map(i=>i.value);
+    try{D.ustawienia={...D.ustawienia,...(await j("/revo/mission/ustawienia",{oceny}))};toast("Saved")}catch(e){toast(e.message);drawOc()}})}
+function ocTable(O){const keys=Object.keys(OCENY).filter(k=>O.some(o=>o.srednie[k]!=null));if(!O.length)return"";
+  return `<div class="wt" style="margin-top:16px"><span>RATINGS 1–5 BY PRESET</span></div><table><thead><tr><th>Material</th><th>Preset</th><th>Rated prints</th>${keys.map(k=>`<th>${OCENY[k]}</th>`).join("")}</tr></thead><tbody>${O.map(o=>`<tr><td>${esc(o.material)}</td><td>${esc(o.preset)}</td><td class="mono">${o.wydruki}</td>${keys.map(k=>`<td class="mono">${o.srednie[k]==null?"—":o.srednie[k].toFixed(1)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+async function loadJk(){drawOc();let d;try{d=await j("/revo/sesja/diagnoza")}catch(e){$("jklist").textContent=e.message;return}
   const pct=x=>Math.round(x*100)+"%",Z=d.zgloszenia||[];
   const mats=Object.entries(d.materialy||{}).map(([m,v])=>`${esc(m)} ${pct(v.odsetek)}`).join(" · ");
   $("jklist").innerHTML=`<div class="mono dim" style="margin-bottom:10px"><span>Prints with part removal</span>: ${d.wydruki}${mats?` · <span>Defective</span>: ${mats}`:""}${d.bez_opisu_szpuli?` · <span>Without a spool description</span>: ${d.bez_opisu_szpuli}`:""}</div>`+
@@ -207,7 +217,7 @@ async function loadJk(){let d;try{d=await j("/revo/sesja/diagnoza")}catch(e){$("
      <td class="mono">${z.wydruki}</td><td class="mono" style="color:var(--err)">${z.wadliwe} · ${pct(z.odsetek)}</td><td class="mono dim">${pct(z.tlo)}</td><td class="hm">${esc((z.powody||[]).join(", "))}</td></tr>`).join("")}</tbody></table>`
     :`<p>Nothing stands out. Describe each new spool (batch, production date, roll number) in Revo Panel, so a faulty one shows up here.</p>`)+
    ((d.zmiany||[]).length?`<div class="wt" style="margin-top:16px"><span>APPROVED PRESET CHANGES</span></div><table><thead><tr><th>Material</th><th>From</th><th>To</th><th>Approved</th><th>Defective before</th><th>Defective after</th></tr></thead><tbody>${d.zmiany.map(c=>`<tr><td>${esc(c.material)}</td><td>${esc(c.z)}</td><td><b>${esc(c.na)}</b></td><td class="mono dim">${esc((c.at||"").slice(0,10))}${c.kto?" · "+esc(c.kto):""}</td>
-     <td class="mono">${c.przed.odsetek==null?"—":pct(c.przed.odsetek)+" · "+c.przed.wydruki}</td><td class="mono" style="color:${c.po.odsetek!=null&&c.przed.odsetek!=null&&c.po.odsetek<c.przed.odsetek?"var(--ok)":"inherit"}">${c.po.odsetek==null?"—":pct(c.po.odsetek)+" · "+c.po.wydruki}</td></tr>`).join("")}</tbody></table><p class="dim">The slicer shows an approved change when this material is selected, and switches the preset only when someone confirms it there.</p>`:"");
+     <td class="mono">${c.przed.odsetek==null?"—":pct(c.przed.odsetek)+" · "+c.przed.wydruki}</td><td class="mono" style="color:${c.po.odsetek!=null&&c.przed.odsetek!=null&&c.po.odsetek<c.przed.odsetek?"var(--ok)":"inherit"}">${c.po.odsetek==null?"—":pct(c.po.odsetek)+" · "+c.po.wydruki}</td></tr>`).join("")}</tbody></table><p class="dim">The slicer shows an approved change when this material is selected, and switches the preset only when someone confirms it there.</p>`:"")+ocTable(d.oceny||[]);
   document.querySelectorAll("[data-zm]").forEach(b=>b.onclick=async()=>{const c=JSON.parse(b.dataset.zm);if(!confirm(`${c.material}: ${c.z} → ${c.na}?`))return;
     try{await j("/revo/mission/zmiana-presetu",c);toast("Change approved");loadJk()}catch(e){toast(e.message)}})}
 $("jkref").onclick=loadJk;

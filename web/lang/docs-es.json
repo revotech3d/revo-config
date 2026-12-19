@@ -1,5 +1,15 @@
 {
 "exact": {
+"RATING AT PART REMOVAL": "VALORACIÓN AL RETIRAR",
+"The operator may rate these from 1 to 5 when confirming part removal; the averages per preset appear above. Leave all off to skip the rating. Manager only.": "El operario puede valorarlos de 1 a 5 al confirmar la retirada; las medias por preset aparecen arriba. Desactiva todo para no valorar. Solo el responsable.",
+"Surface": "Superficie",
+"Dimensions": "Dimensiones",
+"Strength": "Resistencia",
+"Layer bonding": "Unión de capas",
+"Details": "Detalles",
+"Colour": "Color",
+"RATINGS 1–5 BY PRESET": "VALORACIONES 1–5 POR PRESET",
+"Rated prints": "Impresiones valoradas",
 "Klient / Client": "Cliente",
 "Zamówienie klienta / PO": "Pedido del cliente",
 "Przyjęte / Received": "Recibido",

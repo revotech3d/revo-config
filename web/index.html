@@ -603,6 +603,13 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
   <div id="prhelpw" class="hide"><div class="sub" style="letter-spacing:.14em;font-size:11px;margin:12px 0 4px">CO ZROBIĆ</div><div id="prhelp" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div></div>
   <div id="prbtns" class="acts" style="margin-top:18px"></div>
   <div style="display:flex;justify-content:space-between;gap:12px;margin-top:8px"><button class="lnk" id="prmute" type="button">Wycisz dźwięki</button><span><button class="lnk" id="prhide" type="button">Później – przypomnij za minutę</button></span></div></dialog>
+<dialog id="odbdlg" style="max-width:520px"><div class="wt" style="margin:-22px -22px 16px"><span><i>■</i> ODBIÓR CZĘŚCI</span><span class="wr" id="odbid"></span></div>
+  <div id="odbplik" class="sub" style="margin-bottom:12px"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="sub">DOBRE<input id="odbd" type="number" min="0" inputmode="numeric" style="width:100%"></label>
+    <label class="sub">WADLIWE<input id="odbw" type="number" min="0" value="0" inputmode="numeric" style="width:100%"></label></div>
+  <label class="sub" id="odbpw" style="display:block;margin-top:8px">POWÓD WADY<input id="odbp" maxlength="300" style="width:100%"></label>
+  <div id="odboc"></div>
+  <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="odbok">POTWIERDŹ ODBIÓR</button></div></dialog>
 <dialog id="tada" class="tada"><div class="tadabox"><b class="din">TA-DAAM!</b><span id="tadam" class="din">PRINT FINISHED</span><strong id="tadac"></strong><em id="tadaf"></em><button class="btn din" id="tadaok">OK</button></div></dialog>
 <dialog id="ask"><h3 class="din" id="askt" style="margin:0 0 10px;letter-spacing:.1em"></h3><div id="askb" style="font-size:14px;color:#C9CDD2;line-height:1.5"></div>
   <div class="acts"><button class="btn g din" data-close>ANULUJ</button><button class="btn din" id="asky">TAK</button></div></dialog>
@@ -1096,9 +1103,26 @@ async function loadRaporty(){const box=$("raplist");try{const d=await j("/revo/r
   const ST={complete:["COMPLETE","#3ED663"],cancelled:["ABORTED","#FF6B6B"],error:["ERROR","#FF6B6B"],standby:["INTERRUPTED","#FF6B6B"],druk:["PRINTING","#5AA9E6"]};
   box.innerHTML=R.slice(0,60).map(r=>{const [n,c]=ST[r.stan]||[String(r.stan||"").toUpperCase(),"#9FB1BF"],u=t=>`raport.html?id=${encodeURIComponent(r.id)}&typ=${t}`;
     return `<div class="jr${c==="#FF6B6B"?" bad":""}"><span>${esc(r.id.slice(-4))}</span><b>${esc(r.plik.replace(/\.gcode$/,""))}</b><span>${new Date(r.start).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span>
-      <span>${r.odbior?`${r.dobre} OK${r.wadliwe?" · "+r.wadliwe+" NG":""}`:r.stan==="druk"?"":"<span style='color:#E0A33A'>TO CONFIRM</span>"}</span><span style="color:${c}">${n}</span>
-      <span><a class="lnk" href="${u("odbiorca")}" target="_blank">BASIC</a></span><span><a class="lnk" href="${u("pelny")}" target="_blank">FULL</a> · <a class="lnk" href="etykiety.html?id=${encodeURIComponent(r.id)}" target="_blank">LABELS</a></span></div>`}).join("")}
+      <span>${r.odbior?`${r.dobre} OK${r.wadliwe?" · "+r.wadliwe+" NG":""}`:r.stan==="druk"?"":`<button type="button" class="lnk" style="color:#E0A33A" data-odb="${esc(r.id)}" data-plik="${esc(r.plik)}">CONFIRM REMOVAL</button>`}</span><span style="color:${c}">${n}</span>
+      <span><a class="lnk" href="${u("odbiorca")}" target="_blank">BASIC</a></span><span><a class="lnk" href="${u("pelny")}" target="_blank">FULL</a> · <a class="lnk" href="etykiety.html?id=${encodeURIComponent(r.id)}" target="_blank">LABELS</a></span></div>`}).join("");
+  box.querySelectorAll("[data-odb]").forEach(b=>b.onclick=()=>odbior(b.dataset.odb,b.dataset.plik))}
   catch(e){box.innerHTML='<div class="empty">Raporty wymagają agenta Revo 1.9.39 lub nowszego.</div>'}}
+// odbiór części: dobre, wadliwe i – jeśli operator chce – ocena 1–5 parametrów wybranych przez kierownika w [r]evo Mission
+const OCENY={powierzchnia:"Powierzchnia",wymiary:"Wymiary",wytrzymalosc:"Wytrzymałość",warstwy:"Łączenie warstw",detale:"Detale",kolor:"Kolor"};
+let ODB={};
+function odbior(id,plik){const ob=agent&&agent.raport&&agent.raport.id===id?agent.raport:null,lista=(agent&&agent.mission_ust&&agent.mission_ust.oceny)||[];ODB={};
+  $("odbid").textContent=id;$("odbplik").textContent=String(plik||"").replace(/\.gcode$/i,"");$("odbd").value=ob?ob.sztuk:1;$("odbw").value=0;$("odbp").value="";$("odbpw").classList.add("hide");
+  $("odboc").innerHTML=lista.length?`<div class="sub" style="letter-spacing:.14em;font-size:11px;margin:14px 0 6px">OCENA 1–5 · NIEOBOWIĄZKOWA</div>`+lista.filter(k=>OCENY[k]).map(k=>
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0"><span>${OCENY[k]}</span><span style="display:flex;gap:4px">${[1,2,3,4,5].map(n=>
+      `<button type="button" class="btn g din" style="min-width:40px;padding:6px 0" data-oc="${k}" data-n="${n}">${n}</button>`).join("")}</span></div>`).join(""):"";
+  $("odboc").querySelectorAll("[data-oc]").forEach(b=>b.onclick=()=>{const k=b.dataset.oc,n=+b.dataset.n;if(ODB[k]===n)delete ODB[k];else ODB[k]=n;
+    $("odboc").querySelectorAll(`[data-oc="${k}"]`).forEach(x=>x.classList.toggle("g",!ODB[k]||+x.dataset.n!==ODB[k]))});
+  $("odbdlg").showModal()}
+$("odbw").oninput=()=>$("odbpw").classList.toggle("hide",!(+$("odbw").value>0));
+$("odbok").onclick=async()=>{const id=$("odbid").textContent,d=+$("odbd").value,w=+$("odbw").value;
+  if(!(d>=0&&w>=0)||!Number.isInteger(d)||!Number.isInteger(w)){toast(tr("Wpisz liczbę sztuk"));return}
+  try{await j("/revo/raporty/"+encodeURIComponent(id)+"/odbior",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dobre:d,wadliwe:w,powod:w?$("odbp").value:"",oceny:ODB})});
+    $("odbdlg").close();toast(tr("Odbiór zapisany"));loadRaporty()}catch(e){toast(e.message)}};
 $("fset").onclick=async()=>{const f=$("fform");if(f.classList.toggle("hide"))return;let F={};try{F=await j("/revo/firma")}catch(e){}
   f.innerHTML=[["nazwa","Firma / Company",120],["adres","Adres / Address",200],["nip","NIP / VAT ID",30],["kontakt","Kontakt / Contact",120]]
     .map(([n,l,m])=>`<label class="sub">${l}<input name="${n}" maxlength="${m}" value="${esc(F[n]||"")}" style="width:100%"></label>`).join("")+

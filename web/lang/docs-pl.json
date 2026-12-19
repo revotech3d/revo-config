@@ -1,5 +1,15 @@
 {
 "exact": {
+"RATING AT PART REMOVAL": "OCENA PRZY ODBIORZE",
+"The operator may rate these from 1 to 5 when confirming part removal; the averages per preset appear above. Leave all off to skip the rating. Manager only.": "Operator może ocenić te parametry w skali 1–5 przy potwierdzaniu odbioru części; średnie dla presetów są wyżej. Wyłącz wszystkie, żeby nie oceniać. Tylko kierownik.",
+"Surface": "Powierzchnia",
+"Dimensions": "Wymiary",
+"Strength": "Wytrzymałość",
+"Layer bonding": "Łączenie warstw",
+"Details": "Detale",
+"Colour": "Kolor",
+"RATINGS 1–5 BY PRESET": "OCENY 1–5 WG PRESETU",
+"Rated prints": "Ocenione wydruki",
 "PRINT / SAVE PDF": "DRUKUJ / ZAPISZ PDF",
 "BACK": "WSTECZ",
 "PRINT": "DRUKUJ",

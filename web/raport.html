@@ -78,6 +78,8 @@ footer{margin-top:8mm;font-size:10px;color:var(--dim);display:flex;justify-conte
 <script src="i18n.js" data-docs></script>
 <script src="vendor/qrcode.js"></script>
 <script>
+// ocena przy odbiorze (agent: raport.OCENY) – tylko w raporcie pełnym, to wewnętrzna kontrola jakości
+const OCENY={powierzchnia:"powierzchnia / surface",wymiary:"wymiary / dimensions",wytrzymalosc:"wytrzymałość / strength",warstwy:"łączenie warstw / layer bonding",detale:"detale / details",kolor:"kolor / colour"};
 const Q=new URLSearchParams(location.search),ID=Q.get("id")||"",TYP=Q.get("typ")==="pelny"?"pelny":"odbiorca",FULL=TYP==="pelny";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=(x,d=1)=>x==null||x===""?"—":Number(x).toLocaleString(LOCALE,{maximumFractionDigits:d});
@@ -125,7 +127,7 @@ function render(r,f,st){const g=r.gcode||{},k=r.koniec||{},o=r.odbior,m=r.maszyn
   <div class="grid">${row("Nr raportu / Report","<span style='font:inherit;color:inherit;letter-spacing:0;text-transform:none'>"+esc(r.id)+"</span>")}${row("Start",dt(r.start))}${row("Koniec / End",dt(k.at))}${row("Czas druku / Print time",dur(k.czas_druku_s))}
     ${row("Plik / File",esc(plik))}${row("Materiał / Material",esc(g.filament_name||g.filament_type||"—"))}${row("Operator",op)}${row("Status",STAN[k.stan]||esc(k.stan||"—"))}</div>`;
   if(o){const bad=o.wadliwe>0;h+=`<div class="qty ${bad?"wa":"ok"}">${o.dobre} SZT. DOBRYCH${bad?` · ${o.wadliwe} WADLIWYCH`:""} · ${o.dobre} GOOD${bad?` · ${o.wadliwe} DEFECTIVE`:""}
-    <small>Odbiór potwierdzony na maszynie ${dt(o.at)}${o.operator?" · "+(FULL?esc(o.operator):esc(r.operator_id||"")):""}${bad&&o.powod?" · przyczyna / reason: "+esc(o.powod):""}</small></div>`}
+    <small>Odbiór potwierdzony na maszynie ${dt(o.at)}${o.operator?" · "+(FULL?esc(o.operator):esc(r.operator_id||"")):""}${bad&&o.powod?" · przyczyna / reason: "+esc(o.powod):""}</small>${FULL&&o.oceny?`<small>Ocena / rating 1–5: ${Object.entries(o.oceny).map(([k,v])=>`${OCENY[k]||esc(k)} ${+v}`).join(" · ")}</small>`:""}</div>`}
   else h+=`<div class="qty">ODBIÓR NIEPOTWIERDZONY · REMOVAL NOT CONFIRMED<small>Operator potwierdza zdjęcie części na ekranie maszyny.</small></div>`;
   h+=`<h2>Model <i>/ model · z pliku slicera</i></h2><div class="model">${r.miniatura?`<img src="/server/files/gcodes/${encodeURI(dir+r.miniatura)}" alt="" onerror="this.remove()">`:"<div></div>"}
     <div class="two one">${row("Plik / File",esc(plik))}${row("Sztuki w pliku / Objects",ob.length?ob.length+(wyl.length?` <span class="dm">(${wyl.length} wyłączone w trakcie)</span>`:""):"1")}
