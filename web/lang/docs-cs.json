@@ -1,5 +1,7 @@
 {
 "exact": {
+"Orders are kept on the computer": "Zakázky vede počítač",
+". Change them in [r]evo Slicer – this machine shows and prints its part.": ". Měň je v [r]evo Sliceru – tento stroj zobrazuje a tiskne svou část.",
 "RATING AT PART REMOVAL": "HODNOCENÍ PŘI ODEBRÁNÍ",
 "The operator may rate these from 1 to 5 when confirming part removal; the averages per preset appear above. Leave all off to skip the rating. Manager only.": "Operátor je může při potvrzení odebrání ohodnotit 1 až 5; průměry podle presetu jsou výše. Vypni vše, pokud hodnotit nechceš. Jen vedoucí.",
 "Surface": "Povrch",

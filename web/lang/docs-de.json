@@ -1,5 +1,7 @@
 {
 "exact": {
+"Orders are kept on the computer": "Die Aufträge führt der Computer",
+". Change them in [r]evo Slicer – this machine shows and prints its part.": ". Ändere sie im [r]evo Slicer – diese Maschine zeigt und druckt ihren Teil.",
 "RATING AT PART REMOVAL": "BEWERTUNG BEI DER ENTNAHME",
 "The operator may rate these from 1 to 5 when confirming part removal; the averages per preset appear above. Leave all off to skip the rating. Manager only.": "Der Bediener kann diese bei der Bestätigung der Entnahme mit 1 bis 5 bewerten; die Mittelwerte je Preset stehen oben. Alles aus = keine Bewertung. Nur Leiter.",
 "Surface": "Oberfläche",

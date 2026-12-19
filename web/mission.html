@@ -55,6 +55,7 @@ textarea{resize:vertical;min-height:60px}
 <main>
 <header><h1>[R]EVO MISSION<small>PRODUCTION · ORDERS · QUEUE</small></h1><a class="btn" href="./">← REVO PANEL</a></header>
 <div class="note" id="note"><span id="notetx">No shift handover note.</span><button class="sm" id="noteed">Shift note</button></div>
+<div class="note hide" id="stacja"><span>Orders are kept on the computer</span> <b id="stnazwa"></b><span>. Change them in [r]evo Slicer – this machine shows and prints its part.</span></div>
 <div class="tabs"><button data-t="zl" class="on">Orders</button><button data-t="kol">Queue</button><button data-t="kl">Clients</button><button data-t="sk">E-mail</button><button data-t="jk">Quality</button></div>
 
 <section id="v-zl">
@@ -110,7 +111,7 @@ async function load(){loadNote();try{D=await j("/revo/mission");$("kblok").check
   try{RAP=Object.fromEntries(((await j("/revo/raporty")).raporty||[]).map(r=>[r.id,r]))}catch(e){}
   draw()}
 async function loadFiles(){try{PLIKI=((await j("/server/files/list?root=gcodes")).result||[]).map(f=>f.path).filter(p=>/\.gcode$/i.test(p)&&!p.startsWith(".")).sort()}catch(e){PLIKI=[]}}
-function draw(){drawZ();drawK();drawKl();drawFarm()}
+function draw(){$("stacja").classList.toggle("hide",!D.stacja);$("stnazwa").textContent=D.stacja?D.stacja.nazwa:"";drawZ();drawK();drawKl();drawFarm()}
 
 // ---------- zlecenia ----------
 function drawZ(){const f=$("zfil").value,Z=D.zlecenia.filter(z=>!f||(f==="aktywne"?["nowe","w_realizacji","gotowe"].includes(z.status):z.status===f));
