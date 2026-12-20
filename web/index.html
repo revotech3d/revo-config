@@ -358,7 +358,7 @@ header .pwr{display:inline-flex;align-items:center;justify-content:center;width:
       </div>
       <div class="temps hx" id="hexy"><div><span class="t">NOZZLE <span id="noz"></span></span><b id="te">–</b><input class="tin" data-h="extruder" inputmode="numeric" placeholder="target °C"></div>
         <div><span class="t" id="bedlbl">BELT</span><b id="tb">–</b><input class="tin" data-h="heater_bed" inputmode="numeric" placeholder="target °C"></div>
-        <div><span class="t">CHAMBER</span><b id="tc">–</b><span class="tsub">PASSIVE</span></div></div>
+        <div><span class="t">CHAMBER</span><b id="tc">–</b><span class="tsub" id="tcsub">PASSIVE</span><input class="tin hide" id="tcin" data-h="chamber" inputmode="numeric" placeholder="target °C"></div></div>
     </section>
     <div class="rcol">
       <section class="win" id="w-cam">
@@ -717,7 +717,7 @@ async function tick(){LAST_TICK=Date.now();
   let state="offline",progress=0;
   try{
     const ch=encodeURIComponent(cfg.chamber),lp=cfg.light_pin?"&"+encodeURIComponent("output_pin "+cfg.light_pin):"";
-    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&gcode_macro%20FLAT_BELT&gcode_macro%20_REVO_LIMIT&gcode_macro%20_REVO_LIVE&gcode_move=speed_factor,extrude_factor&display_status&idle_timeout&gcode_macro%20_REVO_TEST&${ch}${lp}${await fsQuery()}`)).result.status;
+    const s=(await j(`/printer/objects/query?print_stats&virtual_sdcard&webhooks&extruder&heater_bed&toolhead&gcode_macro%20_REVO_KALIB&gcode_macro%20FLAT_BELT&gcode_macro%20_REVO_LIMIT&gcode_macro%20_REVO_LIVE&heater_generic%20chamber&gcode_move=speed_factor,extrude_factor&display_status&idle_timeout&gcode_macro%20_REVO_TEST&${ch}${lp}${await fsQuery()}`)).result.status;
     drawLim(s.toolhead,s["gcode_macro _REVO_LIMIT"]);const pos=s.toolhead?.position||[],hm=s.toolhead?.homed_axes||"";["px","py","pz"].forEach((id,i)=>$(id).textContent=pos[i]!=null?pos[i].toFixed(2):"–");
     $("homed").textContent=hm?"Zbazowane osie: "+hm.toUpperCase().split("").join(", "):"Osie nie są zbazowane – najpierw BAZUJ.";
     $("fe").textContent=s.extruder?.temperature!=null?Math.round(s.extruder.temperature)+"°":"–";
@@ -734,7 +734,7 @@ async function tick(){LAST_TICK=Date.now();
     const t=v=>v==null?"–":Math.round(v)+"°";
     TGT={e:s.extruder?.target||0,b:s.heater_bed?.target||0};$("te").textContent=t(s.extruder?.temperature);setTin("extruder",s.extruder?.target);
     $("tb").textContent=t(s.heater_bed?.temperature);setTin("heater_bed",s.heater_bed?.target);
-    $("tc").textContent=t(s[cfg.chamber]?.temperature);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300,s.extruder?.power);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120,s.heater_bed?.power);orionHex(2,s[cfg.chamber]?.temperature,0,60)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
+    const chh=s["heater_generic chamber"],chs=chh||s[cfg.chamber];$("tc").textContent=t(chs?.temperature);$("tcin").classList.toggle("hide",!chh);$("tcsub").classList.toggle("hide",!!chh);if(chh)setTin("chamber",chh.target);if(window.orionHex){orionHex(0,s.extruder?.temperature,s.extruder?.target,300,s.extruder?.power);orionHex(1,s.heater_bed?.temperature,s.heater_bed?.target,120,s.heater_bed?.power);orionHex(2,chs?.temperature,chh?chh.target:0,chh?120:60,chh?chh.power:undefined)}$("noz").textContent=nozzle?"· Ø"+String(nozzle).split(" ")[0]:"";
     if(cfg.light_pin){lightOn=(s["output_pin "+cfg.light_pin]?.value||0)>0;const b=$("b-light");b.classList.remove("hide");b.classList.toggle("lit",lightOn);b.setAttribute("aria-pressed",String(lightOn));b.title="Oświetlenie: "+(lightOn?"włączone":"wyłączone");$("co-light").parentElement.classList.add("tap")}else{$("b-light").classList.add("hide");$("co-light").parentElement.classList.remove("tap")}
     const active=["printing","paused"].includes(ps),f=s.print_stats.filename||"";if(s["gcode_macro FLAT_BELT"])LAST_FB=s["gcode_macro FLAT_BELT"];stateAlert(ps,s);watchJob(ps,f);
     const stg=(s.display_status&&s.display_status.message||"").trim();$("joblab").textContent=kal&&!active?"KALIBRACJA":state==="praca"?tr(co):ps==="paused"?"PAUZA":active&&stg&&SEQ.some(x=>x[1].test(stg))?tr("DRUKUJE")+" · ▸ "+stg.toUpperCase():active?"DRUKUJE":ps==="complete"?"ZAKOŃCZONY":ps==="cancelled"?"ANULOWANY":"DRUK";
@@ -942,7 +942,7 @@ document.addEventListener("click",e=>{const id=e.target&&e.target.id;if(!id||!id
   else if(id==="sbqi")sbqSet(0);else if(id==="sbqf")ask("FINISH AFTER THIS "+SBQ.one+"?","The print ends after the "+SBQ.one.toLowerCase()+" being printed now.",()=>gc("FLAT_BELT_FINISH").then(()=>toast("Finishing after this "+SBQ.one.toLowerCase())))})
 function setTin(h,v){document.querySelectorAll(`.tin[data-h="${h}"]`).forEach(e=>{if(document.activeElement!==e)e.value=v?Math.round(v):""})}
 document.querySelectorAll(".tin").forEach(e=>e.onkeydown=ev=>{if(ev.key!=="Enter")return;const v=parseInt(e.value||"0",10);
-  if(isNaN(v)||v<0||v>(e.dataset.h==="extruder"?320:130)){toast("Poza zakresem");return}
+  if(isNaN(v)||v<0||v>(e.dataset.h==="extruder"?320:e.dataset.h==="chamber"?110:130)){toast("Poza zakresem");return}
   post("/printer/gcode/script?script="+encodeURIComponent(`SET_HEATER_TEMPERATURE HEATER=${e.dataset.h} TARGET=${v}`)).then(()=>{toast(v?`Cel ${v}°`:"Grzanie wyłączone");e.blur()}).catch(x=>toast(x.message))});
 // konsola
 let lastLog=0,hist=[],hi=0;
