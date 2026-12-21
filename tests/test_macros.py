@@ -909,6 +909,7 @@ def test_belt_check_without_start_reference_still_scans_the_mesh():
     p["print_stats"] = {"state": "printing"}
     p["gcode_macro _BELT_ZCHECK"] = {"has_ref": False}
     p["probe"] = {"last_z_result": 0}
+    p["gcode_macro _REVO_CFG"] = {**p.get("gcode_macro _REVO_CFG", {}), "belt_zcheck": True}
     out = render_belt("_BELT_ZCHECK", p, MODE="CHECK", MESH="50,30,150,130")
     assert "_BELT_ZCHECK_REF" in out and "_BELT_ZCHECK MODE=REF" not in out and "_BELT_MESH AREA=50,30,150,130" in out
 
@@ -922,3 +923,13 @@ def test_no_macro_calls_itself():
         name, body = m.group(1), m.group(2)
         code = "\n".join(l.split(";")[0] for l in body.splitlines() if not l.strip().startswith(("#", ";")))
         assert not re.search(rf"^\s*{re.escape(name)}(\s|$)", code, re.M), name
+
+
+def test_belt_check_is_off_by_default():
+    p = printer()
+    p["toolhead"] = {"homed_axes": "xyz", "axis_minimum": {"x": 0, "y": 0, "z": 0}, "axis_maximum": {"x": 351, "y": 351, "z": 300}}
+    p["print_stats"] = {"state": "printing"}
+    p["gcode_macro _BELT_ZCHECK"] = {"has_ref": False}
+    p["probe"] = {"last_z_result": 0}
+    out = render_belt("_BELT_ZCHECK", p, MODE="CHECK", MESH="50,30,150,130")
+    assert "_BELT_ZCHECK_REF" not in out and "_BELT_MESH" not in out
